@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Seguimiento Creado | Sistema Hospitalario Jboror
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        body {
+            background: #f5f8fb;
+        }
+
+        .pagina-seguimiento {
+            min-height: calc(100vh - 90px);
+            padding: 38px 20px 60px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .cabecera-modulo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .cabecera-texto h1 {
+            margin: 0 0 7px;
+            color: #17324d;
+            font-size: 31px;
+        }
+
+        .cabecera-texto p {
+            margin: 0;
+            color: #687b8d;
+            font-size: 14px;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+            margin-bottom: 9px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            color: #1f5f91;
+            background: #e7f2fb;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .icono-cabecera {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 20px;
+            color: #ffffff;
+            background: #33865a;
+            font-size: 30px;
+        }
+
+        .acciones-internas {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .usuario-interno {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .usuario-interno strong {
+            color: #17324d;
+            font-size: 13px;
+        }
+
+        .usuario-interno span {
+            margin-top: 3px;
+            color: #718294;
+            font-size: 11px;
+        }
+
+        .boton-salir {
+            padding: 10px 15px;
+            border: 1px solid #17324d;
+            border-radius: 9px;
+            color: #17324d;
+            background: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .barra-regreso {
+            margin-bottom: 20px;
+        }
+
+        .boton-regresar {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 14px;
+            border: 1px solid #cfdbe5;
+            border-radius: 9px;
+            color: #17324d;
+            background: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .mensaje {
+            margin-bottom: 20px;
+            padding: 15px 18px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .mensaje-exito {
+            border: 1px solid #b7dfc8;
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        .mensaje-error {
+            border: 1px solid #efb9b9;
+            color: #8a2828;
+            background: #fff0f0;
+        }
+
+        .tarjeta {
+            margin-bottom: 22px;
+            border: 1px solid #dce5ed;
+            border-radius: 17px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow:
+                    0 8px 24px
+                    rgba(24, 50, 75, 0.06);
+        }
+
+        .tarjeta-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 19px 22px;
+            border-bottom: 1px solid #e6edf2;
+        }
+
+        .tarjeta-encabezado h2 {
+            margin: 0;
+            color: #17324d;
+            font-size: 18px;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 999px;
+            color: #765b14;
+            background: #fff4cf;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .tarjeta-contenido {
+            padding: 22px;
+        }
+
+        .grid-datos {
+            display: grid;
+            grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .dato {
+            padding: 15px;
+            border: 1px solid #e3eaf0;
+            border-radius: 11px;
+            background: #f9fbfc;
+        }
+
+        .dato strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #607487;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .dato span {
+            color: #263e52;
+            font-size: 13px;
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        .bloque-clinico {
+            margin-bottom: 18px;
+        }
+
+        .bloque-clinico:last-child {
+            margin-bottom: 0;
+        }
+
+        .bloque-clinico strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #28435b;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .texto-clinico {
+            margin: 0;
+            padding: 14px 16px;
+            border: 1px solid #e3eaf0;
+            border-radius: 10px;
+            color: #31495d;
+            background: #f9fbfc;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .aviso {
+            padding: 16px 18px;
+            border: 1px solid #b8d7eb;
+            border-radius: 11px;
+            color: #315d7a;
+            background: #edf7fd;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .acciones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 11px;
+            margin-top: 25px;
+        }
+
+        .boton {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .boton-panel {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+        /* =================================================
+           CU-12
+           BOTÓN AGENDAR CITA DE SEGUIMIENTO
+           ================================================= */
+
+        .boton-agendar {
+            color: #ffffff;
+            background: #33865a;
+        }
+
+        .boton-agendar:hover {
+            background: #286e49;
+        }
+
+        @media (max-width: 850px) {
+
+            .grid-datos {
+                grid-template-columns:
+                        repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .pagina-seguimiento {
+                padding: 25px 14px 45px;
+            }
+
+            .grid-datos {
+                grid-template-columns: 1fr;
+            }
+
+            .cabecera-texto h1 {
+                font-size: 26px;
+            }
+
+            .icono-cabecera {
+                width: 56px;
+                height: 56px;
+            }
+
+            .usuario-interno {
+                display: none;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <nav class="menu-principal">
+
+            <a th:href="@{/medico}">
+                Panel Médico
+            </a>
+
+        </nav>
+
+
+        <div class="acciones-internas">
+
+            <div class="usuario-interno">
+
+                <strong th:text="${nombreMedico}">
+                    Médico
+                </strong>
+
+                <span th:if="${usuarioMedico != null
+                              and !usuarioMedico.isBlank()}"
+                      th:text="'@' + ${usuarioMedico}">
+                    @usuario
+                </span>
+
+            </div>
+
+
+            <a th:href="@{/logout}"
+               class="boton-salir">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO
+     ===================================================== -->
+
+<main class="pagina-seguimiento">
+
+    <div class="contenedor">
+
+
+        <!-- =================================================
+             REGRESAR
+             ================================================= -->
+
+        <div class="barra-regreso">
+
+            <a th:href="@{/medico}"
+               class="boton-regresar">
+
+                ← Regresar al panel
+
+            </a>
+
+        </div>
+
+
+        <!-- =================================================
+             CABECERA
+             ================================================= -->
+
+        <section class="cabecera-modulo">
+
+            <div class="cabecera-texto">
+
+                <span class="etiqueta-modulo">
+                    CU-08 · FA02
+                </span>
+
+                <h1>
+                    Seguimiento Solicitado
+                </h1>
+
+                <p>
+                    La solicitud fue registrada correctamente
+                    y queda disponible para CU-11.
+                </p>
+
+            </div>
+
+
+            <div class="icono-cabecera">
+                ✓
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             MENSAJE ÉXITO
+             ================================================= -->
+
+        <div th:if="${mensajeExito}"
+             class="mensaje mensaje-exito">
+
+            ✓
+
+            <span th:text="${mensajeExito}">
+                Solicitud creada correctamente.
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             MENSAJE ERROR
+             ================================================= -->
+
+        <div th:if="${mensajeError}"
+             class="mensaje mensaje-error">
+
+            !
+
+            <span th:text="${mensajeError}">
+                Ocurrió un error.
+            </span>
+
+        </div>
+
+
+        <!-- =============================================
+             INFORMACIÓN GENERAL
+             ============================================= -->
+
+        <section class="tarjeta">
+
+            <div class="tarjeta-encabezado">
+
+                <h2>
+                    Solicitud de Seguimiento
+                </h2>
+
+                <span class="estado"
+                      th:text="${solicitud.estado}">
+                    PENDIENTE_AGENDAMIENTO
+                </span>
+
+            </div>
+
+
+            <div class="tarjeta-contenido">
+
+                <div class="grid-datos">
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Solicitud
+                        </strong>
+
+                        <span th:text="'#' + ${solicitud.idSolicitudSeguimiento}">
+                            #0
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Cita de origen
+                        </strong>
+
+                        <span th:text="'#' + ${solicitud.citaOrigen.idCita}">
+                            #0
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Paciente
+                        </strong>
+
+                        <span th:text="${solicitud.citaOrigen.paciente.nombreCompleto}">
+                            Paciente
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Médico
+                        </strong>
+
+                        <span th:text="${solicitud.medico.nombreCompleto}">
+                            Médico
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Especialidad
+                        </strong>
+
+                        <span th:text="${solicitud.citaOrigen.especialidad.nombreEspecialidad}">
+                            Especialidad
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Sucursal
+                        </strong>
+
+                        <span th:text="${solicitud.citaOrigen.sucursal.nombreSucursal}">
+                            Sucursal
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             INFORMACIÓN CLÍNICA
+             ============================================= -->
+
+        <section class="tarjeta">
+
+            <div class="tarjeta-encabezado">
+
+                <h2>
+                    Indicación de Seguimiento
+                </h2>
+
+            </div>
+
+
+            <div class="tarjeta-contenido">
+
+
+                <div class="bloque-clinico">
+
+                    <strong>
+                        Motivo
+                    </strong>
+
+                    <p class="texto-clinico"
+                       th:text="${solicitud.motivo}">
+                        Motivo del seguimiento.
+                    </p>
+
+                </div>
+
+
+                <div class="bloque-clinico"
+                     th:if="${solicitud.observaciones != null
+                             and !solicitud.observaciones.isBlank()}">
+
+                    <strong>
+                        Observaciones
+                    </strong>
+
+                    <p class="texto-clinico"
+                       th:text="${solicitud.observaciones}">
+                        Observaciones.
+                    </p>
+
+                </div>
+
+
+                <div class="bloque-clinico"
+                     th:if="${solicitud.observaciones == null
+                             or solicitud.observaciones.isBlank()}">
+
+                    <strong>
+                        Observaciones
+                    </strong>
+
+                    <p class="texto-clinico">
+                        Sin observaciones adicionales.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             CU-11 / CU-12
+             AGENDAMIENTO POSTERIOR
+             ============================================= -->
+
+        <section class="tarjeta">
+
+            <div class="tarjeta-encabezado">
+
+                <h2>
+                    Próximo Paso
+                </h2>
+
+            </div>
+
+
+            <div class="tarjeta-contenido">
+
+                <div class="aviso">
+
+                    Esta solicitud está en estado
+
+                    <strong th:text="${solicitud.estado}">
+                        PENDIENTE_AGENDAMIENTO
+                    </strong>.
+
+                    <br><br>
+
+
+                    <span th:if="${solicitud.estaPendienteAgendamiento()}">
+
+                        El agendamiento definitivo de la nueva cita
+                        todavía se encuentra pendiente.
+
+                        <br><br>
+
+                        Puede continuar con el agendamiento de la
+                        cita de seguimiento seleccionando la opción
+                        correspondiente.
+
+                    </span>
+
+
+                    <span th:if="${solicitud.estaAgendado()}">
+
+                        La cita de seguimiento correspondiente
+                        ya fue agendada.
+
+                    </span>
+
+
+                    <span th:if="${solicitud.estaCancelado()}">
+
+                        Esta solicitud de seguimiento fue cancelada
+                        y ya no puede ser agendada.
+
+                    </span>
+
+                </div>
+
+
+                <div class="acciones">
+
+
+                    <!-- =========================================
+                         VOLVER AL PANEL
+                         ========================================= -->
+
+                    <a th:href="@{/medico}"
+                       class="boton boton-panel">
+
+                        Volver al Panel Médico
+
+                    </a>
+
+
+                    <!-- =========================================
+                         CU-12
+                         AGENDAR CITA DE SEGUIMIENTO
+
+                         Solo aparece mientras la solicitud
+                         siga pendiente de agendamiento.
+                         ========================================= -->
+
+                    <a th:if="${solicitud.estaPendienteAgendamiento()}"
+                       th:href="@{/medico/seguimiento/nuevo/{idConsulta}(
+                            idConsulta=${solicitud.consultaMedica.idConsultaMedica}
+                       )}"
+                       class="boton boton-agendar">
+
+                        📅 Agendar Cita de Seguimiento
+
+                    </a>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     PIE
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="informacion-pie">
+
+            <p>
+                Módulo Médico
+            </p>
+
+            <p>
+                CU-08 · FA02 Seguimiento
+            </p>
+
+        </div>
+
+    </div>
+
+</footer>
+
+
+</body>
+
+</html>

@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Especialidades | Sistema Hospitalario Jboror</title>
+
+    <!-- Estilos generales del portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <!-- Bootstrap 5 para tablas, formularios y paginación -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Estilos exclusivos del CU-14 -->
+    <style>
+        :root {
+            --azul-institucional: #17324d;
+            --azul-secundario: #244d72;
+            --fondo: #f4f7fb;
+            --borde: #e3eaf1;
+        }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--azul-institucional);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* =============================================
+           ENCABEZADO - ESTILO DEL PORTAL
+           ============================================= */
+
+        .encabezado-admin {
+            background: #ffffff;
+            border-bottom: 1px solid var(--borde);
+            box-shadow: 0 3px 15px rgba(23, 50, 77, .05);
+        }
+
+        .barra-admin {
+            max-width: 1250px;
+            min-height: 88px;
+            margin: auto;
+            padding: 15px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .marca-admin {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            text-decoration: none;
+            color: var(--azul-institucional);
+        }
+
+        .logo-admin {
+            width: 49px;
+            height: 49px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: var(--azul-institucional);
+            color: white;
+            font-size: 29px;
+            font-weight: bold;
+        }
+
+        .nombre-sistema-admin span {
+            display: block;
+            font-size: 13px;
+            color: #657c91;
+        }
+
+        .nombre-sistema-admin strong {
+            display: block;
+            font-size: 21px;
+            letter-spacing: .3px;
+        }
+
+        .etiqueta-admin {
+            font-size: 12px;
+            font-weight: 700;
+            color: #49799e;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        /* =============================================
+           CONTENIDO
+           ============================================= */
+
+        .contenido-admin {
+            max-width: 1250px;
+            margin: 38px auto 70px;
+            padding: 0 24px;
+        }
+
+        .cabecera-contenido {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .cabecera-contenido h1 {
+            font-size: 30px;
+            font-weight: 750;
+            margin: 8px 0 10px;
+        }
+
+        .cabecera-contenido p {
+            color: #687d91;
+            margin: 0;
+        }
+
+        .acciones-superiores {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* =============================================
+           BOTONES
+           ============================================= */
+
+        .boton-principal {
+            background: var(--azul-institucional);
+            color: white;
+            border: 1px solid var(--azul-institucional);
+            border-radius: 10px;
+            padding: 11px 18px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .boton-principal:hover {
+            background: var(--azul-secundario);
+            color: white;
+        }
+
+        .boton-secundario {
+            background: white;
+            color: var(--azul-institucional);
+            border: 1px solid #ccd8e4;
+            border-radius: 10px;
+            padding: 11px 18px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .boton-secundario:hover {
+            background: #eef3f8;
+            color: var(--azul-institucional);
+        }
+
+        /* =============================================
+           TARJETAS
+           ============================================= */
+
+        .tarjeta-admin {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            box-shadow: 0 8px 26px rgba(23, 50, 77, .05);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .tarjeta-cabecera {
+            padding: 23px 26px;
+            border-bottom: 1px solid var(--borde);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tarjeta-cabecera h2 {
+            font-size: 19px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .tarjeta-cuerpo {
+            padding: 26px;
+        }
+
+        .form-label {
+            color: var(--azul-institucional);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 9px;
+            padding: 11px 13px;
+            border-color: #d4e0ea;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #49799e;
+            box-shadow: 0 0 0 .2rem rgba(73, 121, 158, .12);
+        }
+
+        /* =============================================
+           TABLA
+           ============================================= */
+
+        .tabla-especialidades thead th {
+            background: var(--azul-institucional);
+            color: white;
+            border: none;
+            padding: 16px 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .tabla-especialidades tbody td {
+            padding: 17px 20px;
+            color: #30475b;
+            vertical-align: middle;
+            border-color: #eef2f6;
+        }
+
+        .columna-descripcion {
+            max-width: 390px;
+            overflow-wrap: anywhere;
+        }
+
+        .botones-tabla {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .botones-tabla form {
+            margin: 0;
+        }
+
+        .botones-tabla .btn {
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .estado-activo {
+            background: #e6f6ec;
+            color: #237348;
+            border-radius: 20px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .estado-inactivo {
+            background: #f0f2f5;
+            color: #66717c;
+            border-radius: 20px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .page-link {
+            color: var(--azul-institucional);
+        }
+
+        .page-item.active .page-link {
+            background: var(--azul-institucional);
+            border-color: var(--azul-institucional);
+        }
+
+        /* =============================================
+           PIE DE PÁGINA
+           ============================================= */
+
+        .pie-admin {
+            text-align: center;
+            padding: 25px 15px;
+            color: #718498;
+            border-top: 1px solid var(--borde);
+            background: white;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .barra-admin {
+                flex-wrap: wrap;
+            }
+
+            .contenido-admin {
+                margin-top: 25px;
+                padding: 0 15px;
+            }
+
+            .cabecera-contenido h1 {
+                font-size: 24px;
+            }
+
+            .tarjeta-cuerpo,
+            .tarjeta-cabecera {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO - IDENTIDAD SISTEMA HOSPITALARIO JBOROR
+     ===================================================== -->
+
+<header class="encabezado-admin">
+
+    <div class="barra-admin">
+
+        <a class="marca-admin"
+           th:href="@{/usuarios}">
+
+            <div class="logo-admin">✚</div>
+
+            <div class="nombre-sistema-admin">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <span class="etiqueta-admin">
+            Panel Administrativo
+        </span>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CU-14 - CONTENIDO PRINCIPAL
+     ===================================================== -->
+
+<main class="contenido-admin">
+
+    <!-- ENCABEZADO -->
+
+    <div class="cabecera-contenido">
+
+        <div>
+            <span class="etiqueta-admin">
+                CU-14 · Catálogos del sistema
+            </span>
+
+            <h1>Mantenimiento de Especialidades</h1>
+
+            <p>
+                Administra las especialidades médicas
+                disponibles en el hospital.
+            </p>
+        </div>
+
+        <div class="acciones-superiores">
+
+            <a th:href="@{/usuarios}"
+               class="boton-secundario">
+                ← Regresar
+            </a>
+
+            <a th:href="@{/admin/especialidades/nueva}"
+               class="boton-principal">
+                + Nueva especialidad
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         MENSAJES DEL SISTEMA
+         ================================================= -->
+
+    <div th:if="${mensajeExito}"
+         class="alert alert-success"
+         role="alert">
+        <span th:text="${mensajeExito}"></span>
+    </div>
+
+    <div th:if="${mensajeError}"
+         class="alert alert-danger"
+         role="alert">
+        <span th:text="${mensajeError}"></span>
+    </div>
+
+
+    <!-- =================================================
+         FILTROS DE BÚSQUEDA
+         ================================================= -->
+
+    <section class="tarjeta-admin">
+
+        <div class="tarjeta-cabecera">
+            <h2>Buscar especialidades</h2>
+        </div>
+
+        <div class="tarjeta-cuerpo">
+
+            <form th:action="@{/admin/especialidades}"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-6">
+
+                        <label for="nombre"
+                               class="form-label">
+                            Nombre de especialidad
+                        </label>
+
+                        <input type="text"
+                               id="nombre"
+                               name="nombre"
+                               class="form-control"
+                               maxlength="200"
+                               placeholder="Ejemplo: Pediatría"
+                               th:value="${nombreFiltro}">
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label for="estado"
+                               class="form-label">
+                            Estado
+                        </label>
+
+                        <select id="estado"
+                                name="estado"
+                                class="form-select">
+
+                            <option value=""
+                                    th:selected="${estadoFiltro == null}">
+                                Todos
+                            </option>
+
+                            <option value="true"
+                                    th:selected="${estadoFiltro != null and estadoFiltro == true}">
+                                Activas
+                            </option>
+
+                            <option value="false"
+                                    th:selected="${estadoFiltro != null and estadoFiltro == false}">
+                                Inactivas
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 d-flex gap-2">
+
+                        <button type="submit"
+                                class="boton-principal flex-fill">
+                            Buscar
+                        </button>
+
+                        <a th:href="@{/admin/especialidades}"
+                           class="boton-secundario">
+                            Limpiar
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         TABLA DE ESPECIALIDADES
+         ================================================= -->
+
+    <section class="tarjeta-admin">
+
+        <div class="tarjeta-cabecera">
+
+            <h2>Especialidades registradas</h2>
+
+            <span class="text-secondary small">
+                Total:
+                <strong th:text="${totalRegistros}">0</strong>
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover tabla-especialidades mb-0">
+
+                <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="especialidad : ${especialidades}">
+
+                    <td class="fw-semibold"
+                        th:text="${especialidad.nombreEspecialidad}">
+                        Pediatría
+                    </td>
+
+                    <td class="columna-descripcion"
+                        th:text="${especialidad.descripcion != null ? especialidad.descripcion : 'Sin descripción'}">
+                        Atención médica especializada.
+                    </td>
+
+                    <td>
+
+                        <span th:if="${especialidad.estado == true}"
+                              class="estado-activo">
+                            Activa
+                        </span>
+
+                        <span th:if="${especialidad.estado != true}"
+                              class="estado-inactivo">
+                            Inactiva
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="botones-tabla">
+
+                            <a th:href="@{/admin/especialidades/editar/{id}(id=${especialidad.idEspecialidad})}"
+                               class="btn btn-outline-primary btn-sm">
+                                Editar
+                            </a>
+
+                            <!-- DESACTIVACIÓN LÓGICA -->
+                            <form th:if="${especialidad.estado == true}"
+                                  th:action="@{/admin/especialidades/desactivar/{id}(id=${especialidad.idEspecialidad})}"
+                                  method="post"
+                                  onsubmit="return confirm('¿Deseas desactivar esta especialidad?');">
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger btn-sm">
+                                    Desactivar
+                                </button>
+
+                            </form>
+
+                            <!-- REACTIVACIÓN -->
+                            <form th:if="${especialidad.estado != true}"
+                                  th:action="@{/admin/especialidades/reactivar/{id}(id=${especialidad.idEspecialidad})}"
+                                  method="post"
+                                  onsubmit="return confirm('¿Deseas reactivar esta especialidad?');">
+
+                                <button type="submit"
+                                        class="btn btn-outline-success btn-sm">
+                                    Reactivar
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+
+                <!-- SIN RESULTADOS -->
+
+                <tr th:if="${#lists.isEmpty(especialidades)}">
+
+                    <td colspan="4"
+                        class="text-center text-secondary py-5">
+
+                        No se encontraron especialidades
+                        con los filtros seleccionados.
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         PAGINACIÓN
+         ================================================= -->
+
+    <nav th:if="${totalPaginas > 1}"
+         aria-label="Paginación de especialidades">
+
+        <ul class="pagination justify-content-center flex-wrap gap-1">
+
+            <li class="page-item"
+                th:classappend="${paginaActual == 0} ? 'disabled'">
+
+                <a class="page-link"
+                   th:href="@{/admin/especialidades(
+                       pagina=${paginaActual - 1},
+                       nombre=${nombreFiltro},
+                       estado=${estadoFiltro}
+                   )}">
+                    Anterior
+                </a>
+
+            </li>
+
+            <li class="page-item"
+                th:each="numero : ${#numbers.sequence(0, totalPaginas - 1)}"
+                th:classappend="${numero == paginaActual} ? 'active'">
+
+                <a class="page-link"
+                   th:href="@{/admin/especialidades(
+                       pagina=${numero},
+                       nombre=${nombreFiltro},
+                       estado=${estadoFiltro}
+                   )}"
+                   th:text="${numero + 1}">
+                    1
+                </a>
+
+            </li>
+
+            <li class="page-item"
+                th:classappend="${paginaActual + 1 >= totalPaginas} ? 'disabled'">
+
+                <a class="page-link"
+                   th:href="@{/admin/especialidades(
+                       pagina=${paginaActual + 1},
+                       nombre=${nombreFiltro},
+                       estado=${estadoFiltro}
+                   )}">
+                    Siguiente
+                </a>
+
+            </li>
+
+        </ul>
+
+    </nav>
+
+</main>
+
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+
+<footer class="pie-admin">
+
+    © 2026 Sistema Hospitalario Jboror.
+    Todos los derechos reservados.
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

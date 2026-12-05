@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Registrar Signos Vitales | Sistema Hospitalario Jboror
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        body {
+            background: #f5f8fb;
+        }
+
+        .pagina-signos {
+            min-height: calc(100vh - 90px);
+            padding: 42px 20px 60px;
+        }
+
+        .contenedor-signos {
+            width: 100%;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .cabecera-signos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 28px;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            color: #1f5f91;
+            background: #e7f2fb;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .cabecera-signos h1 {
+            margin: 0 0 8px;
+            color: #17324d;
+            font-size: 34px;
+        }
+
+        .cabecera-signos p {
+            margin: 0;
+            color: #66788a;
+            font-size: 15px;
+        }
+
+        .icono-cabecera {
+            width: 72px;
+            height: 72px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 20px;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 30px;
+
+            box-shadow: 0 12px 26px rgba(23, 50, 77, 0.18);
+        }
+
+        .tarjeta-contexto,
+        .tarjeta-formulario {
+            border: 1px solid #dce5ed;
+            border-radius: 18px;
+            background: #ffffff;
+            box-shadow: 0 10px 30px rgba(24, 50, 75, 0.07);
+        }
+
+        .tarjeta-contexto {
+            margin-bottom: 22px;
+            padding: 24px;
+        }
+
+        .titulo-contexto {
+            margin: 0 0 18px;
+            color: #17324d;
+            font-size: 19px;
+        }
+
+        .datos-contexto {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .dato-contexto {
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #f7fafc;
+        }
+
+        .dato-contexto span {
+            display: block;
+            margin-bottom: 5px;
+
+            color: #718294;
+
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .dato-contexto strong {
+            color: #17324d;
+            font-size: 15px;
+        }
+
+        .tarjeta-formulario {
+            overflow: hidden;
+        }
+
+        .encabezado-formulario {
+            padding: 22px 25px;
+            border-bottom: 1px solid #e5ebf0;
+        }
+
+        .encabezado-formulario h2 {
+            margin: 0 0 5px;
+            color: #17324d;
+            font-size: 20px;
+        }
+
+        .encabezado-formulario p {
+            margin: 0;
+            color: #718294;
+            font-size: 13px;
+        }
+
+        .contenido-formulario {
+            padding: 25px;
+        }
+
+        .grid-formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .grupo-campo {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .grupo-campo.completo {
+            grid-column: 1 / -1;
+        }
+
+        .grupo-campo label {
+            color: #17324d;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .grupo-campo input {
+            width: 100%;
+
+            padding: 12px 13px;
+
+            border: 1px solid #cdd9e3;
+            border-radius: 10px;
+
+            color: #243b53;
+            background: #ffffff;
+
+            font-size: 14px;
+
+            box-sizing: border-box;
+
+            outline: none;
+
+            transition:
+                    border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+        }
+
+        .grupo-campo input:focus {
+            border-color: #1d789e;
+            box-shadow: 0 0 0 3px rgba(29, 120, 158, 0.12);
+        }
+
+        .ayuda-campo {
+            color: #7a8b9a;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* =================================================
+           VALIDACIONES
+           ================================================= */
+
+        .mensaje-validacion {
+            margin-top: 4px;
+
+            color: #b42318;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .campo-error {
+            border-color: #d92d20 !important;
+            background: #fff8f7 !important;
+        }
+
+        .mensaje-error-general {
+            margin-bottom: 20px;
+            padding: 14px 16px;
+
+            border: 1px solid #efb9b9;
+            border-radius: 12px;
+
+            color: #8a2828;
+            background: #fff0f0;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .presion-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .bloque-emergencia {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 20px;
+
+            padding: 17px 18px;
+
+            border: 1px solid #f0c7c7;
+            border-radius: 12px;
+
+            background: #fff5f5;
+        }
+
+        .bloque-emergencia h3 {
+            margin: 0 0 4px;
+
+            color: #8a2828;
+
+            font-size: 15px;
+        }
+
+        .bloque-emergencia p {
+            margin: 0;
+
+            color: #8a5a5a;
+
+            font-size: 12px;
+        }
+
+        .switch-emergencia {
+            display: flex;
+            align-items: center;
+
+            gap: 9px;
+
+            flex-shrink: 0;
+        }
+
+        .switch-emergencia input {
+            width: 20px;
+            height: 20px;
+
+            accent-color: #a93636;
+        }
+
+        .switch-emergencia label {
+            color: #8a2828;
+
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: flex-end;
+
+            gap: 12px;
+
+            margin-top: 26px;
+            padding-top: 20px;
+
+            border-top: 1px solid #edf1f4;
+        }
+
+        .boton-secundario,
+        .boton-principal {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            padding: 12px 18px;
+
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            text-decoration: none;
+
+            cursor: pointer;
+        }
+
+        .boton-secundario {
+            border: 1px solid #17324d;
+
+            color: #17324d;
+            background: #ffffff;
+        }
+
+        .boton-principal {
+            border: none;
+
+            color: #ffffff;
+            background: #17324d;
+        }
+
+        .boton-principal:hover {
+            background: #234b6d;
+        }
+
+        .boton-secundario:hover {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+        .acciones-internas {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .usuario-interno {
+            color: #17324d;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .boton-salir {
+            padding: 10px 16px;
+
+            border: 1px solid #17324d;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .boton-salir:hover {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+        @media (max-width: 750px) {
+
+            .datos-contexto,
+            .grid-formulario,
+            .presion-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cabecera-signos h1 {
+                font-size: 27px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column-reverse;
+            }
+
+            .boton-secundario,
+            .boton-principal {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .usuario-interno {
+                display: none;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+        <nav class="menu-principal"
+             aria-label="Navegación de enfermería">
+
+            <a th:href="@{/enfermeria}">
+                Inicio
+            </a>
+
+            <a th:href="@{/enfermeria}">
+                Pacientes
+            </a>
+
+            <a th:href="@{/enfermeria}">
+                Signos Vitales
+            </a>
+
+        </nav>
+
+        <div class="acciones-internas">
+
+            <span class="usuario-interno">
+                Enfermería
+            </span>
+
+            <a th:href="@{/logout}"
+               class="boton-salir">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- =====================================================
+     CONTENIDO
+     ===================================================== -->
+
+<main class="pagina-signos">
+
+    <div class="contenedor-signos">
+
+        <!-- =================================================
+             CABECERA DEL MÓDULO
+             ================================================= -->
+
+        <section class="cabecera-signos">
+
+            <div>
+
+                <span class="etiqueta-modulo">
+                    CU-07 · Enfermería
+                </span>
+
+                <h1>
+                    Registrar Signos Vitales
+                </h1>
+
+                <p>
+                    Ingrese las mediciones obtenidas durante
+                    la evaluación inicial del paciente.
+                </p>
+
+            </div>
+
+            <div class="icono-cabecera">
+                ♥
+            </div>
+
+        </section>
+
+        <!-- =================================================
+             MENSAJE GENERAL DE ERROR
+             ================================================= -->
+
+        <div th:if="${mensajeError}"
+             class="mensaje-error-general">
+
+            <span th:text="${mensajeError}">
+                Ocurrió un error al registrar los signos vitales.
+            </span>
+
+        </div>
+
+        <!-- =================================================
+             CONTEXTO DE LA CITA
+             ================================================= -->
+
+        <section class="tarjeta-contexto">
+
+            <h2 class="titulo-contexto">
+                Información del paciente
+            </h2>
+
+            <div class="datos-contexto">
+
+                <div class="dato-contexto">
+
+                    <span>
+                        Paciente
+                    </span>
+
+                    <strong th:text="${cita.paciente.nombreCompleto}">
+                        Nombre del paciente
+                    </strong>
+
+                </div>
+
+                <div class="dato-contexto">
+
+                    <span>
+                        Número de cita
+                    </span>
+
+                    <strong th:text="${'#' + cita.idCita}">
+                        #0
+                    </strong>
+
+                </div>
+
+                <div class="dato-contexto">
+
+                    <span>
+                        Médico
+                    </span>
+
+                    <strong th:text="${cita.medico.nombreCompleto}">
+                        Médico
+                    </strong>
+
+                </div>
+
+                <div class="dato-contexto">
+
+                    <span>
+                        Especialidad
+                    </span>
+
+                    <strong th:text="${cita.especialidad.nombreEspecialidad}">
+                        Especialidad
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =================================================
+             FORMULARIO
+             ================================================= -->
+
+        <section class="tarjeta-formulario">
+
+            <div class="encabezado-formulario">
+
+                <h2>
+                    Mediciones
+                </h2>
+
+                <p>
+                    Todos los campos son obligatorios.
+                </p>
+
+            </div>
+
+            <div class="contenido-formulario">
+
+                <form th:object="${signoVital}"
+                      th:action="@{/enfermeria/citas/{idCita}/signos(
+                              idCita=${cita.idCita}
+                      )}"
+                      method="post">
+
+                    <div class="grid-formulario">
+
+                        <!-- =====================================
+                             PRESIÓN ARTERIAL
+                             ===================================== -->
+
+                        <div class="grupo-campo completo">
+
+                            <label>
+                                Presión arterial
+                            </label>
+
+                            <div class="presion-grid">
+
+                                <!-- SISTÓLICA -->
+
+                                <div>
+
+                                    <input type="number"
+                                           th:field="*{presionSistolica}"
+                                           th:classappend="${#fields.hasErrors('presionSistolica')} ? 'campo-error'"
+                                           min="60"
+                                           max="250"
+                                           step="1"
+                                           required
+                                           placeholder="Sistólica">
+
+                                    <div class="ayuda-campo">
+                                        Sistólica: 60 a 250 mmHg.
+                                    </div>
+
+                                    <div class="mensaje-validacion"
+                                         th:if="${#fields.hasErrors('presionSistolica')}"
+                                         th:errors="*{presionSistolica}">
+                                    </div>
+
+                                </div>
+
+                                <!-- DIASTÓLICA -->
+
+                                <div>
+
+                                    <input type="number"
+                                           th:field="*{presionDiastolica}"
+                                           th:classappend="${#fields.hasErrors('presionDiastolica')} ? 'campo-error'"
+                                           min="40"
+                                           max="150"
+                                           step="1"
+                                           required
+                                           placeholder="Diastólica">
+
+                                    <div class="ayuda-campo">
+                                        Diastólica: 40 a 150 mmHg.
+                                    </div>
+
+                                    <div class="mensaje-validacion"
+                                         th:if="${#fields.hasErrors('presionDiastolica')}"
+                                         th:errors="*{presionDiastolica}">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- =====================================
+                             TEMPERATURA
+                             ===================================== -->
+
+                        <div class="grupo-campo">
+
+                            <label for="temperatura">
+                                Temperatura
+                            </label>
+
+                            <input type="number"
+                                   id="temperatura"
+                                   th:field="*{temperatura}"
+                                   th:classappend="${#fields.hasErrors('temperatura')} ? 'campo-error'"
+                                   min="34.0"
+                                   max="42.0"
+                                   step="0.1"
+                                   required
+                                   placeholder="36.5">
+
+                            <div class="ayuda-campo">
+                                Rango permitido: 34.0 a 42.0 °C.
+                            </div>
+
+                            <div class="mensaje-validacion"
+                                 th:if="${#fields.hasErrors('temperatura')}"
+                                 th:errors="*{temperatura}">
+                            </div>
+
+                        </div>
+
+                        <!-- =====================================
+                             FRECUENCIA CARDÍACA
+                             ===================================== -->
+
+                        <div class="grupo-campo">
+
+                            <label for="frecuenciaCardiaca">
+                                Frecuencia cardíaca
+                            </label>
+
+                            <input type="number"
+                                   id="frecuenciaCardiaca"
+                                   th:field="*{frecuenciaCardiaca}"
+                                   th:classappend="${#fields.hasErrors('frecuenciaCardiaca')} ? 'campo-error'"
+                                   min="30"
+                                   max="220"
+                                   step="1"
+                                   required
+                                   placeholder="80">
+
+                            <div class="ayuda-campo">
+                                Rango permitido: 30 a 220 lpm.
+                            </div>
+
+                            <div class="mensaje-validacion"
+                                 th:if="${#fields.hasErrors('frecuenciaCardiaca')}"
+                                 th:errors="*{frecuenciaCardiaca}">
+                            </div>
+
+                        </div>
+
+                        <!-- =====================================
+                             PESO
+                             ===================================== -->
+
+                        <div class="grupo-campo">
+
+                            <label for="peso">
+                                Peso
+                            </label>
+
+                            <input type="number"
+                                   id="peso"
+                                   th:field="*{peso}"
+                                   th:classappend="${#fields.hasErrors('peso')} ? 'campo-error'"
+                                   min="0.50"
+                                   max="300.00"
+                                   step="0.01"
+                                   required
+                                   placeholder="70.00">
+
+                            <div class="ayuda-campo">
+                                Peso en kilogramos.
+                            </div>
+
+                            <div class="mensaje-validacion"
+                                 th:if="${#fields.hasErrors('peso')}"
+                                 th:errors="*{peso}">
+                            </div>
+
+                        </div>
+
+                        <!-- =====================================
+                             TALLA
+                             ===================================== -->
+
+                        <div class="grupo-campo">
+
+                            <label for="talla">
+                                Talla
+                            </label>
+
+                            <input type="number"
+                                   id="talla"
+                                   th:field="*{talla}"
+                                   th:classappend="${#fields.hasErrors('talla')} ? 'campo-error'"
+                                   min="30.00"
+                                   max="250.00"
+                                   step="0.01"
+                                   required
+                                   placeholder="170.00">
+
+                            <div class="ayuda-campo">
+                                Talla en centímetros.
+                            </div>
+
+                            <div class="mensaje-validacion"
+                                 th:if="${#fields.hasErrors('talla')}"
+                                 th:errors="*{talla}">
+                            </div>
+
+                        </div>
+
+                        <!-- =====================================
+                             EMERGENCIA
+                             ===================================== -->
+
+                        <div class="grupo-campo completo">
+
+                            <div class="bloque-emergencia">
+
+                                <div>
+
+                                    <h3>
+                                        ¿Es emergencia?
+                                    </h3>
+
+                                    <p>
+                                        Marque esta opción si el paciente
+                                        requiere prioridad médica inmediata.
+                                    </p>
+
+                                </div>
+
+                                <div class="switch-emergencia">
+
+                                    <input type="checkbox"
+                                           id="esEmergencia"
+                                           th:field="*{esEmergencia}">
+
+                                    <label for="esEmergencia">
+                                        Sí
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- =========================================
+                         ACCIONES
+                         ========================================= -->
+
+                    <div class="acciones-formulario">
+
+                        <a th:href="@{/enfermeria}"
+                           class="boton-secundario">
+
+                            Volver
+
+                        </a>
+
+                        <button type="submit"
+                                class="boton-principal">
+
+                            ✚ Registrar Signos Vitales
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="informacion-pie">
+
+            <p>
+                Módulo de Enfermería
+            </p>
+
+            <p>
+                CU-07 · Toma de Signos Vitales
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="derechos-reservados">
+
+        <p>
+            © 2026 Sistema Hospitalario Jboror.
+            Todos los derechos reservados.
+        </p>
+
+    </div>
+
+</footer>
+
+</body>
+
+</html>

@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Catálogos del Sistema | Hospital Jboror</title>
+
+    <!-- Diseño del portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Iconos -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --azul: #17324d;
+            --turquesa: #0c969d;
+            --fondo: #f3f8fa;
+            --borde: #e0eaed;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--fondo);
+            color: var(--azul);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* =========================================
+           ENCABEZADO INSTITUCIONAL
+           ========================================= */
+
+        .encabezado-catalogos {
+            background: #ffffff;
+            border-bottom: 1px solid var(--borde);
+            box-shadow: 0 3px 15px rgba(23, 50, 77, 0.05);
+        }
+
+        .barra-catalogos {
+            max-width: 1120px;
+            margin: auto;
+            min-height: 85px;
+            padding: 14px 20px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .marca-catalogos {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--azul);
+        }
+
+        .marca-catalogos:hover {
+            color: var(--azul);
+        }
+
+        .logo-catalogos {
+            width: 46px;
+            height: 46px;
+            background: var(--turquesa);
+            color: white;
+            border-radius: 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .nombre-catalogos span {
+            display: block;
+            font-size: 12px;
+            color: #607689;
+        }
+
+        .nombre-catalogos strong {
+            display: block;
+            font-size: 21px;
+            color: var(--azul);
+        }
+
+        /* =========================================
+           CONTENIDO PRINCIPAL
+           ========================================= */
+
+        .contenido-catalogos {
+            max-width: 1120px;
+            margin: 35px auto 70px;
+            padding: 0 20px;
+        }
+
+        .presentacion {
+            background:
+                    radial-gradient(
+                            circle at 90% 20%,
+                            rgba(12, 150, 157, 0.16),
+                            transparent 35%
+                    ),
+                    linear-gradient(135deg, #ffffff, #edf8fa);
+
+            border: 1px solid var(--borde);
+            border-radius: 20px;
+            padding: 35px 38px;
+            margin-bottom: 30px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+
+            box-shadow: 0 12px 28px rgba(20, 84, 105, 0.06);
+        }
+
+        .etiqueta {
+            color: var(--turquesa);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .presentacion h1 {
+            margin: 9px 0 12px;
+            font-size: clamp(25px, 4vw, 35px);
+            font-weight: 700;
+            color: var(--azul);
+        }
+
+        .presentacion p {
+            color: #607689;
+            max-width: 690px;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .icono-presentacion {
+            width: 95px;
+            height: 95px;
+            min-width: 95px;
+            background: linear-gradient(135deg, #0c969d, #137f9b);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 43px;
+        }
+
+        /* =========================================
+           TARJETAS DE CATÁLOGOS
+           ========================================= */
+
+        .tarjeta-catalogo {
+            height: 100%;
+            padding: 25px;
+
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 17px;
+
+            box-shadow: 0 8px 22px rgba(20, 84, 105, 0.05);
+
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .tarjeta-catalogo:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(20, 84, 105, 0.11);
+        }
+
+        .icono-catalogo {
+            width: 48px;
+            height: 48px;
+
+            background: #edf8fa;
+            color: var(--turquesa);
+
+            border-radius: 13px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 24px;
+        }
+
+        .tarjeta-catalogo h2 {
+            color: var(--azul);
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .tarjeta-catalogo p {
+            color: #607689;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0 0 10px;
+            flex: 1;
+        }
+
+        .boton-entrar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            padding: 11px 15px;
+            border-radius: 9px;
+
+            background: var(--turquesa);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .boton-entrar:hover {
+            background: #087f85;
+            color: white;
+        }
+
+        .boton-pendiente {
+            padding: 11px 15px;
+            border-radius: 9px;
+            background: #f0f2f5;
+            color: #778795;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .boton-regresar {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 15px;
+
+            background: #ffffff;
+            color: var(--azul);
+            border: 1px solid #cbdde2;
+            border-radius: 9px;
+
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .boton-regresar:hover {
+            background: #edf8fa;
+            color: var(--azul);
+        }
+
+        .pie-catalogos {
+            padding: 25px 15px;
+            text-align: center;
+            background: white;
+            border-top: 1px solid var(--borde);
+            color: #718498;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .presentacion {
+                padding: 25px;
+            }
+
+            .icono-presentacion {
+                display: none;
+            }
+
+            .barra-catalogos {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado-catalogos">
+
+    <div class="barra-catalogos">
+
+        <a class="marca-catalogos"
+           th:href="@{/usuarios}">
+
+            <div class="logo-catalogos">✚</div>
+
+            <div class="nombre-catalogos">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <a th:href="@{/usuarios}"
+           class="boton-regresar">
+
+            <i class="bi bi-arrow-left"></i>
+            Panel Administrador
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CU-14 - MENÚ DE CATÁLOGOS
+     ===================================================== -->
+
+<main class="contenido-catalogos">
+
+    <section class="presentacion">
+
+        <div>
+
+            <span class="etiqueta">
+                Administración del sistema · CU-14
+            </span>
+
+            <h1>Mantenimiento de Catálogos</h1>
+
+            <p>
+                Administra la información de los catálogos
+                utilizados por los distintos módulos del
+                Sistema Hospitalario Jboror.
+            </p>
+
+        </div>
+
+        <div class="icono-presentacion">
+            <i class="bi bi-grid-3x3-gap-fill"></i>
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         NUEVE CATÁLOGOS DEL SISTEMA
+         ================================================= -->
+
+    <div class="row g-4">
+
+        <!-- 1. ESPECIALIDADES -->
+        <div class="col-md-6 col-lg-4">
+
+            <article class="tarjeta-catalogo">
+
+                <div class="icono-catalogo">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+
+                <h2>Especialidades</h2>
+
+                <p>
+                    Consulta, registra, modifica y administra
+                    las especialidades médicas del hospital.
+                </p>
+
+                <a th:href="@{/admin/especialidades}"
+                   class="boton-entrar">
+
+                    Administrar
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </article>
+
+        </div>
+
+
+        <!-- 2. SUCURSALES -->
+        <div class="col-md-6 col-lg-4">
+
+            <article class="tarjeta-catalogo">
+
+                <div class="icono-catalogo">
+                    <i class="bi bi-hospital"></i>
+                </div>
+
+                <h2>Sucursales</h2>
+
+                <p>
+                    Administración de las sedes,
+                    direcciones y datos de contacto.
+                </p>
+
+
+                <!-- CU-14 - ACCESO AL MANTENIMIENTO DE SUCURSALES -->
+                <a th:href="@{/admin/sucursales}"
+                   class="boton-entrar">
+
+                    Administrar
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+
+            </article>
+
+        </div>
+
+
+        <!-- 3. ESTADOS DE CITA -->
+        <div class="col-md-6 col-lg-4">
+
+            <article class="tarjeta-catalogo">
+
+                <div class="icono-catalogo">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+
+                <h2>Estados de Cita</h2>
+
+                <p>
+                    Gestión de los estados utilizados
+                    durante el proceso de atención.
+                </p>
+
+
+                <!-- CU-14 - ACCESO AL MANTENIMIENTO DE ESTADOS DE CITA -->
+                <a th:href="@{/admin/estados-cita}"
+                   class="boton-entrar">
+
+                    Administrare
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+
+            </article>
+
+        </div>
+
+
+        <!-- 4. LABORATORIOS -->
+        <div class="col-md-6 col-lg-4">
+
+            <article class="tarjeta-catalogo">
+
+                <div class="icono-catalogo">
+                    <i class="bi bi-building"></i>
+                </div>
+
+                <h2>Laboratorios</h2>
+
+                <p>
+                    Administración del catálogo
+                    de laboratorios del sistema.
+                </p>
+
+
+                <!-- CU-14 - ACCESO AL MANTENIMIENTO DE LABORATORIOS -->
+                <a th:href="@{/admin/laboratorios}"
+                   class="boton-entrar">
+
+                    Administrar
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </article>
+
+        </div>
+
+
+        <!-- 5. EXÁMENES DE LABORATORIO -->
+        <div class="col-md-6 col-lg-4">
+
+            <article class="tarjeta-catalogo">
+
+                <div class="icono-catalogo">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </div>
+
+                <h2>Exámenes de Laboratorio</h2>
+
+                <p>
+                    Gestión de los exámenes,
+                    descripciones y precios.
+                </p>
+
+
+                <!-- CU-14 - ACCESO AL MANTENIMIENTO DE EXÁMENES -->
+                <a th:href="@{/admin/examenes-laboratorio}"
+                   class="boton-entrar">
+
+                    Administrar
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+
+            </article>
+
+        </div>
+
+
+        <!-- 6. MEDICAMENTOS -->
+        <div class="col-md-6 col-lg-4">
+
+            <article class="tarjeta-catalogo">
+
+                <div class="icono-catalogo">
+                    <i class="bi bi-capsule"></i>
+                </div>
+
+                <h2>Medicamentos</h2>
+
+                <p>
+                    Mantenimiento del catálogo de
+                    medicamentos utilizados en farmacia.
+                </p>
+
+
+                <!-- CU-14 - ACCESO AL MANTENIMIENTO DE MEDICAMENTOS -->
+                <a th:href="@{/admin/medicamentos}"
+                   class="boton-entrar">
+
+                    Administrar
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+
+            </article>
+
+        </div>
+
+
+        <!-- 7. ROLES -->
+        <div class="col-md-6 col-lg-4">
+
+            <article class="tarjeta-catalogo">
+
+                <div class="icono-catalogo">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+
+                <h2>Roles</h2>
+
+                <p>
+                    Administración de los roles
+                    definidos para los usuarios.
+                </p>
+
+
+                <!-- CU-14 - ACCESO AL MANTENIMIENTO DE ROLES -->
+                <a th:href="@{/admin/roles}"
+                   class="boton-entrar">
+
+                    Administrar
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+
+            </article>
+
+        </div>
+
+
+        <!-- 8. INVENTARIO DE MEDICAMENTOS -->
+        <div class="col-md-6 col-lg-4">
+
+            <article class="tarjeta-catalogo">
+
+                <div class="icono-catalogo">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <h2>Inventario de Medicamentos</h2>
+
+                <p>
+                    Gestión de existencias y stock
+                    de medicamentos por sucursal.
+                </p>
+
+                <a th:href="@{/admin/inventario}"
+                   class="btn w-100 text-white"
+                   style="background-color: #0c969d; border-color: #0c969d;">
+                    Administrar <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+
+            </article>
+
+        </div>
+
+
+        <!-- 9. ESPECIALIDADES POR SEDE -->
+        <div class="col-md-6 col-lg-4">
+
+            <article class="tarjeta-catalogo">
+
+                <div class="icono-catalogo">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+
+                <h2>Especialidades por Sede</h2>
+
+                <p>
+                    Configura las especialidades disponibles
+                    en cada sucursal del hospital.
+                </p>
+
+                <a th:href="@{/branch-specialty}"
+                   class="boton-entrar">
+
+                    Administrar
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+
+<footer class="pie-catalogos">
+
+    © 2026 Sistema Hospitalario Jboror.
+    Todos los derechos reservados.
+
+</footer>
+
+</body>
+</html>

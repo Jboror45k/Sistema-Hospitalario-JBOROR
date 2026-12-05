@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Detalle de Movimiento | Hospital Jboror</title>
+
+    <!-- =====================================================
+         ESTILOS DEL SISTEMA HOSPITALARIO
+         ===================================================== -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+
+    <style>
+        :root {
+            --color-principal: #0c969d;
+            --color-oscuro: #17324d;
+            --color-fondo: #f3f7fa;
+        }
+
+        body {
+            background: var(--color-fondo);
+            color: var(--color-oscuro);
+            font-family: Arial, sans-serif;
+        }
+
+        .barra-superior {
+            background: white;
+            border-bottom: 4px solid var(--color-principal);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+        }
+
+        .marca-hospital {
+            color: var(--color-oscuro);
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .marca-hospital:hover {
+            color: var(--color-principal);
+        }
+
+        .icono-hospital {
+            color: var(--color-principal);
+            font-size: 1.8rem;
+        }
+
+        .encabezado-pagina {
+            background: linear-gradient(120deg, #17324d, #0c969d);
+            color: white;
+            padding: 35px 0;
+        }
+
+        .encabezado-pagina h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+
+        .tarjeta {
+            background: white;
+            border: 1px solid #e4edf1;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(23, 50, 77, .06);
+        }
+
+        .titulo-seccion {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .etiqueta-dato {
+            color: #6c7885;
+            font-size: .88rem;
+            margin-bottom: 6px;
+        }
+
+        .valor-dato {
+            font-size: 1rem;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .panel-stock {
+            background: #edf7f8;
+            border: 1px solid #c9e5e7;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .tarjeta-stock {
+            background: white;
+            border: 1px solid #dcebef;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+            text-align: center;
+        }
+
+        .numero-stock {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .insignia-activo {
+            background: #e0f5e9;
+            color: #166534;
+            border-radius: 20px;
+            padding: 7px 14px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .insignia-inactivo {
+            background: #f2f3f5;
+            color: #636c79;
+            border-radius: 20px;
+            padding: 7px 14px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .boton-principal {
+            background: var(--color-principal);
+            border: 1px solid var(--color-principal);
+            color: white;
+            font-weight: 600;
+        }
+
+        .boton-principal:hover {
+            background: #087d84;
+            border-color: #087d84;
+            color: white;
+        }
+
+        .pie-pagina {
+            color: #6c7885;
+            font-size: .9rem;
+            padding: 25px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .encabezado-pagina h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO INSTITUCIONAL
+     ===================================================== -->
+
+<header class="barra-superior">
+
+    <div class="container py-3">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+
+            <a th:href="@{/movimientos-inventario}"
+               class="marca-hospital">
+
+                <i class="bi bi-hospital-fill icono-hospital me-2"></i>
+                Hospital Jboror
+            </a>
+
+            <a th:href="@{/movimientos-inventario}"
+               class="btn btn-outline-secondary btn-sm">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Volver a la bitácora
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- =====================================================
+     TÍTULO DE LA PÁGINA
+     ===================================================== -->
+
+<section class="encabezado-pagina">
+
+    <div class="container">
+
+        <p class="mb-2">
+            <i class="bi bi-grid me-1"></i>
+            Inventario / Bitácora / Detalle
+        </p>
+
+        <h1 class="mb-2">
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Detalle del Movimiento
+        </h1>
+
+        <p class="mb-0">
+            Consulta la información registrada
+            y las existencias asociadas al movimiento.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+     ===================================================== -->
+
+<main class="container py-4">
+
+    <!-- =================================================
+         IDENTIFICACIÓN DEL MOVIMIENTO
+         ================================================= -->
+
+    <section class="tarjeta p-4 mb-4">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3 mb-4">
+
+            <h2 class="titulo-seccion mb-0">
+                <i class="bi bi-receipt me-2"></i>
+                Información general
+            </h2>
+
+            <span th:if="${movimiento.estaActivo()}"
+                  class="insignia-activo">
+
+                <i class="bi bi-check-circle me-1"></i>
+                Activo
+            </span>
+
+            <span th:unless="${movimiento.estaActivo()}"
+                  class="insignia-inactivo">
+
+                <i class="bi bi-dash-circle me-1"></i>
+                Inactivo
+            </span>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- IDENTIFICADOR -->
+
+            <div class="col-md-4">
+
+                <div class="etiqueta-dato">
+                    ID del movimiento
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${movimiento.idMovimiento}">
+                    1
+                </div>
+
+            </div>
+
+            <!-- TIPO -->
+
+            <div class="col-md-4">
+
+                <div class="etiqueta-dato">
+                    Tipo de movimiento
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${#strings.replace(
+                         movimiento.tipoMovimiento.name(),
+                         '_',
+                         ' '
+                     )}">
+                    Compra
+                </div>
+
+            </div>
+
+            <!-- FECHA -->
+
+            <div class="col-md-4">
+
+                <div class="etiqueta-dato">
+                    Fecha y hora
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${#temporals.format(
+                         movimiento.fechaMovimiento,
+                         'dd/MM/yyyy HH:mm:ss'
+                     )}">
+                    01/10/2026
+                </div>
+
+            </div>
+
+            <!-- MEDICAMENTO -->
+
+            <div class="col-md-6">
+
+                <div class="etiqueta-dato">
+                    Medicamento
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${movimiento.medicamento != null
+                               ? movimiento.medicamento.nombreMedicamento
+                               : 'No disponible'}">
+                    Medicamento
+                </div>
+
+            </div>
+
+            <!-- SUCURSAL ORIGEN -->
+
+            <div class="col-md-6">
+
+                <div class="etiqueta-dato">
+                    Sucursal de origen
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${movimiento.sucursalOrigen != null
+                               ? movimiento.sucursalOrigen.nombreSucursal
+                               : 'No disponible'}">
+                    Sucursal
+                </div>
+
+            </div>
+
+            <!-- SUCURSAL DESTINO
+                 Solo se muestra si existe una transferencia. -->
+
+            <div class="col-md-6"
+                 th:if="${movimiento.sucursalDestino != null}">
+
+                <div class="etiqueta-dato">
+                    Sucursal de destino
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${movimiento.sucursalDestino.nombreSucursal}">
+                    Sucursal destino
+                </div>
+
+            </div>
+
+            <!-- CANTIDAD -->
+
+            <div class="col-md-6">
+
+                <div class="etiqueta-dato">
+                    Cantidad registrada
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${movimiento.cantidad}">
+                    0
+                </div>
+
+            </div>
+
+            <!-- COSTO UNITARIO -->
+
+            <div class="col-md-6">
+
+                <div class="etiqueta-dato">
+                    Costo unitario
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${movimiento.costoUnitario != null
+                               ? 'Q ' + #numbers.formatDecimal(
+                                   movimiento.costoUnitario, 1, 2
+                                 )
+                               : 'No aplica'}">
+                    No aplica
+                </div>
+
+            </div>
+
+            <!-- REFERENCIA -->
+
+            <div class="col-md-6">
+
+                <div class="etiqueta-dato">
+                    Número de referencia
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${movimiento.numeroReferencia != null
+                               ? movimiento.numeroReferencia
+                               : 'Sin referencia'}">
+                    Sin referencia
+                </div>
+
+            </div>
+
+            <!-- RESPONSABLE -->
+
+            <div class="col-md-6">
+
+                <div class="etiqueta-dato">
+                    Usuario responsable
+                </div>
+
+                <div class="valor-dato"
+                     th:text="${movimiento.usuario != null
+                               ? movimiento.usuario.nombreUsuario
+                               : 'No disponible'}">
+                    Responsable
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         STOCK REGISTRADO
+         Los valores son históricos.
+         No representan necesariamente el stock actual.
+         ================================================= -->
+
+    <section class="tarjeta p-4 mb-4">
+
+        <h2 class="titulo-seccion mb-4">
+            <i class="bi bi-boxes me-2"></i>
+            Existencias del movimiento
+        </h2>
+
+        <div class="panel-stock">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="tarjeta-stock">
+
+                        <div class="text-muted small mb-2">
+                            Stock anterior
+                        </div>
+
+                        <div class="numero-stock"
+                             th:text="${movimiento.stockAnteriorOrigen}">
+                            0
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="tarjeta-stock">
+
+                        <div class="text-muted small mb-2">
+                            Cantidad del movimiento
+                        </div>
+
+                        <div class="numero-stock"
+                             th:text="${movimiento.cantidad}">
+                            0
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="tarjeta-stock">
+
+                        <div class="text-muted small mb-2">
+                            Stock posterior
+                        </div>
+
+                        <div class="numero-stock"
+                             th:text="${movimiento.stockPosteriorOrigen}">
+                            0
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- TRANSFERENCIA ENTRE SUCURSALES -->
+
+            <div class="row g-3 mt-1"
+                 th:if="${movimiento.sucursalDestino != null}">
+
+                <div class="col-md-6">
+
+                    <div class="tarjeta-stock">
+
+                        <div class="text-muted small mb-2">
+                            Stock anterior en destino
+                        </div>
+
+                        <div class="numero-stock"
+                             th:text="${movimiento.stockAnteriorDestino != null
+                                       ? movimiento.stockAnteriorDestino
+                                       : '—'}">
+                            —
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="tarjeta-stock">
+
+                        <div class="text-muted small mb-2">
+                            Stock posterior en destino
+                        </div>
+
+                        <div class="numero-stock"
+                             th:text="${movimiento.stockPosteriorDestino != null
+                                       ? movimiento.stockPosteriorDestino
+                                       : '—'}">
+                            —
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <p class="text-muted small mt-3 mb-0">
+
+            <i class="bi bi-info-circle me-1"></i>
+
+            Estos valores corresponden al momento en que
+            se registró el movimiento. El stock actual
+            puede haber cambiado por operaciones posteriores.
+
+        </p>
+
+    </section>
+
+    <!-- =================================================
+         MOTIVO Y OBSERVACIONES
+         ================================================= -->
+
+    <section class="tarjeta p-4 mb-4">
+
+        <h2 class="titulo-seccion mb-3">
+            <i class="bi bi-card-text me-2"></i>
+            Motivo y observaciones
+        </h2>
+
+        <p class="mb-0"
+           style="white-space: pre-wrap; overflow-wrap: anywhere;"
+           th:text="${movimiento.motivo != null
+                     ? movimiento.motivo
+                     : 'Sin observaciones registradas.'}">
+
+            Sin observaciones.
+
+        </p>
+
+    </section>
+
+    <!-- =================================================
+         MENSAJE DE AUDITORÍA
+         ================================================= -->
+
+    <div class="alert alert-info">
+
+        <i class="bi bi-shield-check me-2"></i>
+
+        Este registro pertenece a la bitácora histórica
+        del inventario. Consultarlo no modifica
+        existencias ni genera nuevos movimientos.
+
+    </div>
+
+    <!-- =================================================
+         ACCIONES
+         ================================================= -->
+
+    <div class="d-flex justify-content-end gap-2">
+
+        <a th:href="@{/movimientos-inventario}"
+           class="btn boton-principal px-4">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Volver a la bitácora
+
+        </a>
+
+    </div>
+
+</main>
+
+<!-- =====================================================
+     PIE INSTITUCIONAL
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="container">
+
+        <i class="bi bi-hospital me-1"></i>
+
+        Hospital Jboror · Sistema de Administración Hospitalaria
+
+        <div>
+            CU-15 · Bitácora de Movimientos de Inventario
+        </div>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

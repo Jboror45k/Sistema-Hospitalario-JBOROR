@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Cita pendiente de pago</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f4f8fa;
+            color: #17324d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .contenedor-pago {
+            width: min(950px, 92%);
+            margin: 0 auto;
+            padding: 55px 0 75px;
+        }
+
+        .encabezado-pagina {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .etiqueta-estado {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background-color: #fff3cd;
+            color: #765b12;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .encabezado-pagina h1 {
+            margin: 0 0 12px;
+            font-size: clamp(28px, 4vw, 40px);
+        }
+
+        .encabezado-pagina p {
+            margin: 0;
+            color: #607487;
+            font-size: 17px;
+        }
+
+        .tarjeta-principal {
+            overflow: hidden;
+            border: 1px solid #d9e5eb;
+            border-radius: 20px;
+            background-color: white;
+            box-shadow: 0 12px 35px rgba(23, 50, 77, 0.11);
+        }
+
+        .encabezado-tarjeta {
+            padding: 28px 32px;
+            background: linear-gradient(
+                    135deg,
+                    #17324d,
+                    #245879
+            );
+            color: white;
+        }
+
+        .encabezado-tarjeta h2 {
+            margin: 0 0 8px;
+            font-size: 25px;
+        }
+
+        .encabezado-tarjeta p {
+            margin: 0;
+            color: #dceaf1;
+            line-height: 1.6;
+        }
+
+        .contenido-tarjeta {
+            padding: 35px 32px;
+        }
+
+        .contenedor-temporizador {
+            margin-bottom: 32px;
+            padding: 24px;
+            border: 1px solid #f0d58a;
+            border-radius: 14px;
+            background-color: #fff8df;
+            text-align: center;
+        }
+
+        .contenedor-temporizador span {
+            display: block;
+            margin-bottom: 8px;
+            color: #765b12;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .temporizador {
+            color: #9b5d00;
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .temporizador-expirado {
+            color: #a52a20;
+        }
+
+        .titulo-resumen {
+            margin: 0 0 20px;
+            font-size: 21px;
+        }
+
+        .resumen-cita {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .dato-resumen {
+            padding: 18px 20px;
+            border: 1px solid #d7e4ea;
+            border-left: 4px solid #16758c;
+            border-radius: 11px;
+            background-color: #f7fbfc;
+        }
+
+        .dato-resumen span {
+            display: block;
+            margin-bottom: 6px;
+            color: #607487;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .dato-resumen strong {
+            color: #17324d;
+            font-size: 16px;
+        }
+
+        .motivo-consulta {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 11px;
+            background-color: #eef6f8;
+        }
+
+        .motivo-consulta span {
+            display: block;
+            margin-bottom: 8px;
+            color: #607487;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .motivo-consulta p {
+            margin: 0;
+            color: #17324d;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .mensaje-informativo {
+            margin-bottom: 28px;
+            padding: 17px 19px;
+            border: 1px solid #aad9e1;
+            border-radius: 10px;
+            background-color: #edf9fb;
+            color: #245f6c;
+            line-height: 1.6;
+        }
+
+        .mensaje-expirado {
+            margin-bottom: 28px;
+            padding: 17px 19px;
+            border: 1px solid #e5a29b;
+            border-radius: 10px;
+            background-color: #fff0ee;
+            color: #9b2f25;
+            line-height: 1.6;
+        }
+
+        .acciones {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .boton-portal,
+        .boton-pago {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 180px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .boton-portal {
+            border: 1px solid #9db0bc;
+            background-color: white;
+            color: #425d70;
+        }
+
+        .boton-portal:hover {
+            background-color: #edf3f6;
+        }
+
+        .boton-pago {
+            border: none;
+            background-color: #16758c;
+            color: white;
+        }
+
+        .boton-pago:hover {
+            background-color: #105f72;
+        }
+
+        .boton-pago-deshabilitado {
+            background-color: #9eafb8;
+            pointer-events: none;
+        }
+
+        @media (max-width: 750px) {
+            .menu-principal {
+                display: none;
+            }
+
+            .resumen-cita {
+                grid-template-columns: 1fr;
+            }
+
+            .encabezado-tarjeta,
+            .contenido-tarjeta {
+                padding: 25px 20px;
+            }
+
+            .acciones {
+                flex-direction: column-reverse;
+            }
+
+            .boton-portal,
+            .boton-pago {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <nav class="menu-principal">
+
+            <a th:href="@{/}">
+                Inicio
+            </a>
+
+            <a th:href="@{/citas/agendar}">
+                Nueva cita
+            </a>
+
+        </nav>
+
+        <a class="boton-cita"
+           th:href="@{/}">
+            Volver al portal
+        </a>
+
+    </div>
+
+</header>
+
+<main class="contenedor-pago">
+
+    <section class="encabezado-pagina">
+
+        <span class="etiqueta-estado"
+              th:text="${cita.estado}">
+            PENDIENTE_PAGO
+        </span>
+
+        <h1>
+            Cita registrada correctamente
+        </h1>
+
+        <p>
+            Su horario fue reservado temporalmente.
+        </p>
+
+    </section>
+
+    <section class="tarjeta-principal">
+
+        <div class="encabezado-tarjeta">
+
+            <h2>
+                Cita pendiente de pago
+            </h2>
+
+            <p>
+                Complete el pago antes de que finalice
+                el tiempo de reserva.
+            </p>
+
+        </div>
+
+        <div class="contenido-tarjeta">
+
+            <!-- Temporizador -->
+            <div class="contenedor-temporizador"
+                 th:if="${cita.estado.name() == 'PENDIENTE_PAGO'}">
+
+                <span>
+                    Tiempo restante para completar el pago
+                </span>
+
+                <div class="temporizador"
+                     id="temporizador"
+                     th:attr="data-segundos=${segundosRestantes}">
+
+                    05:00
+
+                </div>
+
+            </div>
+
+            <div class="mensaje-expirado"
+                 th:if="${cita.estado.name() != 'PENDIENTE_PAGO'}">
+
+                La reserva ya no se encuentra pendiente de pago.
+                Su estado actual es:
+
+                <strong th:text="${cita.estado}">
+                    EXPIRADA
+                </strong>
+
+            </div>
+
+            <h3 class="titulo-resumen">
+                Resumen de la cita
+            </h3>
+
+            <section class="resumen-cita">
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Número de cita
+                    </span>
+
+                    <strong th:text="${cita.idCita}">
+                        1
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Paciente
+                    </span>
+
+                    <strong th:text="${cita.paciente.nombreCompleto}">
+                        Nombre del paciente
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Sucursal
+                    </span>
+
+                    <strong th:text="${cita.sucursal.nombreSucursal}">
+                        Sucursal
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Especialidad
+                    </span>
+
+                    <strong th:text="${cita.especialidad.nombreEspecialidad}">
+                        Especialidad
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Médico
+                    </span>
+
+                    <strong th:text="${cita.medico.nombreCompleto}">
+                        Médico
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Fecha
+                    </span>
+
+                    <strong th:text="${cita.disponibilidad.fecha}">
+                        2026-08-04
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Hora de inicio
+                    </span>
+
+                    <strong th:text="${cita.disponibilidad.horaInicio}">
+                        08:00
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Hora de finalización
+                    </span>
+
+                    <strong th:text="${cita.disponibilidad.horaFin}">
+                        09:00
+                    </strong>
+
+                </div>
+
+            </section>
+
+            <div class="motivo-consulta">
+
+                <span>
+                    Motivo de consulta
+                </span>
+
+                <p th:text="${cita.motivoConsulta}">
+                    Motivo ingresado por el paciente.
+                </p>
+
+            </div>
+
+            <div class="mensaje-informativo"
+                 th:if="${cita.estado.name() == 'PENDIENTE_PAGO'}">
+
+                Su cita fue registrada correctamente y se encuentra
+                pendiente de pago. Complete el pago antes de que termine
+                el tiempo de reserva para confirmar su cita.
+
+            </div>
+
+            <div class="acciones">
+
+                <a class="boton-portal"
+                   th:href="@{/}">
+                    Volver al portal
+                </a>
+
+                <!-- Se habilitará cuando implementemos el CU-04 -->
+                <span class="boton-pago boton-pago-deshabilitado"
+                      th:if="${cita.estado.name() == 'PENDIENTE_PAGO'}">
+
+                    Continuar al pago
+
+                </span>
+
+                <a class="boton-pago"
+                   th:if="${cita.estado.name() != 'PENDIENTE_PAGO'}"
+                   th:href="@{/citas/agendar}">
+
+                    Agendar otra cita
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script th:if="${cita.estado.name() == 'PENDIENTE_PAGO'}">
+
+    const elementoTemporizador =
+        document.getElementById("temporizador");
+
+    let segundosRestantes =
+        Number(
+            elementoTemporizador.dataset.segundos
+        );
+
+    function mostrarTiempo() {
+
+        const minutos =
+            Math.floor(segundosRestantes / 60);
+
+        const segundos =
+            segundosRestantes % 60;
+
+        elementoTemporizador.textContent =
+            String(minutos).padStart(2, "0")
+            + ":"
+            + String(segundos).padStart(2, "0");
+    }
+
+    function actualizarTemporizador() {
+
+        mostrarTiempo();
+
+        if (segundosRestantes <= 0) {
+
+            elementoTemporizador.textContent =
+                "Tiempo expirado";
+
+            elementoTemporizador.classList.add(
+                "temporizador-expirado"
+            );
+
+            /*
+             * Recarga la página para que el controlador
+             * actualice la cita como EXPIRADA y libere
+             * nuevamente el horario.
+             */
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+
+            return;
+        }
+
+        segundosRestantes--;
+
+        setTimeout(
+            actualizarTemporizador,
+            1000
+        );
+    }
+
+    actualizarTemporizador();
+
+</script>
+
+</body>
+</html>

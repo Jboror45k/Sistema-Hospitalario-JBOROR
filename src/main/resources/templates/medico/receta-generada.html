@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Receta Médica Generada | Sistema Hospitalario Jboror
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        body {
+            background: #f5f8fb;
+        }
+
+        .pagina-receta {
+            min-height: calc(100vh - 90px);
+            padding: 38px 20px 60px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+
+        /* =================================================
+           CABECERA
+           ================================================= */
+
+        .cabecera-modulo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+        }
+
+        .cabecera-texto h1 {
+            margin: 0 0 7px;
+
+            color: #17324d;
+
+            font-size: 31px;
+        }
+
+        .cabecera-texto p {
+            margin: 0;
+
+            color: #687b8d;
+
+            font-size: 14px;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+
+            margin-bottom: 9px;
+            padding: 7px 13px;
+
+            border-radius: 999px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 12px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+        }
+
+        .icono-cabecera {
+            width: 70px;
+            height: 70px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 20px;
+
+            color: #ffffff;
+            background: #33865a;
+
+            font-size: 27px;
+            font-weight: 900;
+        }
+
+
+        /* =================================================
+           USUARIO
+           ================================================= */
+
+        .acciones-internas {
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+        }
+
+        .usuario-interno {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+
+            line-height: 1.2;
+        }
+
+        .usuario-interno strong {
+            color: #17324d;
+
+            font-size: 13px;
+        }
+
+        .usuario-interno span {
+            margin-top: 3px;
+
+            color: #718294;
+
+            font-size: 11px;
+        }
+
+        .boton-salir {
+            padding: 10px 15px;
+
+            border: 1px solid #17324d;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .boton-salir:hover {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+
+        /* =================================================
+           MENSAJES
+           ================================================= */
+
+        .mensaje {
+            margin-bottom: 20px;
+            padding: 14px 17px;
+
+            border-radius: 11px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .mensaje-exito {
+            border: 1px solid #b7dfc8;
+
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        .mensaje-error {
+            border: 1px solid #efb9b9;
+
+            color: #8a2828;
+            background: #fff0f0;
+        }
+
+
+        /* =================================================
+           TARJETAS
+           ================================================= */
+
+        .tarjeta {
+            margin-bottom: 22px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 18px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 9px 28px
+                    rgba(24, 50, 75, 0.07);
+        }
+
+        .tarjeta-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 15px;
+
+            padding: 20px 23px;
+
+            border-bottom: 1px solid #e6edf2;
+        }
+
+        .tarjeta-encabezado h2 {
+            margin: 0 0 4px;
+
+            color: #17324d;
+
+            font-size: 18px;
+        }
+
+        .tarjeta-encabezado p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 12px;
+        }
+
+        .tarjeta-contenido {
+            padding: 23px;
+        }
+
+
+        /* =================================================
+           NÚMERO DE RECETA
+           ================================================= */
+
+        .numero-receta {
+            padding: 8px 12px;
+
+            border-radius: 9px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 12px;
+            font-weight: 900;
+
+            word-break: break-word;
+        }
+
+
+        /* =================================================
+           DATOS
+           ================================================= */
+
+        .grid-datos {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 12px;
+        }
+
+        .dato {
+            padding: 14px;
+
+            border: 1px solid #e3eaf0;
+            border-radius: 11px;
+
+            background: #f9fbfc;
+        }
+
+        .dato strong {
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #607487;
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+        }
+
+        .dato span {
+            color: #263e52;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+        .estado {
+            display: inline-block;
+
+            padding: 6px 10px;
+
+            border-radius: 999px;
+
+            color: #755815;
+            background: #fff4cf;
+
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+
+        /* =================================================
+           MEDICAMENTOS
+           ================================================= */
+
+        .lista-medicamentos {
+            display: grid;
+
+            gap: 14px;
+        }
+
+        .medicamento {
+            padding: 17px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 12px;
+
+            background: #f9fbfc;
+        }
+
+        .medicamento-cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 12px;
+
+            margin-bottom: 15px;
+        }
+
+        .medicamento-cabecera h3 {
+            margin: 0;
+
+            color: #17324d;
+
+            font-size: 15px;
+        }
+
+        .medicamento-numero {
+            padding: 5px 9px;
+
+            border-radius: 999px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .grid-medicamento {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 11px;
+        }
+
+        .dato-medicamento {
+            padding: 12px;
+
+            border-radius: 9px;
+
+            background: #ffffff;
+
+            border: 1px solid #e3eaf0;
+        }
+
+        .dato-medicamento.completo {
+            grid-column: 1 / -1;
+        }
+
+        .dato-medicamento strong {
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #607487;
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+        }
+
+        .dato-medicamento span {
+            color: #263e52;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            white-space: pre-wrap;
+        }
+
+        .sin-indicaciones {
+            color: #81909d !important;
+
+            font-style: italic;
+            font-weight: 500 !important;
+        }
+
+
+        /* =================================================
+           AVISO FARMACIA
+           ================================================= */
+
+        .aviso {
+            margin-top: 18px;
+            padding: 14px 16px;
+
+            border: 1px solid #b8d7eb;
+            border-radius: 11px;
+
+            color: #315d7a;
+            background: #edf7fd;
+
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+
+        /* =================================================
+           ACCIONES
+           ================================================= */
+
+        .acciones {
+            display: flex;
+            justify-content: flex-end;
+
+            gap: 11px;
+
+            margin-top: 25px;
+        }
+
+        .boton {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            min-width: 170px;
+
+            padding: 12px 18px;
+
+            border: none;
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            cursor: pointer;
+
+            text-decoration: none;
+        }
+
+        .boton-panel {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+        .boton-panel:hover {
+            background: #244866;
+        }
+
+        .boton-otra {
+            color: #17324d;
+            background: #e9eff4;
+        }
+
+        .boton-otra:hover {
+            background: #dce5ec;
+        }
+
+
+        /* =================================================
+           RESPONSIVE
+           ================================================= */
+
+        @media (max-width: 700px) {
+
+            .pagina-receta {
+                padding: 25px 14px 45px;
+            }
+
+            .cabecera-modulo {
+                align-items: flex-start;
+            }
+
+            .cabecera-texto h1 {
+                font-size: 26px;
+            }
+
+            .icono-cabecera {
+                width: 56px;
+                height: 56px;
+            }
+
+            .grid-datos,
+            .grid-medicamento {
+                grid-template-columns: 1fr;
+            }
+
+            .dato-medicamento.completo {
+                grid-column: auto;
+            }
+
+            .tarjeta-encabezado {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+
+                box-sizing: border-box;
+            }
+
+            .usuario-interno {
+                display: none;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <nav class="menu-principal">
+
+            <a th:href="@{/medico}">
+                Panel Médico
+            </a>
+
+        </nav>
+
+
+        <div class="acciones-internas">
+
+            <div class="usuario-interno">
+
+                <strong th:text="${nombreMedico}">
+                    Médico
+                </strong>
+
+                <span th:if="${usuarioMedico != null
+                              and !usuarioMedico.isBlank()}"
+                      th:text="'@' + ${usuarioMedico}">
+                    @usuario
+                </span>
+
+            </div>
+
+            <a th:href="@{/logout}"
+               class="boton-salir">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO
+     ===================================================== -->
+
+<main class="pagina-receta">
+
+    <div class="contenedor">
+
+
+        <!-- =================================================
+             CABECERA
+             ================================================= -->
+
+        <section class="cabecera-modulo">
+
+            <div class="cabecera-texto">
+
+                <span class="etiqueta-modulo">
+                    CU-08 · FA04
+                </span>
+
+                <h1>
+                    Receta Médica Generada
+                </h1>
+
+                <p>
+                    La receta quedó registrada correctamente
+                    para el paciente.
+                </p>
+
+            </div>
+
+            <div class="icono-cabecera">
+                Rx
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             MENSAJES
+             ================================================= -->
+
+        <div th:if="${mensajeExito}"
+             class="mensaje mensaje-exito">
+
+            ✓
+
+            <span th:text="${mensajeExito}">
+                Receta creada correctamente.
+            </span>
+
+        </div>
+
+
+        <div th:if="${mensajeError}"
+             class="mensaje mensaje-error">
+
+            !
+
+            <span th:text="${mensajeError}">
+                Ocurrió un error.
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             INFORMACIÓN DE RECETA
+             ================================================= -->
+
+        <section class="tarjeta">
+
+            <div class="tarjeta-encabezado">
+
+                <div>
+
+                    <h2>
+                        Información de la Receta
+                    </h2>
+
+                    <p>
+                        Datos generales de la prescripción.
+                    </p>
+
+                </div>
+
+                <span class="numero-receta"
+                      th:text="${receta.numeroReceta}">
+
+                    RX-00000000-00000000
+
+                </span>
+
+            </div>
+
+
+            <div class="tarjeta-contenido">
+
+                <div class="grid-datos">
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Paciente
+                        </strong>
+
+                        <span th:text="${receta.cita.paciente.nombreCompleto}">
+                            Paciente
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Cita
+                        </strong>
+
+                        <span th:text="'#' + ${receta.cita.idCita}">
+                            #0
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Médico
+                        </strong>
+
+                        <span th:text="${receta.medico.nombreCompleto}">
+                            Médico
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Sucursal
+                        </strong>
+
+                        <span th:text="${receta.cita.sucursal.nombreSucursal}">
+                            Sucursal
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Especialidad
+                        </strong>
+
+                        <span th:text="${receta.cita.especialidad.nombreEspecialidad}">
+                            Especialidad
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Fecha de creación
+                        </strong>
+
+                        <span th:text="${receta.fechaHoraCreacion != null
+                                ? #temporals.format(
+                                    receta.fechaHoraCreacion,
+                                    'dd/MM/yyyy HH:mm'
+                                )
+                                : 'Sin fecha'}">
+
+                            Fecha
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Estado
+                        </strong>
+
+                        <span class="estado"
+                              th:text="${receta.estado}">
+
+                            PENDIENTE
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Número de receta
+                        </strong>
+
+                        <span th:text="${receta.numeroReceta}">
+                            RX
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             MEDICAMENTOS
+             ================================================= -->
+
+        <section class="tarjeta">
+
+            <div class="tarjeta-encabezado">
+
+                <div>
+
+                    <h2>
+                        Medicamentos Prescritos
+                    </h2>
+
+                    <p>
+                        Tratamiento indicado por el médico.
+                    </p>
+
+                </div>
+
+                <span class="numero-receta"
+                      th:text="${#lists.size(detalles)
+               + (#lists.size(detalles) == 1
+                  ? ' medicamento'
+                  : ' medicamentos')}">
+
+    0 medicamentos
+
+</span>
+
+            </div>
+
+
+            <div class="tarjeta-contenido">
+
+
+                <div th:if="${#lists.isEmpty(detalles)}"
+                     class="aviso">
+
+                    No existen medicamentos registrados
+                    para esta receta.
+
+                </div>
+
+
+                <div th:unless="${#lists.isEmpty(detalles)}"
+                     class="lista-medicamentos">
+
+
+                    <article th:each="detalle, estadoIteracion : ${detalles}"
+                             class="medicamento">
+
+                        <div class="medicamento-cabecera">
+
+                            <h3 th:text="${detalle.medicamento}">
+                                Medicamento
+                            </h3>
+
+                            <span class="medicamento-numero"
+                                  th:text="'Medicamento '
+                                          + ${estadoIteracion.count}">
+
+                                Medicamento 1
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="grid-medicamento">
+
+
+                            <div class="dato-medicamento">
+
+                                <strong>
+                                    Medicamento
+                                </strong>
+
+                                <span th:text="${detalle.medicamento}">
+                                    Medicamento
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-medicamento">
+
+                                <strong>
+                                    Dosis
+                                </strong>
+
+                                <span th:text="${detalle.dosis}">
+                                    Dosis
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-medicamento">
+
+                                <strong>
+                                    Frecuencia
+                                </strong>
+
+                                <span th:text="${detalle.frecuencia}">
+                                    Frecuencia
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-medicamento">
+
+                                <strong>
+                                    Duración
+                                </strong>
+
+                                <span th:text="${detalle.duracion}">
+                                    Duración
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-medicamento completo">
+
+                                <strong>
+                                    Indicaciones
+                                </strong>
+
+                                <span th:if="${detalle.indicaciones != null
+                                             and !detalle.indicaciones.isBlank()}"
+                                      th:text="${detalle.indicaciones}">
+                                    Indicaciones
+                                </span>
+
+                                <span th:if="${detalle.indicaciones == null
+                                             or detalle.indicaciones.isBlank()}"
+                                      class="sin-indicaciones">
+
+                                    Sin indicaciones adicionales.
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <div class="aviso">
+
+                    <strong>
+                        Siguiente proceso:
+                    </strong>
+
+                    la receta queda en estado
+                    <strong>PENDIENTE</strong>
+                    y podrá ser atendida posteriormente
+                    en el módulo correspondiente a
+                    <strong>CU-10 Farmacia</strong>.
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             ACCIONES
+             ================================================= -->
+
+        <div class="acciones">
+
+            <a th:href="@{/medico/citas/{idCita}/receta(
+                            idCita=${receta.cita.idCita}
+                        )}"
+               class="boton boton-otra">
+
+                + Crear otra receta
+
+            </a>
+
+
+            <a th:href="@{/medico}"
+               class="boton boton-panel">
+
+                ← Volver al Panel Médico
+
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     PIE
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="informacion-pie">
+
+            <p>
+                Módulo Médico
+            </p>
+
+            <p>
+                CU-08 · FA04 Receta Médica
+            </p>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

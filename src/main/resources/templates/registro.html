@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Registro de Pacientes | Sistema Hospitalario</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                    linear-gradient(
+                            135deg,
+                            #eaf4f8,
+                            #f7fbfc
+                    );
+            color: #17324d;
+        }
+
+        .encabezado {
+            background-color: #17324d;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            color: #17324d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .enlace-portal {
+            color: white;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 7px;
+            padding: 9px 15px;
+            transition: 0.2s;
+        }
+
+        .enlace-portal:hover {
+            background-color: white;
+            color: #17324d;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 20px 40px;
+        }
+
+        .tarjeta {
+            background-color: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(23, 50, 77, 0.13);
+            overflow: hidden;
+        }
+
+        .cabecera-formulario {
+            padding: 28px 32px 22px;
+            border-bottom: 1px solid #e3e8ec;
+        }
+
+        .cabecera-formulario h1 {
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        .cabecera-formulario p {
+            color: #617181;
+            line-height: 1.5;
+        }
+
+        .formulario {
+            padding: 30px 32px;
+        }
+
+        .mensaje {
+            margin-bottom: 22px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        .mensaje-exito {
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #badbcc;
+        }
+
+        .mensaje-error {
+            color: #842029;
+            background-color: #f8d7da;
+            border: 1px solid #f5c2c7;
+        }
+
+        .rejilla {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .grupo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .grupo-completo {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #29445d;
+        }
+
+        .obligatorio {
+            color: #c62828;
+        }
+
+        input {
+            width: 100%;
+            min-height: 43px;
+            padding: 10px 12px;
+            border: 1px solid #bdc8d1;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+            transition:
+                    border-color 0.2s,
+                    box-shadow 0.2s;
+        }
+
+        input:focus {
+            border-color: #246a8d;
+            box-shadow: 0 0 0 3px rgba(36, 106, 141, 0.13);
+        }
+
+        input.campo-error {
+            border-color: #dc3545;
+            background-color: #fff8f8;
+        }
+
+        .texto-ayuda {
+            margin-top: 6px;
+            color: #6c757d;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .error {
+            margin-top: 6px;
+            color: #c62828;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .contenedor-contrasena {
+            position: relative;
+        }
+
+        .contenedor-contrasena input {
+            padding-right: 75px;
+        }
+
+        .mostrar-contrasena {
+            position: absolute;
+            top: 50%;
+            right: 9px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #246a8d;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 6px;
+        }
+
+        .acciones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 24px;
+            border-top: 1px solid #e3e8ec;
+        }
+
+        .boton {
+            min-width: 145px;
+            padding: 11px 20px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .boton-secundario {
+            color: #17324d;
+            background-color: white;
+            border: 1px solid #17324d;
+        }
+
+        .boton-secundario:hover {
+            background-color: #edf3f6;
+        }
+
+        .boton-principal {
+            color: white;
+            background-color: #17324d;
+            border: 1px solid #17324d;
+        }
+
+        .boton-principal:hover {
+            background-color: #244c6c;
+        }
+
+        @media (max-width: 760px) {
+            .encabezado {
+                padding: 15px 18px;
+            }
+
+            .marca span {
+                font-size: 16px;
+            }
+
+            .contenedor {
+                margin-top: 20px;
+                padding: 0 12px 25px;
+            }
+
+            .cabecera-formulario,
+            .formulario {
+                padding: 22px 18px;
+            }
+
+            .rejilla {
+                grid-template-columns: 1fr;
+            }
+
+            .grupo-completo {
+                grid-column: auto;
+            }
+
+            .acciones {
+                flex-direction: column-reverse;
+            }
+
+            .boton {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="encabezado">
+
+    <div class="marca">
+        <div class="logo">✚</div>
+        <span>Sistema Hospitalario Jboror</span>
+    </div>
+
+    <a class="enlace-portal"
+       th:href="@{/}">
+        Volver al portal
+    </a>
+
+</header>
+
+<main class="contenedor">
+
+    <section class="tarjeta">
+
+        <div class="cabecera-formulario">
+            <h1>Registro de paciente</h1>
+
+            <p>
+                Complete sus datos personales para crear una
+                cuenta y poder utilizar los servicios del hospital.
+            </p>
+        </div>
+
+        <form class="formulario"
+              th:action="@{/registro}"
+              th:object="${registro}"
+              method="post"
+              novalidate>
+
+            <!-- Mensaje de registro exitoso -->
+            <div class="mensaje mensaje-exito"
+                 th:if="${mensajeExito}"
+                 th:text="${mensajeExito}">
+            </div>
+
+            <!-- Mensaje general de error -->
+            <div class="mensaje mensaje-error"
+                 th:if="${mensajeError}"
+                 th:text="${mensajeError}">
+            </div>
+
+            <div class="rejilla">
+
+                <!-- Nombre completo -->
+                <div class="grupo grupo-completo">
+
+                    <label for="nombreCompleto">
+                        Nombre completo
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="nombreCompleto"
+                           th:field="*{nombreCompleto}"
+                           th:classappend="${#fields.hasErrors('nombreCompleto')}
+                                ? 'campo-error' : ''"
+                           maxlength="100"
+                           autocomplete="name"
+                           placeholder="Ejemplo: José Antonio Pérez López">
+
+                    <div class="error"
+                         th:if="${#fields.hasErrors('nombreCompleto')}"
+                         th:errors="*{nombreCompleto}">
+                    </div>
+
+                </div>
+
+                <!-- DPI -->
+                <div class="grupo">
+
+                    <label for="dpi">
+                        DPI
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="dpi"
+                           th:field="*{dpi}"
+                           th:classappend="${#fields.hasErrors('dpi')}
+                                ? 'campo-error' : ''"
+                           maxlength="13"
+                           inputmode="numeric"
+                           autocomplete="off"
+                           placeholder="13 dígitos">
+
+                    <div class="texto-ayuda">
+                        Ingrese los 13 dígitos sin espacios ni guiones.
+                    </div>
+
+                    <div class="error"
+                         th:if="${#fields.hasErrors('dpi')}"
+                         th:errors="*{dpi}">
+                    </div>
+
+                </div>
+
+                <!-- NIT -->
+                <div class="grupo">
+
+                    <label for="nit">
+                        NIT
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="nit"
+                           th:field="*{nit}"
+                           th:classappend="${#fields.hasErrors('nit')}
+                                ? 'campo-error' : ''"
+                           maxlength="9"
+                           autocomplete="off"
+                           placeholder="Número de NIT">
+
+                    <div class="error"
+                         th:if="${#fields.hasErrors('nit')}"
+                         th:errors="*{nit}">
+                    </div>
+
+                </div>
+
+                <!-- Teléfono -->
+                <div class="grupo">
+
+                    <label for="telefono">
+                        Número de teléfono
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <input type="tel"
+                           id="telefono"
+                           th:field="*{telefono}"
+                           th:classappend="${#fields.hasErrors('telefono')}
+                                ? 'campo-error' : ''"
+                           maxlength="8"
+                           inputmode="numeric"
+                           autocomplete="tel"
+                           placeholder="8 dígitos">
+
+                    <div class="error"
+                         th:if="${#fields.hasErrors('telefono')}"
+                         th:errors="*{telefono}">
+                    </div>
+
+                </div>
+
+                <!-- Seguro -->
+                <div class="grupo">
+
+                    <label for="numeroSeguro">
+                        Número de seguro médico
+                    </label>
+
+                    <input type="text"
+                           id="numeroSeguro"
+                           th:field="*{numeroSeguro}"
+                           th:classappend="${#fields.hasErrors('numeroSeguro')}
+                                ? 'campo-error' : ''"
+                           maxlength="50"
+                           inputmode="numeric"
+                           autocomplete="off"
+                           placeholder="Campo opcional">
+
+                    <div class="texto-ayuda">
+                        Puede dejar este campo vacío.
+                    </div>
+
+                    <div class="error"
+                         th:if="${#fields.hasErrors('numeroSeguro')}"
+                         th:errors="*{numeroSeguro}">
+                    </div>
+
+                </div>
+
+                <!-- Correo -->
+                <div class="grupo grupo-completo">
+
+                    <label for="correoElectronico">
+                        Correo electrónico
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <input type="email"
+                           id="correoElectronico"
+                           th:field="*{correoElectronico}"
+                           th:classappend="${#fields.hasErrors('correoElectronico')}
+                                ? 'campo-error' : ''"
+                           maxlength="150"
+                           autocomplete="email"
+                           placeholder="ejemplo@correo.com">
+
+                    <div class="error"
+                         th:if="${#fields.hasErrors('correoElectronico')}"
+                         th:errors="*{correoElectronico}">
+                    </div>
+
+                </div>
+
+                <!-- Usuario -->
+                <div class="grupo grupo-completo">
+
+                    <label for="nombreUsuario">
+                        Nombre de usuario
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="nombreUsuario"
+                           th:field="*{nombreUsuario}"
+                           th:classappend="${#fields.hasErrors('nombreUsuario')}
+                                ? 'campo-error' : ''"
+                           minlength="8"
+                           maxlength="9"
+                           autocomplete="username"
+                           placeholder="Entre 8 y 9 caracteres">
+
+                    <div class="texto-ayuda">
+                        Utilice únicamente letras y números.
+                    </div>
+
+                    <div class="error"
+                         th:if="${#fields.hasErrors('nombreUsuario')}"
+                         th:errors="*{nombreUsuario}">
+                    </div>
+
+                </div>
+
+                <!-- Contraseña -->
+                <div class="grupo">
+
+                    <label for="contrasena">
+                        Contraseña
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <div class="contenedor-contrasena">
+
+                        <input type="password"
+                               id="contrasena"
+                               th:field="*{contrasena}"
+                               th:classappend="${#fields.hasErrors('contrasena')}
+                                    ? 'campo-error' : ''"
+                               minlength="12"
+                               maxlength="100"
+                               autocomplete="new-password"
+                               placeholder="Mínimo 12 caracteres">
+
+                        <button type="button"
+                                class="mostrar-contrasena"
+                                onclick="alternarContrasena(
+                                    'contrasena',
+                                    this
+                                )">
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                    <div class="error"
+                         th:if="${#fields.hasErrors('contrasena')}"
+                         th:errors="*{contrasena}">
+                    </div>
+
+                </div>
+
+                <!-- Confirmación -->
+                <div class="grupo">
+
+                    <label for="confirmarContrasena">
+                        Confirmar contraseña
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <div class="contenedor-contrasena">
+
+                        <input type="password"
+                               id="confirmarContrasena"
+                               th:field="*{confirmarContrasena}"
+                               th:classappend="${#fields.hasErrors('confirmarContrasena')}
+                                    ? 'campo-error' : ''"
+                               maxlength="100"
+                               autocomplete="new-password"
+                               placeholder="Repita su contraseña">
+
+                        <button type="button"
+                                class="mostrar-contrasena"
+                                onclick="alternarContrasena(
+                                    'confirmarContrasena',
+                                    this
+                                )">
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                    <div class="error"
+                         th:if="${#fields.hasErrors('confirmarContrasena')}"
+                         th:errors="*{confirmarContrasena}">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="acciones">
+
+                <a class="boton boton-secundario"
+                   th:href="@{/}">
+                    Volver al portal
+                </a>
+
+                <button type="submit"
+                        class="boton boton-principal">
+                    Registrarse
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script>
+    /**
+     * Muestra u oculta el contenido de las contraseñas.
+     */
+    function alternarContrasena(idCampo, boton) {
+
+        const campo = document.getElementById(idCampo);
+
+        if (campo.type === "password") {
+            campo.type = "text";
+            boton.textContent = "Ocultar";
+        } else {
+            campo.type = "password";
+            boton.textContent = "Mostrar";
+        }
+    }
+
+    /**
+     * Evita que DPI y teléfono reciban caracteres
+     * diferentes de números.
+     */
+    document.getElementById("dpi")
+        .addEventListener("input", function () {
+            this.value = this.value.replace(/\D/g, "");
+        });
+
+    document.getElementById("telefono")
+        .addEventListener("input", function () {
+            this.value = this.value.replace(/\D/g, "");
+        });
+
+    document.getElementById("numeroSeguro")
+        .addEventListener("input", function () {
+            this.value = this.value.replace(/\D/g, "");
+        });
+</script>
+
+</body>
+</html>

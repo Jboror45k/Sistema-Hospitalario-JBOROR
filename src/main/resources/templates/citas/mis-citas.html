@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Mis Citas | Sistema Hospitalario</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        body {
+            margin: 0;
+            background: #f4f8fb;
+            color: #0b2545;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .contenedor-principal {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+        }
+
+        .encabezado-pagina {
+            margin-bottom: 30px;
+        }
+
+        .encabezado-pagina h1 {
+            margin-bottom: 8px;
+            font-size: 34px;
+        }
+
+        .encabezado-pagina p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .barra-superior {
+            background: white;
+            border-bottom: 1px solid #dbe5ec;
+        }
+
+        .barra-contenido {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 18px 24px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            color: #0b2545;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .icono-marca {
+            width: 42px;
+            height: 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+            background: #e6f7f8;
+            color: #119daa;
+
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .acciones-superiores {
+            display: flex;
+            gap: 12px;
+        }
+
+        .boton {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            min-height: 42px;
+            padding: 0 20px;
+
+            border-radius: 10px;
+            border: 1px solid #149ca8;
+
+            text-decoration: none;
+            font-weight: 700;
+
+            transition: 0.2s ease;
+        }
+
+        .boton-principal {
+            background: #149ca8;
+            color: white;
+        }
+
+        .boton-principal:hover {
+            background: #0f8791;
+        }
+
+        .boton-secundario {
+            background: white;
+            color: #0b2545;
+            border-color: #b8cad7;
+        }
+
+        .boton-secundario:hover {
+            background: #f4f8fb;
+        }
+
+        .resumen-citas {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+
+            background: white;
+            border: 1px solid #dbe5ec;
+            border-radius: 14px;
+
+            padding: 20px 24px;
+            margin-bottom: 24px;
+        }
+
+        .resumen-citas strong {
+            font-size: 26px;
+            color: #149ca8;
+        }
+
+        .lista-citas {
+            display: grid;
+            gap: 18px;
+        }
+
+        .tarjeta-cita {
+            background: white;
+            border: 1px solid #dbe5ec;
+            border-radius: 16px;
+
+            padding: 24px;
+
+            box-shadow: 0 8px 20px rgba(15, 37, 69, 0.05);
+        }
+
+        .cabecera-cita {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+
+            border-bottom: 1px solid #edf2f6;
+        }
+
+        .numero-cita {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .fecha-creacion {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .estado {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            min-width: 115px;
+
+            padding: 8px 14px;
+            border-radius: 999px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .estado-pagada {
+            background: #e8f8ef;
+            color: #16804a;
+        }
+
+        .estado-pendiente {
+            background: #fff4d9;
+            color: #9a6700;
+        }
+
+        .estado-expirada {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .estado-cancelada {
+            background: #fdecec;
+            color: #bb2d3b;
+        }
+
+        .estado-atendida {
+            background: #e8f1ff;
+            color: #2458a6;
+        }
+
+        .detalle-grid {
+            display: grid;
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 14px 30px;
+        }
+
+        .dato {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .dato span {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .dato strong {
+            color: #0b2545;
+            font-size: 15px;
+        }
+
+        .acciones-cita {
+            margin-top: 20px;
+
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .sin-citas {
+            background: white;
+            border: 1px solid #dbe5ec;
+            border-radius: 16px;
+
+            padding: 50px 24px;
+
+            text-align: center;
+        }
+
+        .sin-citas h2 {
+            margin-bottom: 10px;
+        }
+
+        .sin-citas p {
+            color: #64748b;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 760px) {
+
+            .barra-contenido,
+            .resumen-citas,
+            .cabecera-cita {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .detalle-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .acciones-superiores {
+                width: 100%;
+            }
+
+            .acciones-superiores .boton {
+                flex: 1;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header class="barra-superior">
+
+    <div class="barra-contenido">
+
+        <a th:href="@{/}"
+           class="marca">
+
+            <span class="icono-marca">
+                +
+            </span>
+
+            <span>
+                Sistema Hospitalario Jboror
+            </span>
+
+        </a>
+
+        <div class="acciones-superiores">
+
+            <a th:href="@{/}"
+               class="boton boton-secundario">
+                Volver al Portal
+            </a>
+
+            <a th:href="@{/citas/agendar}"
+               class="boton boton-principal">
+                Agendar Cita
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<main class="contenedor-principal">
+
+    <section class="encabezado-pagina">
+
+        <h1>
+            Mis Citas
+        </h1>
+
+        <p>
+            Consulte las citas médicas asociadas a su cuenta.
+        </p>
+
+    </section>
+
+    <section class="resumen-citas">
+
+        <div>
+
+            <div>
+                Total de citas registradas
+            </div>
+
+            <small>
+                Incluye citas pagadas, pendientes,
+                expiradas, canceladas y atendidas.
+            </small>
+
+        </div>
+
+        <strong th:text="${cantidadCitas}">
+            0
+        </strong>
+
+    </section>
+
+    <!-- ==================================================
+         PACIENTE SIN CITAS
+         ================================================== -->
+    <section th:if="${#lists.isEmpty(citas)}"
+             class="sin-citas">
+
+        <h2>
+            Aún no tiene citas registradas
+        </h2>
+
+        <p>
+            Puede agendar una nueva cita médica
+            desde el asistente de agendamiento.
+        </p>
+
+        <a th:href="@{/citas/agendar}"
+           class="boton boton-principal">
+
+            Agendar mi primera cita
+
+        </a>
+
+    </section>
+
+    <!-- ==================================================
+         LISTADO DE CITAS
+         ================================================== -->
+    <section th:unless="${#lists.isEmpty(citas)}"
+             class="lista-citas">
+
+        <article th:each="cita : ${citas}"
+                 class="tarjeta-cita">
+
+            <div class="cabecera-cita">
+
+                <div>
+
+                    <div class="numero-cita">
+
+                        Cita #
+
+                        <span th:text="${cita.idCita}">
+                            0
+                        </span>
+
+                    </div>
+
+                    <div class="fecha-creacion"
+                         th:if="${cita.fechaCreacion != null}">
+
+                        Registrada:
+
+                        <span th:text="${#temporals.format(
+                                cita.fechaCreacion,
+                                'dd/MM/yyyy HH:mm'
+                        )}">
+                            01/01/2026 10:00
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- PAGADA -->
+                <span th:if="${cita.estado.name() == 'PAGADA'}"
+                      class="estado estado-pagada">
+
+                    PAGADA
+
+                </span>
+
+                <!-- PENDIENTE -->
+                <span th:if="${cita.estado.name() == 'PENDIENTE_PAGO'}"
+                      class="estado estado-pendiente">
+
+                    PENDIENTE DE PAGO
+
+                </span>
+
+                <!-- EXPIRADA -->
+                <span th:if="${cita.estado.name() == 'EXPIRADA'}"
+                      class="estado estado-expirada">
+
+                    EXPIRADA
+
+                </span>
+
+                <!-- CANCELADA -->
+                <span th:if="${cita.estado.name() == 'CANCELADA'}"
+                      class="estado estado-cancelada">
+
+                    CANCELADA
+
+                </span>
+
+                <!-- ATENDIDA -->
+                <span th:if="${cita.estado.name() == 'ATENDIDA'}"
+                      class="estado estado-atendida">
+
+                    ATENDIDA
+
+                </span>
+
+            </div>
+
+            <div class="detalle-grid">
+
+                <div class="dato">
+
+                    <span>
+                        Médico
+                    </span>
+
+                    <strong th:text="${cita.medico.nombreCompleto}">
+                        Médico
+                    </strong>
+
+                </div>
+
+                <div class="dato">
+
+                    <span>
+                        Especialidad
+                    </span>
+
+                    <strong th:text="${cita.especialidad.nombreEspecialidad}">
+                        Especialidad
+                    </strong>
+
+                </div>
+
+                <div class="dato">
+
+                    <span>
+                        Sucursal
+                    </span>
+
+                    <strong th:text="${cita.sucursal.nombreSucursal}">
+                        Sucursal
+                    </strong>
+
+                </div>
+
+                <div class="dato">
+
+                    <span>
+                        Fecha
+                    </span>
+
+                    <strong th:text="${#temporals.format(
+                            cita.disponibilidad.fecha,
+                            'dd/MM/yyyy'
+                    )}">
+                        01/01/2026
+                    </strong>
+
+                </div>
+
+                <div class="dato">
+
+                    <span>
+                        Hora
+                    </span>
+
+                    <strong th:text="${#temporals.format(
+                            cita.disponibilidad.horaInicio,
+                            'HH:mm'
+                    )}">
+                        10:00
+                    </strong>
+
+                </div>
+
+                <div class="dato">
+
+                    <span>
+                        Monto
+                    </span>
+
+                    <strong>
+
+                        Q<span th:text="${#numbers.formatDecimal(
+                                cita.montoConsulta,
+                                1,
+                                2
+                        )}">
+                            0.00
+                        </span>
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="acciones-cita">
+
+                <!-- CITA PENDIENTE -->
+                <a th:if="${cita.estado.name() == 'PENDIENTE_PAGO'}"
+                   th:href="@{/pagos/cita/{id}(
+                       id=${cita.idCita}
+                   )}"
+                   class="boton boton-principal">
+
+                    Continuar Pago
+
+                </a>
+
+                <!-- CITA PAGADA -->
+                <a th:if="${cita.estado.name() == 'PAGADA'}"
+                   th:href="@{/pagos/cita/{id}/confirmacion(
+                       id=${cita.idCita}
+                   )}"
+                   class="boton boton-principal">
+
+                    Ver Comprobante
+
+                </a>
+
+            </div>
+
+        </article>
+
+    </section>
+
+</main>
+
+</body>
+</html>

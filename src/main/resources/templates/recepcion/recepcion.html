@@ -1,0 +1,2487 @@
+```
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Recepción | Sistema Hospitalario Jboror
+    </title>
+
+    <!-- Bootstrap -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+
+        :root {
+            --color-principal: #1196a7;
+            --color-principal-hover: #0c7f8e;
+            --color-oscuro: #173653;
+            --color-fondo: #eef5f7;
+            --color-borde: #dce8ec;
+            --color-texto-suave: #61798c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--color-fondo);
+            color: var(--color-oscuro);
+
+            font-family:
+                    "Segoe UI",
+                    Tahoma,
+                    Geneva,
+                    Verdana,
+                    sans-serif;
+        }
+
+        .contenedor-principal {
+            max-width: 1120px;
+        }
+
+        /* =====================================================
+           BARRA INTERNA
+           ===================================================== */
+
+        .barra-interna {
+            background-color: #ffffff;
+
+            border-bottom:
+                    1px solid var(--color-borde);
+
+            box-shadow:
+                    0 2px 12px
+                    rgba(23, 54, 83, 0.05);
+
+            min-height: 78px;
+
+            position: sticky;
+
+            top: 0;
+
+            z-index: 1000;
+        }
+
+        .marca {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            text-decoration: none;
+        }
+
+        .marca-icono {
+            width: 46px;
+
+            height: 46px;
+
+            border-radius: 11px;
+
+            background-color:
+                    var(--color-principal);
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 1.8rem;
+        }
+
+        .marca-texto-small {
+            color:
+                    var(--color-oscuro);
+
+            font-size: 0.69rem;
+
+            line-height: 1;
+
+            margin: 0;
+        }
+
+        .marca-texto {
+            color:
+                    var(--color-principal);
+
+            font-size: 1.35rem;
+
+            font-weight: 800;
+
+            line-height: 1;
+
+            margin: 3px 0 0 0;
+        }
+
+        .modulo-navbar {
+            color:
+                    var(--color-oscuro);
+
+            font-weight: 700;
+
+            font-size: 0.91rem;
+        }
+
+        .datos-usuario {
+            text-align: right;
+
+            line-height: 1.25;
+        }
+
+        .datos-usuario-nombre {
+            color:
+                    var(--color-oscuro);
+
+            font-weight: 750;
+
+            font-size: 0.9rem;
+        }
+
+        .datos-usuario-detalle {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.76rem;
+        }
+
+        .btn-salir {
+            border:
+                    1px solid #ced9df;
+
+            color:
+                    var(--color-oscuro);
+
+            background-color: white;
+
+            border-radius: 10px;
+
+            padding: 9px 15px;
+
+            font-weight: 650;
+
+            text-decoration: none;
+        }
+
+        .btn-salir:hover {
+            background-color:
+                    #f3f6f7;
+
+            color:
+                    var(--color-oscuro);
+        }
+
+        /* =====================================================
+           ENCABEZADO
+           ===================================================== */
+
+        .encabezado-modulo {
+            background-color: white;
+
+            border:
+                    1px solid var(--color-borde);
+
+            border-radius: 19px;
+
+            margin-top: 28px;
+
+            margin-bottom: 22px;
+
+            padding: 25px 28px;
+
+            box-shadow:
+                    0 5px 18px
+                    rgba(23, 54, 83, 0.045);
+        }
+
+        .icono-modulo {
+            width: 61px;
+
+            height: 61px;
+
+            flex: 0 0 61px;
+
+            border-radius: 16px;
+
+            background-color:
+                    rgba(17, 150, 167, 0.12);
+
+            color:
+                    var(--color-principal);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 1.9rem;
+        }
+
+        .etiqueta-modulo {
+            color:
+                    var(--color-principal);
+
+            text-transform: uppercase;
+
+            letter-spacing: 1.4px;
+
+            font-size: 0.73rem;
+
+            font-weight: 750;
+
+            margin-bottom: 4px;
+        }
+
+        .titulo-modulo {
+            color:
+                    var(--color-oscuro);
+
+            font-size: 1.75rem;
+
+            font-weight: 800;
+
+            margin: 0 0 4px 0;
+        }
+
+        .descripcion-modulo {
+            color:
+                    var(--color-texto-suave);
+
+            margin: 0;
+
+            font-size: 0.95rem;
+        }
+
+        /* =====================================================
+           TARJETAS
+           ===================================================== */
+
+        .tarjeta {
+            background-color: white;
+
+            border:
+                    1px solid var(--color-borde);
+
+            border-radius: 19px;
+
+            box-shadow:
+                    0 5px 18px
+                    rgba(23, 54, 83, 0.045);
+
+            margin-bottom: 22px;
+        }
+
+        .tarjeta-contenido {
+            padding: 27px 29px;
+        }
+
+        .etiqueta-seccion {
+            color:
+                    var(--color-principal);
+
+            text-transform: uppercase;
+
+            letter-spacing: 1.35px;
+
+            font-size: 0.72rem;
+
+            font-weight: 750;
+
+            margin-bottom: 5px;
+        }
+
+        .titulo-seccion {
+            color:
+                    var(--color-oscuro);
+
+            font-size: 1.4rem;
+
+            font-weight: 800;
+
+            margin-bottom: 4px;
+        }
+
+        .descripcion-seccion {
+            color:
+                    var(--color-texto-suave);
+
+            margin: 0;
+
+            font-size: 0.92rem;
+        }
+
+        /* =====================================================
+           FORMULARIO
+           ===================================================== */
+
+        .tipos-busqueda {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 8px;
+
+            margin-top: 21px;
+
+            margin-bottom: 21px;
+        }
+
+        .boton-tipo {
+            border-radius: 10px !important;
+
+            padding: 9px 18px;
+
+            font-weight: 700;
+        }
+
+        .btn-check:checked
+        + .boton-tipo {
+            background-color:
+                    var(--color-principal);
+
+            border-color:
+                    var(--color-principal);
+
+            color: white;
+        }
+
+        .btn-outline-primary {
+            --bs-btn-color:
+                    var(--color-principal);
+
+            --bs-btn-border-color:
+                    var(--color-principal);
+
+            --bs-btn-hover-bg:
+                    var(--color-principal);
+
+            --bs-btn-hover-border-color:
+                    var(--color-principal);
+        }
+
+        .form-label {
+            color:
+                    var(--color-oscuro);
+
+            font-weight: 700;
+
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            border:
+                    1px solid #cedde3;
+
+            border-radius: 11px;
+
+            min-height: 50px;
+        }
+
+        .form-control:focus {
+            border-color:
+                    var(--color-principal);
+
+            box-shadow:
+                    0 0 0 0.17rem
+                    rgba(17, 150, 167, 0.13);
+        }
+
+        .form-text {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.8rem;
+        }
+
+        /* =====================================================
+           BOTÓN PRINCIPAL
+           ===================================================== */
+
+        .btn-principal {
+            display: inline-block;
+
+            background-color:
+                    var(--color-principal);
+
+            color: white;
+
+            border: none;
+
+            border-radius: 10px;
+
+            padding: 10px 19px;
+
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .btn-principal:hover {
+            background-color:
+                    var(--color-principal-hover);
+
+            color: white;
+        }
+
+        /* =====================================================
+           ALERTAS
+           ===================================================== */
+
+        .alerta-personalizada {
+            border: none;
+
+            border-radius: 14px;
+
+            padding: 16px 18px;
+
+            margin-bottom: 20px;
+
+            box-shadow:
+                    0 4px 14px
+                    rgba(23, 54, 83, 0.035);
+        }
+
+        /* =====================================================
+           RESULTADO CITA
+           ===================================================== */
+
+        .resultado-cabecera {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: flex-start;
+
+            flex-wrap: wrap;
+
+            gap: 15px;
+        }
+
+        .numero-cita {
+            color:
+                    var(--color-oscuro);
+
+            font-size: 1.55rem;
+
+            font-weight: 800;
+
+            margin: 0;
+        }
+
+        .badge-estado {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 5px;
+
+            padding: 8px 13px;
+
+            border-radius: 999px;
+
+            font-size: 0.82rem;
+
+            font-weight: 750;
+        }
+
+        .estado-pagada {
+            background-color: #d1e7dd;
+
+            color: #0f5132;
+        }
+
+        .estado-pendiente {
+            background-color: #fff3cd;
+
+            color: #664d03;
+        }
+
+        .estado-cancelada {
+            background-color: #f8d7da;
+
+            color: #842029;
+        }
+
+        .estado-presente {
+            background-color: #cff4fc;
+
+            color: #055160;
+        }
+
+        .estado-neutral {
+            background-color: #e2e3e5;
+
+            color: #41464b;
+        }
+
+        .badge-emergencia {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 5px;
+
+            background-color: #dc3545;
+
+            color: white;
+
+            padding: 7px 11px;
+
+            border-radius: 999px;
+
+            font-size: 0.76rem;
+
+            font-weight: 800;
+
+            margin-left: 7px;
+        }
+
+        .dato {
+            background-color: #f8fbfc;
+
+            border:
+                    1px solid #e1ecef;
+
+            border-radius: 13px;
+
+            padding: 14px 15px;
+
+            min-height: 82px;
+        }
+
+        .dato-label {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.67rem;
+
+            font-weight: 700;
+
+            letter-spacing: 0.65px;
+
+            text-transform: uppercase;
+
+            margin-bottom: 4px;
+        }
+
+        .dato-valor {
+            color:
+                    var(--color-oscuro);
+
+            margin: 0;
+
+            font-size: 0.94rem;
+
+            font-weight: 700;
+        }
+
+        .acciones {
+            display: flex;
+
+            gap: 9px;
+
+            flex-wrap: wrap;
+
+            align-items: center;
+
+            margin-top: 21px;
+        }
+
+        /* =====================================================
+           TABLA
+           ===================================================== */
+
+        .contenedor-tabla {
+            overflow: hidden;
+
+            border:
+                    1px solid var(--color-borde);
+
+            border-radius: 13px;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background-color: #f4f9fa;
+
+            color:
+                    var(--color-oscuro);
+
+            border-bottom:
+                    1px solid var(--color-borde);
+
+            font-size: 0.83rem;
+
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            vertical-align: middle;
+
+            font-size: 0.88rem;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (max-width: 767px) {
+
+            .datos-usuario {
+                text-align: left;
+            }
+
+            .tarjeta-contenido {
+                padding: 22px;
+            }
+
+            .encabezado-modulo {
+                padding: 22px;
+            }
+
+            .titulo-modulo {
+                font-size: 1.45rem;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =========================================================
+     BARRA INTERNA DEL RECEPCIONISTA
+     ========================================================= -->
+
+<nav class="barra-interna">
+
+    <div class="container
+                contenedor-principal
+                py-3">
+
+        <div class="d-flex
+                    flex-column
+                    flex-lg-row
+                    align-items-lg-center
+                    justify-content-between
+                    gap-3">
+
+            <!-- MARCA -->
+
+            <div class="d-flex
+                        align-items-center
+                        gap-4">
+
+                <a th:href="@{/recepcion}"
+                   class="marca">
+
+                    <div class="marca-icono">
+
+                        <i class="bi bi-plus-lg"></i>
+
+                    </div>
+
+                    <div>
+
+                        <p class="marca-texto-small">
+                            Sistema Hospitalario
+                        </p>
+
+                        <p class="marca-texto">
+                            Jboror
+                        </p>
+
+                    </div>
+
+                </a>
+
+                <div class="modulo-navbar
+                            d-none
+                            d-md-block">
+
+                    <i class="bi
+                              bi-person-check
+                              me-1">
+                    </i>
+
+                    Módulo de Recepción
+
+                </div>
+
+            </div>
+
+            <!-- DATOS DEL USUARIO -->
+
+            <div class="d-flex
+                        flex-column
+                        flex-sm-row
+                        align-items-sm-center
+                        gap-3">
+
+                <div class="datos-usuario">
+
+                    <div class="datos-usuario-nombre"
+                         th:text="${nombreRecepcionista}">
+
+                        Recepcionista
+
+                    </div>
+
+                    <div class="datos-usuario-detalle">
+
+                        <span th:text="${rolRecepcionista}">
+                            Recepcionista
+                        </span>
+
+                        <span>
+                            ·
+                        </span>
+
+                        <span th:text="${sucursalRecepcionista}">
+                            Sucursal
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <a th:href="@{/logout}"
+                   class="btn-salir">
+
+                    <i class="bi
+                              bi-box-arrow-right
+                              me-1">
+                    </i>
+
+                    Cerrar sesión
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- =========================================================
+     CONTENIDO
+     ========================================================= -->
+
+<main class="container
+             contenedor-principal
+             pb-5">
+
+    <!-- =====================================================
+         ENCABEZADO
+         ===================================================== -->
+
+    <section class="encabezado-modulo">
+
+        <div class="d-flex
+                    align-items-center
+                    gap-3">
+
+            <div class="icono-modulo">
+
+                <i class="bi bi-person-check"></i>
+
+            </div>
+
+            <div>
+
+                <div class="etiqueta-modulo">
+
+                    CU-05 · Gestión de pacientes
+
+                </div>
+
+                <h1 class="titulo-modulo">
+
+                    Recepción y Verificación de Cita
+
+                </h1>
+
+                <p class="descripcion-modulo">
+
+                    Busque la cita del paciente,
+                    verifique su estado y registre
+                    su llegada.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         MENSAJE ÉXITO
+         ===================================================== -->
+
+    <div th:if="${mensajeExito != null}"
+         class="alert
+                alert-success
+                alerta-personalizada">
+
+        <div class="d-flex
+                    align-items-start
+                    gap-3">
+
+            <i class="bi
+                      bi-check-circle-fill
+                      fs-4">
+            </i>
+
+            <div>
+
+                <strong>
+                    Operación realizada correctamente
+                </strong>
+
+                <div th:text="${mensajeExito}">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         MENSAJE ERROR
+         ===================================================== -->
+
+    <div th:if="${mensajeError != null}"
+         class="alert
+                alert-danger
+                alerta-personalizada">
+
+        <div class="d-flex
+                    align-items-start
+                    gap-3">
+
+            <i class="bi
+                      bi-exclamation-triangle-fill
+                      fs-4">
+            </i>
+
+            <div>
+
+                <strong>
+                    No fue posible completar la operación
+                </strong>
+
+                <div th:text="${mensajeError}">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         ADVERTENCIA
+         ===================================================== -->
+
+    <div th:if="${mensajeAdvertencia != null}"
+         class="alert
+                alert-warning
+                alerta-personalizada">
+
+        <div class="d-flex
+                    align-items-start
+                    gap-3">
+
+            <i class="bi
+                      bi-exclamation-circle-fill
+                      fs-4">
+            </i>
+
+            <div>
+
+                <strong th:text="${mensajeAdvertencia}">
+                </strong>
+
+                <div th:if="${subMensaje != null}"
+                     th:text="${subMensaje}">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         BUSCADOR
+         ===================================================== -->
+
+    <section class="tarjeta">
+
+        <div class="tarjeta-contenido">
+
+            <div class="etiqueta-seccion">
+
+                Recepción
+
+            </div>
+
+            <h2 class="titulo-seccion">
+
+                Buscar cita
+
+            </h2>
+
+            <p class="descripcion-seccion">
+
+                Seleccione el tipo de búsqueda e
+                ingrese los datos del paciente.
+
+            </p>
+
+            <form th:action="@{/recepcion/buscar}"
+                  th:object="${busqueda}"
+                  method="post">
+
+                <!-- TIPO DE BÚSQUEDA -->
+
+                <div class="tipos-busqueda">
+
+                    <input
+                            type="radio"
+                            class="btn-check"
+                            th:field="*{tipoBusqueda}"
+                            value="NUMERO_CITA"
+                            id="buscarNumero"
+                            autocomplete="off">
+
+                    <label
+                            for="buscarNumero"
+                            class="btn
+                                   btn-outline-primary
+                                   boton-tipo">
+
+                        <i class="bi bi-hash me-1"></i>
+
+                        Por No. Cita
+
+                    </label>
+
+                    <input
+                            type="radio"
+                            class="btn-check"
+                            th:field="*{tipoBusqueda}"
+                            value="DPI"
+                            id="buscarDpi"
+                            autocomplete="off">
+
+                    <label
+                            for="buscarDpi"
+                            class="btn
+                                   btn-outline-primary
+                                   boton-tipo">
+
+                        <i class="bi
+                                  bi-person-vcard
+                                  me-1">
+                        </i>
+
+                        Por DPI
+
+                    </label>
+
+                </div>
+
+                <!-- NÚMERO DE CITA -->
+
+                <div id="grupoNumeroCita"
+                     class="mb-3">
+
+                    <label
+                            for="numeroCita"
+                            class="form-label">
+
+                        Número de cita
+
+                    </label>
+
+                    <input
+                            id="numeroCita"
+                            type="text"
+                            th:field="*{numeroCita}"
+                            class="form-control"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            placeholder="Ejemplo: 25">
+
+                    <div class="form-text">
+
+                        Ingrese el número asignado
+                        a la cita.
+
+                    </div>
+
+                </div>
+
+                <!-- DPI -->
+
+                <div id="grupoDpi"
+                     class="mb-3"
+                     style="display: none;">
+
+                    <label
+                            for="dpi"
+                            class="form-label">
+
+                        DPI del paciente
+
+                    </label>
+
+                    <input
+                            id="dpi"
+                            type="text"
+                            th:field="*{dpi}"
+                            class="form-control"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            maxlength="13"
+                            placeholder="Ingrese los 13 dígitos">
+
+                    <div class="form-text">
+
+                        El DPI debe contener
+                        exactamente 13 dígitos.
+
+                    </div>
+
+                </div>
+
+                <!-- BOTÓN BUSCAR -->
+
+                <div class="d-flex
+                            justify-content-end
+                            mt-4">
+
+                    <button
+                            type="submit"
+                            class="btn-principal">
+
+                        <i class="bi
+                                  bi-search
+                                  me-2">
+                        </i>
+
+                        Buscar cita
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         FA03
+         PACIENTE NO REGISTRADO
+         ===================================================== -->
+
+    <section th:if="${pacienteNoRegistrado}"
+             class="tarjeta">
+
+        <div class="tarjeta-contenido
+                    text-center">
+
+            <i class="bi
+                      bi-person-x
+                      text-warning"
+               style="font-size: 3rem;">
+            </i>
+
+            <h3 class="titulo-seccion
+                       mt-2">
+
+                Paciente no registrado
+
+            </h3>
+
+            <p class="text-secondary">
+
+                Es necesario registrar al paciente
+                antes de continuar.
+
+            </p>
+
+            <a th:href="@{/registro}"
+               class="btn-principal">
+
+                <i class="bi
+                          bi-person-plus
+                          me-2">
+                </i>
+
+                Registrar Paciente
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         FA04
+         PACIENTE SIN CITAS
+         ===================================================== -->
+
+    <section th:if="${pacienteSinCitas}"
+             class="tarjeta">
+
+        <div class="tarjeta-contenido">
+
+            <div class="row
+                        align-items-center
+                        g-3">
+
+                <div class="col-md-8">
+
+                    <div class="etiqueta-seccion">
+
+                        Paciente encontrado
+
+                    </div>
+
+                    <h3 class="titulo-seccion">
+
+                        Sin citas activas
+
+                    </h3>
+
+                    <p class="mb-1">
+
+                        <strong>
+                            Paciente:
+                        </strong>
+
+                        <span th:text="${paciente.nombreCompleto}">
+                        </span>
+
+                    </p>
+
+                    <p class="text-secondary
+                              mb-0">
+
+                        Puede crear una cita Walk-in
+                        para continuar.
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-4
+                            text-md-end">
+
+                    <a
+                            th:href="@{/citas/walk-in/{idPaciente}(
+                                idPaciente=${paciente.idUsuario}
+                            )}"
+                            class="btn-principal">
+
+                        <i class="bi
+                                  bi-calendar-plus
+                                  me-2">
+                        </i>
+
+                        Nueva Cita (Walk-in)
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         UNA CITA
+         ===================================================== -->
+
+    <section th:if="${cita != null}"
+             class="tarjeta">
+
+        <div class="tarjeta-contenido">
+
+            <!-- CABECERA -->
+
+            <div class="resultado-cabecera">
+
+                <div>
+
+                    <div class="etiqueta-seccion">
+
+                        Resultado de búsqueda
+
+                    </div>
+
+                    <h3 class="numero-cita">
+
+                        Cita #
+
+                        <span th:text="${cita.idCita}">
+                            0
+                        </span>
+
+                        <!-- EMERGENCIA -->
+
+                        <span
+                                th:if="${cita.prioridad != null
+                                and cita.prioridad.name() == 'EMERGENCIA'}"
+                                class="badge-emergencia">
+
+                            <i class="bi
+                                      bi-exclamation-triangle-fill">
+                            </i>
+
+                            EMERGENCIA
+
+                        </span>
+
+                    </h3>
+
+                </div>
+
+                <!-- ESTADOS -->
+
+                <div>
+
+                    <span
+                            th:if="${cita.estado.name() == 'PAGADA'}"
+                            class="badge-estado
+                                   estado-pagada">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Pagada
+
+                    </span>
+
+                    <span
+                            th:if="${cita.estado.name() == 'PENDIENTE_PAGO'}"
+                            class="badge-estado
+                                   estado-pendiente">
+
+                        <i class="bi bi-clock"></i>
+
+                        Pendiente de pago
+
+                    </span>
+
+                    <span
+                            th:if="${cita.estado.name() == 'CANCELADA'}"
+                            class="badge-estado
+                                   estado-cancelada">
+
+                        <i class="bi bi-x-circle"></i>
+
+                        Cancelada
+
+                    </span>
+
+                    <span
+                            th:if="${cita.estado.name() == 'PACIENTE_PRESENTE'}"
+                            class="badge-estado
+                                   estado-presente">
+
+                        <i class="bi bi-person-check"></i>
+
+                        Paciente Presente
+
+                    </span>
+
+                    <span
+                            th:if="${cita.estado.name() == 'EXPIRADA'}"
+                            class="badge-estado
+                                   estado-neutral">
+
+                        Expirada
+
+                    </span>
+
+                    <span
+                            th:if="${cita.estado.name() == 'ATENDIDA'}"
+                            class="badge-estado
+                                   estado-neutral">
+
+                        Atendida
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <!-- =================================================
+                 INFORMACIÓN
+                 ================================================= -->
+
+            <div class="row g-3">
+
+                <!-- PACIENTE -->
+
+                <div class="col-md-6
+                            col-lg-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Paciente
+                        </div>
+
+                        <p
+                                class="dato-valor"
+                                th:text="${cita.paciente.nombreCompleto}">
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- MÉDICO -->
+
+                <div class="col-md-6
+                            col-lg-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Médico
+                        </div>
+
+                        <p
+                                class="dato-valor"
+                                th:text="${cita.medico.nombreCompleto}">
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- ESPECIALIDAD -->
+
+                <div class="col-md-6
+                            col-lg-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Especialidad
+                        </div>
+
+                        <p
+                                class="dato-valor"
+                                th:text="${cita.especialidad.nombreEspecialidad}">
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- SUCURSAL -->
+
+                <div class="col-md-6
+                            col-lg-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Sucursal
+                        </div>
+
+                        <p
+                                class="dato-valor"
+                                th:text="${cita.sucursal.nombreSucursal}">
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- FECHA -->
+
+                <div class="col-md-6
+                            col-lg-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Fecha
+                        </div>
+
+                        <p
+                                class="dato-valor"
+                                th:text="${#temporals.format(
+                                    cita.disponibilidad.fecha,
+                                    'dd/MM/yyyy'
+                                )}">
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- HORARIO -->
+
+                <div class="col-md-6
+                            col-lg-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Horario
+                        </div>
+
+                        <p class="dato-valor">
+
+                            <span
+                                    th:text="${#temporals.format(
+                                        cita.disponibilidad.horaInicio,
+                                        'HH:mm'
+                                    )}">
+                            </span>
+
+                            -
+
+                            <span
+                                    th:text="${#temporals.format(
+                                        cita.disponibilidad.horaFin,
+                                        'HH:mm'
+                                    )}">
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- HORA DE LLEGADA -->
+
+                <div class="col-md-6
+                            col-lg-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Hora de llegada
+                        </div>
+
+                        <p
+                                th:if="${cita.fechaHoraLlegada != null}"
+                                class="dato-valor"
+                                th:text="${#temporals.format(
+                                    cita.fechaHoraLlegada,
+                                    'dd/MM/yyyy HH:mm:ss'
+                                )}">
+                        </p>
+
+                        <p
+                                th:if="${cita.fechaHoraLlegada == null}"
+                                class="dato-valor
+                                       text-secondary">
+
+                            No registrada
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- MOTIVO -->
+
+                <div class="col-12">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Motivo de consulta
+                        </div>
+
+                        <p
+                                class="dato-valor"
+                                th:text="${cita.motivoConsulta}">
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =================================================
+                 MENSAJE DE ESTADO
+                 ================================================= -->
+
+            <div
+                    th:if="${mensajeEstado != null}"
+                    class="alert
+                           alert-info
+                           mt-4
+                           mb-0">
+
+                <i class="bi
+                          bi-info-circle-fill
+                          me-2">
+                </i>
+
+                <span th:text="${mensajeEstado}">
+                </span>
+
+            </div>
+
+            <!-- =================================================
+                 ACCIONES
+                 ================================================= -->
+
+            <div class="acciones">
+
+                <!-- =================================================
+                     FA01 / FA08
+                     CLASIFICAR COMO EMERGENCIA
+                     ================================================= -->
+
+                <form
+                        th:if="${puedeClasificarEmergencia}"
+
+                        th:action="@{/recepcion/citas/{id}/clasificar-emergencia(
+                            id=${cita.idCita}
+                        )}"
+
+                        method="post"
+
+                        class="d-inline form-clasificar-emergencia">
+
+                    <button
+                            type="submit"
+
+                            class="btn
+                                   btn-danger">
+
+                        <i class="bi
+                                  bi-exclamation-triangle-fill
+                                  me-2">
+                        </i>
+
+                        Clasificar como Emergencia
+
+                    </button>
+
+                </form>
+
+                <!-- =================================================
+                     PAGADA
+                     REGISTRAR LLEGADA
+                     ================================================= -->
+
+                <form
+                        th:if="${cita.estado.name() == 'PAGADA'}"
+
+                        th:action="@{/recepcion/citas/{id}/registrar-llegada(
+                            id=${cita.idCita}
+                        )}"
+
+                        method="post">
+
+                    <button
+                            type="submit"
+
+                            class="btn
+                                   btn-success">
+
+                        <i class="bi
+                                  bi-person-check-fill
+                                  me-2">
+                        </i>
+
+                        Registrar llegada
+
+                    </button>
+
+                </form>
+
+                <!-- =================================================
+                     FA07
+                     REASIGNAR MÉDICO
+                     PAGADA O PACIENTE PRESENTE
+                     ================================================= -->
+
+                <a
+                        th:if="${cita.estado.name() == 'PAGADA'
+                        or cita.estado.name() == 'PACIENTE_PRESENTE'}"
+
+                        th:href="@{/recepcion/citas/{id}/reasignar-medico(
+                            id=${cita.idCita}
+                        )}"
+
+                        class="btn
+                               btn-outline-primary">
+
+                    <i class="bi
+                              bi-person-gear
+                              me-2">
+                    </i>
+
+                    Reasignar Médico
+
+                </a>
+
+                <!-- =================================================
+                     FA05
+                     PENDIENTE DE PAGO
+                     ================================================= -->
+
+                <span
+                        th:if="${cita.estado.name() == 'PENDIENTE_PAGO'}"
+
+                        class="btn
+                               btn-warning
+                               disabled">
+
+                    <i class="bi
+                              bi-cash-coin
+                              me-2">
+                    </i>
+
+                    Pendiente de pago
+
+                </span>
+
+                <!-- =================================================
+                     FA06
+                     CANCELADA
+                     ================================================= -->
+
+                <a
+                        th:if="${cita.estado.name() == 'CANCELADA'}"
+
+                        th:href="@{/citas/walk-in/{idPaciente}(
+                            idPaciente=${cita.paciente.idUsuario}
+                        )}"
+
+                        class="btn-principal">
+
+                    <i class="bi
+                              bi-calendar-plus
+                              me-2">
+                    </i>
+
+                    Nueva Cita
+
+                </a>
+
+                <!-- =================================================
+                     PACIENTE PRESENTE - FLUJO NORMAL
+                     ================================================= -->
+
+                <span
+                        th:if="${cita.estado.name() == 'PACIENTE_PRESENTE'
+                        and (cita.prioridad == null
+                        or cita.prioridad.name() != 'EMERGENCIA')}"
+
+                        class="btn
+                               btn-outline-success
+                               disabled">
+
+                    <i class="bi
+                              bi-hourglass-split
+                              me-2">
+                    </i>
+
+                    Llegada registrada —
+                    esperando enfermería
+
+                </span>
+
+                <!-- =================================================
+                     PACIENTE PRESENTE - EMERGENCIA
+                     ================================================= -->
+
+                <span
+                        th:if="${cita.estado.name() == 'PACIENTE_PRESENTE'
+                        and cita.prioridad != null
+                        and cita.prioridad.name() == 'EMERGENCIA'}"
+
+                        class="btn
+                               btn-outline-danger
+                               disabled">
+
+                    <i class="bi
+                              bi-exclamation-triangle-fill
+                              me-2">
+                    </i>
+
+                    Llegada registrada —
+                    prioridad EMERGENCIA
+
+                </span>
+
+                <!-- =================================================
+                     FA08
+                     EMERGENCIA
+                     ================================================= -->
+
+                <button
+                        th:if="${cita.estado.name() == 'PACIENTE_PRESENTE'
+                        and cita.prioridad != null
+                        and cita.prioridad.name() == 'EMERGENCIA'}"
+
+                        type="button"
+
+                        class="btn
+                               btn-danger"
+
+                        disabled>
+
+                    <i class="bi
+                              bi-heart-pulse-fill
+                              me-2">
+                    </i>
+
+                    Signos Vitales (Urgente)
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         VARIAS CITAS
+         ===================================================== -->
+
+    <section
+            th:if="${citas != null
+            and citas.size() > 1}"
+
+            class="tarjeta">
+
+        <div class="tarjeta-contenido">
+
+            <div class="etiqueta-seccion">
+
+                Resultados
+
+            </div>
+
+            <h3 class="titulo-seccion">
+
+                Citas activas encontradas
+
+            </h3>
+
+            <p class="descripcion-seccion
+                      mb-4">
+
+                Se encontraron varias citas
+                para este paciente.
+
+            </p>
+
+            <div class="table-responsive
+                        contenedor-tabla">
+
+                <table class="table
+                              table-hover
+                              align-middle">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>
+                            No. Cita
+                        </th>
+
+                        <th>
+                            Paciente
+                        </th>
+
+                        <th>
+                            Especialidad
+                        </th>
+
+                        <th>
+                            Fecha
+                        </th>
+
+                        <th>
+                            Hora
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th class="text-end">
+                            Acción
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="item : ${citas}">
+
+                        <!-- NÚMERO -->
+
+                        <td>
+
+                            <strong
+                                    th:text="${item.idCita}">
+                            </strong>
+
+                        </td>
+
+                        <!-- PACIENTE -->
+
+                        <td
+                                th:text="${item.paciente.nombreCompleto}">
+                        </td>
+
+                        <!-- ESPECIALIDAD -->
+
+                        <td
+                                th:text="${item.especialidad.nombreEspecialidad}">
+                        </td>
+
+                        <!-- FECHA -->
+
+                        <td
+                                th:text="${#temporals.format(
+                                    item.disponibilidad.fecha,
+                                    'dd/MM/yyyy'
+                                )}">
+                        </td>
+
+                        <!-- HORA -->
+
+                        <td
+                                th:text="${#temporals.format(
+                                    item.disponibilidad.horaInicio,
+                                    'HH:mm'
+                                )}">
+                        </td>
+
+                        <!-- ESTADO -->
+
+                        <td>
+
+                            <span
+                                    th:if="${item.estado.name() == 'PAGADA'}"
+
+                                    class="badge
+                                           text-bg-success">
+
+                                Pagada
+
+                            </span>
+
+                            <span
+                                    th:if="${item.estado.name() == 'PENDIENTE_PAGO'}"
+
+                                    class="badge
+                                           text-bg-warning">
+
+                                Pendiente de pago
+
+                            </span>
+
+                            <span
+                                    th:if="${item.estado.name() == 'PACIENTE_PRESENTE'}"
+
+                                    class="badge
+                                           text-bg-info">
+
+                                Paciente Presente
+
+                            </span>
+
+                            <span
+                                    th:if="${item.prioridad != null
+                                    and item.prioridad.name() == 'EMERGENCIA'}"
+
+                                    class="badge
+                                           text-bg-danger
+                                           ms-1">
+
+                                <i class="bi
+                                          bi-exclamation-triangle-fill
+                                          me-1">
+                                </i>
+
+                                Emergencia
+
+                            </span>
+
+                        </td>
+
+                        <!-- =================================================
+                             ACCIONES
+                             ================================================= -->
+
+                        <td class="text-end">
+
+                            <!-- =============================================
+                                 FA01 / FA08
+                                 CLASIFICAR COMO EMERGENCIA
+                                 ============================================= -->
+
+                            <form
+                                    th:if="${(item.estado.name() == 'PENDIENTE_PAGO'
+                                    or item.estado.name() == 'PAGADA'
+                                    or item.estado.name() == 'PACIENTE_PRESENTE')
+                                    and (item.prioridad == null
+                                    or item.prioridad.name() != 'EMERGENCIA')}"
+
+                                    th:action="@{/recepcion/citas/{id}/clasificar-emergencia(
+                                        id=${item.idCita}
+                                    )}"
+
+                                    method="post"
+
+                                    class="d-inline form-clasificar-emergencia">
+
+                                <button
+                                        type="submit"
+
+                                        class="btn
+                                               btn-danger
+                                               btn-sm">
+
+                                    <i class="bi
+                                              bi-exclamation-triangle-fill
+                                              me-1">
+                                    </i>
+
+                                    Emergencia
+
+                                </button>
+
+                            </form>
+
+                            <!-- REGISTRAR LLEGADA -->
+
+                            <form
+                                    th:if="${item.estado.name() == 'PAGADA'}"
+
+                                    th:action="@{/recepcion/citas/{id}/registrar-llegada(
+                                        id=${item.idCita}
+                                    )}"
+
+                                    method="post"
+
+                                    class="d-inline">
+
+                                <button
+                                        type="submit"
+
+                                        class="btn
+                                               btn-success
+                                               btn-sm">
+
+                                    <i class="bi
+                                              bi-person-check
+                                              me-1">
+                                    </i>
+
+                                    Registrar llegada
+
+                                </button>
+
+                            </form>
+
+                            <!-- PENDIENTE -->
+
+                            <span
+                                    th:if="${item.estado.name() == 'PENDIENTE_PAGO'}"
+
+                                    class="text-warning
+                                           fw-semibold">
+
+                                Ir a caja
+
+                            </span>
+
+                            <!-- PRESENTE -->
+
+                            <span
+                                    th:if="${item.estado.name() == 'PACIENTE_PRESENTE'}"
+
+                                    class="text-success
+                                           fw-semibold">
+
+                                Llegada registrada
+
+                            </span>
+
+                            <!-- =============================================
+                                 FA07
+                                 REASIGNAR MÉDICO
+                                 ============================================= -->
+
+                            <a
+                                    th:if="${item.estado.name() == 'PAGADA'
+                                    or item.estado.name() == 'PACIENTE_PRESENTE'}"
+
+                                    th:href="@{/recepcion/citas/{id}/reasignar-medico(
+                                        id=${item.idCita}
+                                    )}"
+
+                                    class="btn
+                                           btn-outline-primary
+                                           btn-sm
+                                           ms-1">
+
+                                <i class="bi
+                                          bi-person-gear
+                                          me-1">
+                                </i>
+
+                                Reasignar Médico
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- =========================================================
+     MODAL
+     CONFIRMAR CLASIFICACIÓN DE EMERGENCIA
+     ========================================================= -->
+
+<div class="modal fade"
+     id="modalConfirmarEmergencia"
+     tabindex="-1"
+     aria-labelledby="tituloModalEmergencia"
+     aria-hidden="true">
+
+    <div class="modal-dialog
+                modal-dialog-centered">
+
+        <div class="modal-content
+                    border-0
+                    shadow">
+
+            <!-- CABECERA -->
+
+            <div class="modal-header
+                        border-0
+                        pb-0">
+
+                <div class="d-flex
+                            align-items-center
+                            gap-3">
+
+                    <div class="d-flex
+                                align-items-center
+                                justify-content-center
+                                rounded-circle
+                                bg-danger-subtle
+                                text-danger"
+                         style="width: 48px;
+                                height: 48px;
+                                flex: 0 0 48px;">
+
+                        <i class="bi
+                                  bi-exclamation-triangle-fill
+                                  fs-4">
+                        </i>
+
+                    </div>
+
+                    <div>
+
+                        <h5 class="modal-title
+                                   fw-bold"
+                            id="tituloModalEmergencia">
+
+                            Confirmar emergencia
+
+                        </h5>
+
+                        <small class="text-secondary">
+
+                            CU-05 · Clasificación de prioridad
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                </button>
+
+            </div>
+
+            <!-- CONTENIDO -->
+
+            <div class="modal-body
+                        pt-4">
+
+                <p class="mb-2">
+
+                    ¿Confirma que el paciente debe
+                    clasificarse con prioridad de
+
+                    <strong class="text-danger">
+                        EMERGENCIA
+                    </strong>?
+
+                </p>
+
+                <div class="alert
+                            alert-warning
+                            mb-0
+                            mt-3">
+
+                    <i class="bi
+                              bi-exclamation-circle-fill
+                              me-2">
+                    </i>
+
+                    Esta acción marcará la cita con
+                    atención prioritaria.
+
+                </div>
+
+            </div>
+
+            <!-- BOTONES -->
+
+            <div class="modal-footer
+                        border-0
+                        pt-0">
+
+                <button type="button"
+                        class="btn
+                               btn-outline-secondary"
+                        data-bs-dismiss="modal">
+
+                    Cancelar
+
+                </button>
+
+                <button type="button"
+                        id="confirmarEmergencia"
+                        class="btn
+                               btn-danger">
+
+                    <i class="bi
+                              bi-exclamation-triangle-fill
+                              me-2">
+                    </i>
+
+                    Confirmar Emergencia
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const buscarNumero =
+                document.getElementById(
+                    "buscarNumero"
+                );
+
+            const buscarDpi =
+                document.getElementById(
+                    "buscarDpi"
+                );
+
+            const grupoNumero =
+                document.getElementById(
+                    "grupoNumeroCita"
+                );
+
+            const grupoDpi =
+                document.getElementById(
+                    "grupoDpi"
+                );
+
+            const numeroCita =
+                document.getElementById(
+                    "numeroCita"
+                );
+
+            const dpi =
+                document.getElementById(
+                    "dpi"
+                );
+
+            // =================================================
+            // SEGURIDAD POR SI ALGÚN ELEMENTO NO EXISTE
+            // =================================================
+
+            if (!buscarNumero
+                || !buscarDpi
+                || !grupoNumero
+                || !grupoDpi
+                || !numeroCita
+                || !dpi) {
+
+                return;
+            }
+
+            // =================================================
+            // CAMBIAR TIPO DE BÚSQUEDA
+            // =================================================
+
+            function actualizarTipoBusqueda() {
+
+                if (buscarDpi.checked) {
+
+                    grupoNumero.style.display =
+                        "none";
+
+                    grupoDpi.style.display =
+                        "block";
+
+                    numeroCita.value =
+                        "";
+
+                } else {
+
+                    grupoNumero.style.display =
+                        "block";
+
+                    grupoDpi.style.display =
+                        "none";
+
+                    dpi.value =
+                        "";
+                }
+            }
+
+            buscarNumero.addEventListener(
+                "change",
+                actualizarTipoBusqueda
+            );
+
+            buscarDpi.addEventListener(
+                "change",
+                actualizarTipoBusqueda
+            );
+
+            // =================================================
+            // DPI SOLO NUMÉRICO
+            // =================================================
+
+            dpi.addEventListener(
+                "input",
+                function () {
+
+                    this.value =
+                        this.value.replace(
+                            /\D/g,
+                            ""
+                        );
+
+                    if (this.value.length > 13) {
+
+                        this.value =
+                            this.value.substring(
+                                0,
+                                13
+                            );
+                    }
+                }
+            );
+
+            // =================================================
+            // NÚMERO DE CITA SOLO NUMÉRICO
+            // =================================================
+
+            numeroCita.addEventListener(
+                "input",
+                function () {
+
+                    this.value =
+                        this.value.replace(
+                            /\D/g,
+                            ""
+                        );
+                }
+            );
+
+            // =================================================
+            // MODAL DE CONFIRMACIÓN DE EMERGENCIA
+            // =================================================
+
+            const formulariosEmergencia =
+                document.querySelectorAll(
+                    ".form-clasificar-emergencia"
+                );
+
+            const modalEmergenciaElemento =
+                document.getElementById(
+                    "modalConfirmarEmergencia"
+                );
+
+            const botonConfirmarEmergencia =
+                document.getElementById(
+                    "confirmarEmergencia"
+                );
+
+            let formularioEmergenciaSeleccionado =
+                null;
+
+            if (modalEmergenciaElemento
+                && botonConfirmarEmergencia) {
+
+                const modalEmergencia =
+                    new bootstrap.Modal(
+                        modalEmergenciaElemento
+                    );
+
+                formulariosEmergencia.forEach(
+                    function (formulario) {
+
+                        formulario.addEventListener(
+                            "submit",
+                            function (evento) {
+
+                                evento.preventDefault();
+
+                                formularioEmergenciaSeleccionado =
+                                    formulario;
+
+                                modalEmergencia.show();
+                            }
+                        );
+                    }
+                );
+
+                botonConfirmarEmergencia.addEventListener(
+                    "click",
+                    function () {
+
+                        if (!formularioEmergenciaSeleccionado) {
+                            return;
+                        }
+
+                        botonConfirmarEmergencia.disabled =
+                            true;
+
+                        botonConfirmarEmergencia.innerHTML =
+                            '<span class="spinner-border ' +
+                            'spinner-border-sm me-2" ' +
+                            'aria-hidden="true"></span>' +
+                            'Procesando...';
+
+                        formularioEmergenciaSeleccionado.submit();
+                    }
+                );
+
+                modalEmergenciaElemento.addEventListener(
+                    "hidden.bs.modal",
+                    function () {
+
+                        formularioEmergenciaSeleccionado =
+                            null;
+
+                        botonConfirmarEmergencia.disabled =
+                            false;
+
+                        botonConfirmarEmergencia.innerHTML =
+                            '<i class="bi ' +
+                            'bi-exclamation-triangle-fill ' +
+                            'me-2"></i>' +
+                            'Confirmar Emergencia';
+                    }
+                );
+            }
+
+            actualizarTipoBusqueda();
+        }
+    );
+
+</script>
+
+<!-- Bootstrap JS -->
+
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

@@ -1,0 +1,469 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Formulario de Especialidades | Sistema Hospitalario Jboror</title>
+
+    <!-- Estilos del portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --azul-institucional: #17324d;
+            --azul-secundario: #244d72;
+            --fondo: #f4f7fb;
+            --borde: #e3eaf1;
+        }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--azul-institucional);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* =========================================
+           ENCABEZADO DEL HOSPITAL
+           ========================================= */
+
+        .encabezado-admin {
+            background: #fff;
+            border-bottom: 1px solid var(--borde);
+            box-shadow: 0 3px 15px rgba(23, 50, 77, .05);
+        }
+
+        .barra-admin {
+            max-width: 1050px;
+            min-height: 88px;
+            margin: auto;
+            padding: 15px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .marca-admin {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            text-decoration: none;
+            color: var(--azul-institucional);
+        }
+
+        .logo-admin {
+            width: 49px;
+            height: 49px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: var(--azul-institucional);
+            color: white;
+            font-size: 29px;
+            font-weight: bold;
+        }
+
+        .nombre-sistema-admin span {
+            display: block;
+            font-size: 13px;
+            color: #657c91;
+        }
+
+        .nombre-sistema-admin strong {
+            display: block;
+            font-size: 21px;
+        }
+
+        .etiqueta-admin {
+            font-size: 12px;
+            font-weight: 700;
+            color: #49799e;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        /* =========================================
+           CONTENIDO
+           ========================================= */
+
+        .contenido-admin {
+            max-width: 900px;
+            margin: 42px auto 75px;
+            padding: 0 24px;
+        }
+
+        .titulo-pagina {
+            font-size: 30px;
+            font-weight: 750;
+            margin: 8px 0 10px;
+        }
+
+        .descripcion-pagina {
+            color: #687d91;
+            margin-bottom: 28px;
+        }
+
+        /* =========================================
+           TARJETA DEL FORMULARIO
+           ========================================= */
+
+        .tarjeta-admin {
+            background: #fff;
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            box-shadow: 0 8px 26px rgba(23, 50, 77, .05);
+            overflow: hidden;
+        }
+
+        .tarjeta-cabecera {
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .tarjeta-cabecera h2 {
+            font-size: 19px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .tarjeta-cuerpo {
+            padding: 30px 28px;
+        }
+
+        .form-label {
+            color: var(--azul-institucional);
+            font-weight: 700;
+        }
+
+        .form-control {
+            border-radius: 9px;
+            padding: 12px 14px;
+            border-color: #d4e0ea;
+        }
+
+        .form-control:focus {
+            border-color: #49799e;
+            box-shadow: 0 0 0 .2rem rgba(73, 121, 158, .12);
+        }
+
+        .texto-ayuda {
+            color: #748597;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        /* =========================================
+           BOTONES
+           ========================================= */
+
+        .boton-principal {
+            background: var(--azul-institucional);
+            color: #fff;
+            border: 1px solid var(--azul-institucional);
+            border-radius: 10px;
+            padding: 12px 22px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .boton-principal:hover {
+            background: var(--azul-secundario);
+            color: #fff;
+        }
+
+        .boton-secundario {
+            background: #fff;
+            color: var(--azul-institucional);
+            border: 1px solid #ccd8e4;
+            border-radius: 10px;
+            padding: 12px 22px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .boton-secundario:hover {
+            background: #eef3f8;
+            color: var(--azul-institucional);
+        }
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .pie-admin {
+            text-align: center;
+            padding: 25px 15px;
+            color: #718498;
+            border-top: 1px solid var(--borde);
+            background: #fff;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .contenido-admin {
+                padding: 0 15px;
+                margin-top: 25px;
+            }
+
+            .titulo-pagina {
+                font-size: 25px;
+            }
+
+            .tarjeta-cuerpo,
+            .tarjeta-cabecera {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado-admin">
+
+    <div class="barra-admin">
+
+        <a class="marca-admin"
+           th:href="@{/usuarios}">
+
+            <div class="logo-admin">✚</div>
+
+            <div class="nombre-sistema-admin">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <span class="etiqueta-admin">
+            Panel Administrativo
+        </span>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CU-14 - FORMULARIO DE ESPECIALIDADES
+     ===================================================== -->
+
+<main class="contenido-admin">
+
+    <span class="etiqueta-admin">
+        CU-14 · Catálogos del sistema
+    </span>
+
+    <h1 class="titulo-pagina"
+        th:text="${tituloFormulario}">
+        Nueva especialidad
+    </h1>
+
+    <p class="descripcion-pagina"
+       th:text="${modoEdicion}
+                ? 'Actualiza los datos de la especialidad médica.'
+                : 'Registra una nueva especialidad médica en el hospital.'">
+
+        Registra o actualiza una especialidad médica.
+
+    </p>
+
+
+    <!-- MENSAJES -->
+
+    <div th:if="${mensajeError}"
+         class="alert alert-danger"
+         role="alert">
+        <span th:text="${mensajeError}"></span>
+    </div>
+
+
+    <!-- TARJETA -->
+
+    <section class="tarjeta-admin">
+
+        <div class="tarjeta-cabecera">
+
+            <h2 th:text="${modoEdicion}
+                         ? 'Editar información'
+                         : 'Información de la especialidad'">
+                Información de la especialidad
+            </h2>
+
+        </div>
+
+        <div class="tarjeta-cuerpo">
+
+            <!--
+                El controlador define si se crea
+                o se actualiza la especialidad.
+            -->
+
+            <form method="post"
+                  th:action="${modoEdicion}
+                      ? @{/admin/especialidades/actualizar/{id}(id=${especialidad.idEspecialidad})}
+                      : @{/admin/especialidades/crear}">
+
+                <!-- ID, solo de referencia en edición -->
+                <input type="hidden"
+                       th:if="${modoEdicion}"
+                       name="idEspecialidad"
+                       th:value="${especialidad.idEspecialidad}">
+
+                <!-- =====================================
+                     NOMBRE
+                     ===================================== -->
+
+                <div class="mb-4">
+
+                    <label for="nombreEspecialidad"
+                           class="form-label">
+
+                        Nombre de la especialidad
+                        <span class="text-danger">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           id="nombreEspecialidad"
+                           name="nombreEspecialidad"
+                           class="form-control"
+                           maxlength="200"
+                           required
+                           autocomplete="off"
+                           placeholder="Ejemplo: Cardiología"
+                           th:value="${especialidad.nombreEspecialidad}">
+
+                    <div class="texto-ayuda">
+                        Máximo 200 caracteres. No se permiten nombres duplicados.
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================
+                     DESCRIPCIÓN
+                     ===================================== -->
+
+                <div class="mb-4">
+
+                    <label for="descripcion"
+                           class="form-label">
+
+                        Descripción
+                        <span class="text-danger">*</span>
+
+                    </label>
+
+                    <textarea id="descripcion"
+                              name="descripcion"
+                              class="form-control"
+                              rows="5"
+                              maxlength="500"
+                              required
+                              placeholder="Describe brevemente la especialidad..."
+                              th:text="${especialidad.descripcion}"></textarea>
+
+                    <div class="texto-ayuda">
+                        Máximo 500 caracteres. Este campo es obligatorio.
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================
+                     INFORMACIÓN DE ESTADO
+                     ===================================== -->
+
+                <div th:if="${modoEdicion}"
+                     class="alert alert-light border">
+
+                    <strong>Estado actual:</strong>
+
+                    <span th:if="${especialidad.estado == true}"
+                          class="badge text-bg-success ms-2">
+                        Activa
+                    </span>
+
+                    <span th:if="${especialidad.estado != true}"
+                          class="badge text-bg-secondary ms-2">
+                        Inactiva
+                    </span>
+
+                    <p class="small text-secondary mb-0 mt-2">
+                        Para activar o desactivar esta especialidad,
+                        utiliza las acciones del listado.
+                    </p>
+
+                </div>
+
+
+                <!-- =====================================
+                     BOTONES
+                     ===================================== -->
+
+                <div class="acciones-formulario">
+
+                    <a th:href="@{/admin/especialidades}"
+                       class="boton-secundario">
+                        Cancelar
+                    </a>
+
+                    <button type="submit"
+                            class="boton-principal"
+                            th:text="${modoEdicion}
+                                     ? 'Guardar cambios'
+                                     : 'Registrar especialidad'">
+
+                        Registrar especialidad
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+
+<footer class="pie-admin">
+
+    © 2026 Sistema Hospitalario Jboror.
+    Todos los derechos reservados.
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

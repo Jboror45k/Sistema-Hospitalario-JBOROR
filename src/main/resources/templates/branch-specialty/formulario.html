@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0">
+
+    <title>Asignar Especialidad a Sede</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet">
+
+    <!-- Diseño principal -->
+    <link
+            rel="stylesheet"
+            th:href="@{/css/portal.css}">
+
+    <style>
+
+        body {
+            background-color: #f3f8fa;
+        }
+
+        .contenido-administracion {
+            width: min(950px, calc(100% - 40px));
+            margin: 34px auto 0;
+        }
+
+        /* =====================================================
+           ENCABEZADO
+           ===================================================== */
+
+        .menu-administracion {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .administrador-conectado {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 9px 13px;
+
+            background-color: #edf8fa;
+            color: #17324d;
+
+            border: 1px solid #d5eaed;
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .administrador-conectado i {
+            color: #0c969d;
+            font-size: 18px;
+        }
+
+        .boton-volver,
+        .boton-salir {
+            min-height: 41px;
+            padding: 10px 16px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+
+            transition:
+                    transform 0.2s ease,
+                    background-color 0.2s ease;
+        }
+
+        .boton-volver {
+            background-color: #ffffff;
+            color: #29475e;
+
+            border: 1px solid #cbdde2;
+        }
+
+        .boton-volver:hover {
+            background-color: #f1f7f8;
+            color: #17324d;
+        }
+
+        .boton-salir {
+            background-color: #ffffff;
+            color: #b33a3a;
+
+            border: 1px solid #e4b9b9;
+        }
+
+        .boton-salir:hover {
+            background-color: #fff2f2;
+            color: #962d2d;
+        }
+
+        /* =====================================================
+           PRESENTACIÓN
+           ===================================================== */
+
+        .presentacion-modulo {
+            min-height: 180px;
+            padding: 38px 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+
+            background:
+                    radial-gradient(
+                            circle at 88% 20%,
+                            rgba(12, 150, 157, 0.18),
+                            transparent 34%
+                    ),
+                    linear-gradient(135deg, #ffffff, #edf8fa);
+
+            border: 1px solid #e0edef;
+            border-radius: 22px;
+
+            box-shadow: 0 16px 35px rgba(20, 84, 105, 0.08);
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+            margin-bottom: 9px;
+
+            color: #0c969d;
+
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+
+        .presentacion-modulo h1 {
+            margin: 0;
+
+            color: #17324d;
+
+            font-size: clamp(28px, 4vw, 39px);
+            font-weight: bold;
+        }
+
+        .presentacion-modulo p {
+            max-width: 650px;
+            margin: 13px 0 0;
+
+            color: #607689;
+
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+        .icono-modulo {
+            min-width: 100px;
+            width: 100px;
+            height: 100px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: linear-gradient(135deg, #0c969d, #137f9b);
+            color: #ffffff;
+
+            border: 8px solid rgba(255, 255, 255, 0.72);
+            border-radius: 50%;
+
+            font-size: 43px;
+
+            box-shadow: 0 18px 35px rgba(12, 150, 157, 0.22);
+        }
+
+        /* =====================================================
+           FORMULARIO
+           ===================================================== */
+
+        .tarjeta-formulario {
+            margin-top: 27px;
+            padding: 30px;
+
+            background-color: #ffffff;
+
+            border: 1px solid #e0eaed;
+            border-radius: 18px;
+
+            box-shadow: 0 12px 28px rgba(20, 84, 105, 0.08);
+        }
+
+        .titulo-formulario {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            margin-bottom: 7px;
+
+            color: #17324d;
+        }
+
+        .titulo-formulario i {
+            color: #0c969d;
+            font-size: 20px;
+        }
+
+        .titulo-formulario h2 {
+            margin: 0;
+
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .descripcion-formulario {
+            margin: 0 0 25px;
+
+            color: #607689;
+
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .form-label {
+            color: #17324d;
+
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-select {
+            min-height: 47px;
+
+            border-color: #cbdde2;
+            border-radius: 10px;
+        }
+
+        .form-select:focus {
+            border-color: #0c969d;
+
+            box-shadow:
+                    0 0 0 3px rgba(12, 150, 157, 0.12);
+        }
+
+        .campo-ayuda {
+            margin-top: 6px;
+
+            color: #7a8c9b;
+
+            font-size: 12px;
+        }
+
+        /* =====================================================
+           ESTADO AUTOMÁTICO
+           ===================================================== */
+
+        .estado-automatico {
+            padding: 14px 16px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            background-color: #eefaf3;
+            color: #17663d;
+
+            border: 1px solid #c8ead6;
+            border-radius: 11px;
+
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .estado-automatico i {
+            font-size: 18px;
+        }
+
+        /* =====================================================
+           BOTONES
+           ===================================================== */
+
+        .acciones-formulario {
+            margin-top: 28px;
+
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .boton-cancelar,
+        .boton-guardar {
+            min-height: 44px;
+            padding: 10px 20px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            border-radius: 10px;
+
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .boton-cancelar {
+            background-color: #ffffff;
+            color: #607689;
+
+            border: 1px solid #c9dce0;
+        }
+
+        .boton-cancelar:hover {
+            background-color: #f4f8f9;
+            color: #17324d;
+        }
+
+        .boton-guardar {
+            background: linear-gradient(135deg, #0c969d, #129aa0);
+            color: #ffffff;
+
+            border: none;
+
+            box-shadow: 0 7px 17px rgba(12, 150, 157, 0.2);
+        }
+
+        .boton-guardar:hover {
+            color: #ffffff;
+            transform: translateY(-1px);
+
+            box-shadow: 0 10px 22px rgba(12, 150, 157, 0.28);
+        }
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (max-width: 780px) {
+
+            .barra-navegacion {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .menu-administracion {
+                justify-content: center;
+            }
+
+            .presentacion-modulo {
+                padding: 32px 24px;
+            }
+
+            .icono-modulo {
+                display: none;
+            }
+        }
+
+        @media (max-width: 570px) {
+
+            .contenido-administracion {
+                width: min(100% - 24px, 950px);
+                margin-top: 20px;
+            }
+
+            .menu-administracion {
+                flex-direction: column;
+            }
+
+            .administrador-conectado,
+            .boton-volver,
+            .boton-salir {
+                width: 100%;
+            }
+
+            .tarjeta-formulario {
+                padding: 20px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column-reverse;
+            }
+
+            .boton-cancelar,
+            .boton-guardar {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a
+                class="marca"
+                th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <div class="menu-administracion">
+
+            <div
+                    class="administrador-conectado"
+                    th:if="${nombreAdministrador != null}">
+
+                <i class="bi bi-person-circle"></i>
+
+                <span th:text="${nombreAdministrador}">
+                    Administrador
+                </span>
+
+            </div>
+
+
+            <a
+                    th:href="@{/branch-specialty}"
+                    class="boton-volver">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Volver
+
+            </a>
+
+
+            <a
+                    th:href="@{/logout}"
+                    class="boton-salir"
+                    onclick="return confirm(
+                    '¿Desea cerrar la sesión administrativa?'
+                    );">
+
+                <i class="bi bi-box-arrow-right"></i>
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO
+     ===================================================== -->
+<main class="contenido-administracion">
+
+
+    <!-- =================================================
+         PRESENTACIÓN
+         ================================================= -->
+    <section class="presentacion-modulo">
+
+        <div>
+
+            <span class="etiqueta-modulo">
+                CU-13
+            </span>
+
+            <h1>
+                Asignar Especialidad
+            </h1>
+
+            <p>
+                Seleccione la sede y la especialidad médica
+                que desea habilitar para el proceso de
+                agendamiento de citas.
+            </p>
+
+        </div>
+
+
+        <div class="icono-modulo">
+
+            <i class="bi bi-diagram-3-fill"></i>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         MENSAJE ERROR
+         ================================================= -->
+    <div
+            th:if="${mensajeError}"
+            class="alert alert-danger alert-dismissible fade show mt-4"
+            role="alert">
+
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+
+        <span th:text="${mensajeError}">
+        </span>
+
+        <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Cerrar">
+        </button>
+
+    </div>
+
+
+    <!-- =================================================
+         FORMULARIO
+         ================================================= -->
+    <section class="tarjeta-formulario">
+
+        <div class="titulo-formulario">
+
+            <i class="bi bi-hospital"></i>
+
+            <h2>
+                Datos de la asignación
+            </h2>
+
+        </div>
+
+
+        <p class="descripcion-formulario">
+
+            Ambos campos son obligatorios. El sistema
+            verificará que la misma combinación de sede y
+            especialidad no se encuentre registrada
+            actualmente.
+
+        </p>
+
+
+        <form
+                th:action="@{/branch-specialty/create}"
+                method="post">
+
+
+            <!-- =============================================
+                 SUCURSAL
+                 ============================================= -->
+            <div class="mb-4">
+
+                <label
+                        for="idSucursal"
+                        class="form-label">
+
+                    Sede
+
+                    <span class="text-danger">
+                        *
+                    </span>
+
+                </label>
+
+
+                <select
+                        id="idSucursal"
+                        name="idSucursal"
+                        class="form-select">
+
+                    <option value="">
+                        Seleccione una sede
+                    </option>
+
+
+                    <option
+                            th:each="sucursal : ${sucursales}"
+                            th:value="${sucursal.idSucursal}"
+                            th:text="${sucursal.nombreSucursal}"
+                            th:selected="${idSucursalSeleccionada != null
+                            and idSucursalSeleccionada
+                            == sucursal.idSucursal}">
+
+                        Sucursal
+
+                    </option>
+
+                </select>
+
+
+                <div class="campo-ayuda">
+
+                    Solamente se muestran sedes activas.
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 ESPECIALIDAD
+                 ============================================= -->
+            <div class="mb-4">
+
+                <label
+                        for="idEspecialidad"
+                        class="form-label">
+
+                    Especialidad
+
+                    <span class="text-danger">
+                        *
+                    </span>
+
+                </label>
+
+
+                <select
+                        id="idEspecialidad"
+                        name="idEspecialidad"
+                        class="form-select">
+
+                    <option value="">
+                        Seleccione una especialidad
+                    </option>
+
+
+                    <option
+                            th:each="especialidad : ${especialidades}"
+                            th:value="${especialidad.idEspecialidad}"
+                            th:text="${especialidad.nombreEspecialidad}"
+                            th:selected="${idEspecialidadSeleccionada != null
+                            and idEspecialidadSeleccionada
+                            == especialidad.idEspecialidad}">
+
+                        Especialidad
+
+                    </option>
+
+                </select>
+
+
+                <div class="campo-ayuda">
+
+                    Solamente se muestran especialidades
+                    activas.
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 ESTADO
+                 ============================================= -->
+            <div class="estado-automatico">
+
+                <i class="bi bi-check-circle-fill"></i>
+
+                <div>
+
+                    Estado inicial:
+
+                    <strong>
+                        Activo
+                    </strong>
+
+                    <div class="fw-normal mt-1">
+
+                        La asignación será activada
+                        automáticamente al guardarse.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 ACCIONES
+                 ============================================= -->
+            <div class="acciones-formulario">
+
+
+                <a
+                        th:href="@{/branch-specialty}"
+                        class="boton-cancelar">
+
+                    <i class="bi bi-x-circle"></i>
+
+                    Cancelar
+
+                </a>
+
+
+                <button
+                        type="submit"
+                        class="boton-guardar">
+
+                    <i class="bi bi-check2-circle"></i>
+
+                    Asignar Especialidad
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+
+<!-- =====================================================
+     PIE
+     ===================================================== -->
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Configuración administrativa de sedes
+                    y especialidades.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="informacion-pie">
+
+            <strong>
+                Módulo administrativo
+            </strong>
+
+            <p>
+                Asignación de especialidades por sede.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="derechos-reservados">
+
+        © 2026 Sistema Hospitalario Jboror.
+        Todos los derechos reservados.
+
+    </div>
+
+</footer>
+
+
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

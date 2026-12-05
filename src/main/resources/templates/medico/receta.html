@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Receta Médica | Sistema Hospitalario Jboror
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        /* =================================================
+           BASE
+           ================================================= */
+
+        body {
+            background: #f5f8fb;
+        }
+
+        .pagina-receta {
+            min-height: calc(100vh - 90px);
+            padding: 38px 20px 60px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+
+        /* =================================================
+           CABECERA
+           ================================================= */
+
+        .cabecera-modulo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+        }
+
+        .cabecera-texto h1 {
+            margin: 0 0 7px;
+
+            color: #17324d;
+
+            font-size: 31px;
+        }
+
+        .cabecera-texto p {
+            margin: 0;
+
+            color: #687b8d;
+
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+
+            margin-bottom: 9px;
+            padding: 7px 13px;
+
+            border-radius: 999px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 12px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+        }
+
+        .icono-cabecera {
+            width: 70px;
+            height: 70px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 20px;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 29px;
+        }
+
+
+        /* =================================================
+           USUARIO
+           ================================================= */
+
+        .acciones-internas {
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+        }
+
+        .usuario-interno {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+
+            line-height: 1.2;
+        }
+
+        .usuario-interno strong {
+            color: #17324d;
+
+            font-size: 13px;
+        }
+
+        .usuario-interno span {
+            margin-top: 3px;
+
+            color: #718294;
+
+            font-size: 11px;
+        }
+
+        .boton-salir {
+            padding: 10px 15px;
+
+            border: 1px solid #17324d;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .boton-salir:hover {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+
+        /* =================================================
+           REGRESAR
+           ================================================= */
+
+        .barra-regreso {
+            margin-bottom: 20px;
+        }
+
+        .boton-regresar {
+            display: inline-flex;
+            align-items: center;
+
+            gap: 7px;
+
+            padding: 10px 14px;
+
+            border: 1px solid #cfdbe5;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .boton-regresar:hover {
+            background: #eef4f8;
+        }
+
+
+        /* =================================================
+           MENSAJES
+           ================================================= */
+
+        .mensaje {
+            margin-bottom: 20px;
+            padding: 14px 17px;
+
+            border-radius: 11px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .mensaje-error {
+            border: 1px solid #efb9b9;
+
+            color: #8a2828;
+            background: #fff0f0;
+        }
+
+        .mensaje-exito {
+            border: 1px solid #b7dfc8;
+
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+
+        /* =================================================
+           TARJETAS
+           ================================================= */
+
+        .tarjeta {
+            margin-bottom: 22px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 17px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 8px 24px
+                    rgba(24, 50, 75, 0.06);
+        }
+
+        .tarjeta-encabezado {
+            padding: 19px 22px;
+
+            border-bottom: 1px solid #e6edf2;
+        }
+
+        .tarjeta-encabezado h2 {
+            margin: 0 0 4px;
+
+            color: #17324d;
+
+            font-size: 18px;
+        }
+
+        .tarjeta-encabezado p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 12px;
+        }
+
+        .tarjeta-contenido {
+            padding: 22px;
+        }
+
+
+        /* =================================================
+           PACIENTE
+           ================================================= */
+
+        .paciente {
+            display: flex;
+            align-items: center;
+
+            gap: 14px;
+
+            margin-bottom: 19px;
+        }
+
+        .paciente-icono {
+            width: 50px;
+            height: 50px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            color: #17324d;
+            background: #eef4f8;
+
+            font-size: 22px;
+        }
+
+        .paciente h3 {
+            margin: 0 0 4px;
+
+            color: #17324d;
+
+            font-size: 18px;
+        }
+
+        .paciente span {
+            color: #718294;
+
+            font-size: 12px;
+        }
+
+        .grid-datos {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(4, minmax(0, 1fr));
+
+            gap: 12px;
+        }
+
+        .dato {
+            padding: 14px;
+
+            border: 1px solid #e3eaf0;
+            border-radius: 11px;
+
+            background: #f9fbfc;
+        }
+
+        .dato strong {
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #607487;
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+        }
+
+        .dato span {
+            color: #263e52;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .estado {
+            color: #765b14 !important;
+        }
+
+
+        /* =================================================
+           MEDICAMENTOS
+           ================================================= */
+
+        .barra-medicamentos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 15px;
+
+            margin-bottom: 18px;
+        }
+
+        .contador {
+            padding: 7px 11px;
+
+            border-radius: 999px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .boton-agregar {
+            padding: 9px 13px;
+
+            border: none;
+            border-radius: 9px;
+
+            color: #ffffff;
+            background: #1f6b9b;
+
+            font-size: 12px;
+            font-weight: 800;
+
+            cursor: pointer;
+        }
+
+        .boton-agregar:hover {
+            background: #18577e;
+        }
+
+        .lista-medicamentos {
+            display: grid;
+
+            gap: 16px;
+        }
+
+        .medicamento-item {
+            padding: 18px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 13px;
+
+            background: #f9fbfc;
+        }
+
+        .medicamento-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 15px;
+
+            margin-bottom: 16px;
+        }
+
+        .medicamento-encabezado h3 {
+            margin: 0;
+
+            color: #17324d;
+
+            font-size: 15px;
+        }
+
+        .boton-eliminar {
+            padding: 7px 10px;
+
+            border: 1px solid #efb9b9;
+            border-radius: 8px;
+
+            color: #8a2828;
+            background: #fff0f0;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            cursor: pointer;
+        }
+
+        .boton-eliminar:hover {
+            background: #f9dddd;
+        }
+
+        .grid-campos {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 14px;
+        }
+
+        .campo {
+            min-width: 0;
+        }
+
+        .campo.completo {
+            grid-column: 1 / -1;
+        }
+
+        .campo label {
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #28435b;
+
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .obligatorio {
+            color: #a93636;
+        }
+
+        .opcional {
+            margin-left: 5px;
+
+            color: #81909d;
+
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .campo input,
+        .campo select,
+        .campo textarea {
+            width: 100%;
+
+            box-sizing: border-box;
+
+            padding: 11px 12px;
+
+            border: 1px solid #cfdbe5;
+            border-radius: 9px;
+
+            color: #243b4f;
+            background: #ffffff;
+
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+
+            outline: none;
+        }
+
+        .campo textarea {
+            min-height: 85px;
+
+            resize: vertical;
+        }
+
+        .campo input:focus,
+        .campo select:focus,
+        .campo textarea:focus {
+            border-color: #4d86ae;
+
+            box-shadow:
+                    0 0 0 3px
+                    rgba(77, 134, 174, 0.12);
+        }
+
+        .campo-ayuda {
+            margin-top: 5px;
+
+            color: #7b8b98;
+
+            font-size: 10px;
+        }
+
+
+        /* =================================================
+           ADVERTENCIA
+           ================================================= */
+
+        .advertencia {
+            margin-top: 20px;
+            padding: 13px 15px;
+
+            border: 1px solid #b8d7eb;
+            border-radius: 10px;
+
+            color: #315d7a;
+            background: #edf7fd;
+
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+
+        /* =================================================
+           ACCIONES
+           ================================================= */
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: flex-end;
+
+            gap: 11px;
+
+            margin-top: 26px;
+            padding-top: 21px;
+
+            border-top: 1px solid #e6edf2;
+        }
+
+        .boton {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            min-width: 160px;
+
+            padding: 12px 18px;
+
+            border: none;
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            cursor: pointer;
+
+            text-decoration: none;
+        }
+
+        .boton-cancelar {
+            color: #30485c;
+            background: #e9eff4;
+        }
+
+        .boton-cancelar:hover {
+            background: #dce5ec;
+        }
+
+        .boton-crear {
+            color: #ffffff;
+            background: #33865a;
+        }
+
+        .boton-crear:hover {
+            background: #286e49;
+        }
+
+
+        /* =================================================
+           RESPONSIVE
+           ================================================= */
+
+        @media (max-width: 900px) {
+
+            .grid-datos {
+                grid-template-columns:
+                        repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .pagina-receta {
+                padding: 25px 14px 45px;
+            }
+
+            .cabecera-modulo {
+                align-items: flex-start;
+            }
+
+            .cabecera-texto h1 {
+                font-size: 26px;
+            }
+
+            .icono-cabecera {
+                width: 56px;
+                height: 56px;
+            }
+
+            .grid-datos,
+            .grid-campos {
+                grid-template-columns: 1fr;
+            }
+
+            .campo.completo {
+                grid-column: auto;
+            }
+
+            .barra-medicamentos {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .acciones-formulario {
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+
+                box-sizing: border-box;
+            }
+
+            .usuario-interno {
+                display: none;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <nav class="menu-principal">
+
+            <a th:href="@{/medico}">
+                Panel Médico
+            </a>
+
+        </nav>
+
+
+        <div class="acciones-internas">
+
+            <div class="usuario-interno">
+
+                <strong th:text="${nombreMedico}">
+                    Médico
+                </strong>
+
+                <span th:if="${usuarioMedico != null
+                              and !usuarioMedico.isBlank()}"
+                      th:text="'@' + ${usuarioMedico}">
+                    @usuario
+                </span>
+
+            </div>
+
+            <a th:href="@{/logout}"
+               class="boton-salir">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO
+     ===================================================== -->
+
+<main class="pagina-receta">
+
+    <div class="contenedor">
+
+
+        <!-- =================================================
+             REGRESAR
+             ================================================= -->
+
+        <div class="barra-regreso">
+
+            <a th:href="@{/medico}"
+               class="boton-regresar">
+
+                ← Regresar al panel
+
+            </a>
+
+        </div>
+
+
+        <!-- =================================================
+             CABECERA
+             ================================================= -->
+
+        <section class="cabecera-modulo">
+
+            <div class="cabecera-texto">
+
+                <span class="etiqueta-modulo">
+                    CU-08 · FA04
+                </span>
+
+                <h1>
+                    Receta Médica
+                </h1>
+
+                <p>
+                    Registre los medicamentos indicados para
+                    el tratamiento del paciente.
+                </p>
+
+            </div>
+
+            <div class="icono-cabecera">
+                Rx
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             MENSAJES
+             ================================================= -->
+
+        <div th:if="${mensajeError}"
+             class="mensaje mensaje-error">
+
+            !
+
+            <span th:text="${mensajeError}">
+                Error
+            </span>
+
+        </div>
+
+
+        <div th:if="${mensajeExito}"
+             class="mensaje mensaje-exito">
+
+            ✓
+
+            <span th:text="${mensajeExito}">
+                Operación realizada correctamente.
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             PACIENTE
+             ================================================= -->
+
+        <section class="tarjeta">
+
+            <div class="tarjeta-encabezado">
+
+                <h2>
+                    Información del Paciente
+                </h2>
+
+                <p>
+                    Consulta médica desde la que se emitirá la receta.
+                </p>
+
+            </div>
+
+
+            <div class="tarjeta-contenido">
+
+                <div class="paciente">
+
+                    <div class="paciente-icono">
+                        ♡
+                    </div>
+
+                    <div>
+
+                        <h3 th:text="${cita.paciente.nombreCompleto}">
+                            Paciente
+                        </h3>
+
+                        <span>
+
+                            Cita #
+
+                            <strong th:text="${cita.idCita}">
+                                0
+                            </strong>
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="grid-datos">
+
+                    <div class="dato">
+
+                        <strong>
+                            Especialidad
+                        </strong>
+
+                        <span th:text="${cita.especialidad.nombreEspecialidad}">
+                            Especialidad
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Médico
+                        </strong>
+
+                        <span th:text="${cita.medico.nombreCompleto}">
+                            Médico
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Sucursal
+                        </strong>
+
+                        <span th:text="${cita.sucursal.nombreSucursal}">
+                            Sucursal
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Estado
+                        </strong>
+
+                        <span class="estado">
+                            Evaluada — Pendiente de cierre
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             FORMULARIO
+             ================================================= -->
+
+        <section class="tarjeta">
+
+            <div class="tarjeta-encabezado">
+
+                <h2>
+                    Medicamentos
+                </h2>
+
+                <p>
+                    Debe registrar al menos un medicamento.
+                </p>
+
+            </div>
+
+
+            <div class="tarjeta-contenido">
+
+                <form th:action="@{/medico/citas/{idCita}/receta(
+                                      idCita=${cita.idCita}
+                                  )}"
+                      method="post"
+                      id="form-receta">
+
+
+                    <!-- =========================================
+                         BARRA
+                         ========================================= -->
+
+                    <div class="barra-medicamentos">
+
+                        <span class="contador"
+                              id="contador-medicamentos">
+
+                            1 medicamento
+
+                        </span>
+
+
+                        <button type="button"
+                                class="boton-agregar"
+                                id="agregar-medicamento">
+
+                            + Agregar medicamento
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         LISTA DINÁMICA
+                         ========================================= -->
+
+                    <div class="lista-medicamentos"
+                         id="lista-medicamentos">
+                    </div>
+
+
+                    <!-- =========================================
+                         AVISO
+                         ========================================= -->
+
+                    <div class="advertencia">
+
+                        <strong>Importante:</strong>
+
+                        medicamento, cantidad, dosis, frecuencia y duración
+                        son obligatorios.
+
+                        Las indicaciones adicionales son opcionales.
+
+                        La receta quedará en estado
+                        <strong>PENDIENTE</strong>
+                        para continuar posteriormente con
+                        <strong>CU-11 Despacho de Medicamentos</strong>.
+
+                    </div>
+
+
+                    <!-- =========================================
+                         ACCIONES
+                         ========================================= -->
+
+                    <div class="acciones-formulario">
+
+                        <a th:href="@{/medico}"
+                           class="boton boton-cancelar">
+
+                            Cancelar
+
+                        </a>
+
+
+                        <button type="submit"
+                                class="boton boton-crear">
+
+                            ✓ Crear Receta
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     PLANTILLA DE MEDICAMENTO
+
+     CU-08 + transición CU-11:
+     - selección desde catálogo
+     - cantidad recetada
+     - nombre clínico oculto para compatibilidad temporal
+     ===================================================== -->
+
+<template id="plantilla-medicamento">
+
+    <div class="medicamento-item">
+
+        <div class="medicamento-encabezado">
+
+            <h3 class="titulo-medicamento">
+                Medicamento
+            </h3>
+
+            <button type="button"
+                    class="boton-eliminar">
+
+                Eliminar
+
+            </button>
+
+        </div>
+
+
+        <div class="grid-campos">
+
+
+            <!-- =============================================
+                 MEDICAMENTO DEL CATÁLOGO
+                 CU-11 - FARMACIA
+                 ============================================= -->
+
+            <div class="campo">
+
+                <label>
+
+                    Medicamento
+
+                    <span class="obligatorio">
+                        *
+                    </span>
+
+                </label>
+
+                <select name="idMedicamento"
+                        class="campo-id-medicamento"
+                        required>
+
+                    <option value="">
+                        Seleccione un medicamento
+                    </option>
+
+                    <option th:each="medicamentoCatalogo : ${medicamentosCatalogo}"
+                            th:value="${medicamentoCatalogo.idMedicamento}"
+                            th:text="${medicamentoCatalogo.nombreMedicamento}"
+                            th:attr="data-nombre=${medicamentoCatalogo.nombreMedicamento}">
+                        Medicamento
+                    </option>
+
+                </select>
+
+                <input type="hidden"
+                       name="medicamento"
+                       class="campo-medicamento">
+
+                <div class="campo-ayuda">
+                    Seleccione un medicamento activo del catálogo.
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 CANTIDAD
+                 CU-11 - FARMACIA
+                 ============================================= -->
+
+            <div class="campo">
+
+                <label>
+
+                    Cantidad
+
+                    <span class="obligatorio">
+                        *
+                    </span>
+
+                </label>
+
+                <input type="number"
+                       name="cantidad"
+                       class="campo-cantidad"
+                       min="1"
+                       step="1"
+                       required
+                       placeholder="Ejemplo: 21">
+
+                <div class="campo-ayuda">
+                    Debe ser mayor a cero.
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 DOSIS
+                 ============================================= -->
+
+            <div class="campo">
+
+                <label>
+
+                    Dosis
+
+                    <span class="obligatorio">
+                        *
+                    </span>
+
+                </label>
+
+                <input type="text"
+                       name="dosis"
+                       class="campo-dosis"
+                       maxlength="150"
+                       required
+                       placeholder="Ejemplo: 1 cápsula">
+
+            </div>
+
+
+            <!-- =============================================
+                 FRECUENCIA
+                 ============================================= -->
+
+            <div class="campo">
+
+                <label>
+
+                    Frecuencia
+
+                    <span class="obligatorio">
+                        *
+                    </span>
+
+                </label>
+
+                <input type="text"
+                       name="frecuencia"
+                       class="campo-frecuencia"
+                       maxlength="150"
+                       required
+                       placeholder="Ejemplo: Cada 8 horas">
+
+            </div>
+
+
+            <!-- =============================================
+                 DURACIÓN
+                 ============================================= -->
+
+            <div class="campo">
+
+                <label>
+
+                    Duración
+
+                    <span class="obligatorio">
+                        *
+                    </span>
+
+                </label>
+
+                <input type="text"
+                       name="duracion"
+                       class="campo-duracion"
+                       maxlength="150"
+                       required
+                       placeholder="Ejemplo: 7 días">
+
+            </div>
+
+
+            <!-- =============================================
+                 INDICACIONES
+                 ============================================= -->
+
+            <div class="campo completo">
+
+                <label>
+
+                    Indicaciones
+
+                    <span class="opcional">
+                        Opcional
+                    </span>
+
+                </label>
+
+                <textarea name="indicaciones"
+                          class="campo-indicaciones"
+                          maxlength="1000"
+                          placeholder="Ejemplo: Tomar después de alimentos."></textarea>
+
+                <div class="campo-ayuda">
+                    Máximo 1000 caracteres.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</template>
+
+
+<!-- =====================================================
+     PIE
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="informacion-pie">
+
+            <p>
+                Módulo Médico
+            </p>
+
+            <p>
+                CU-08 · FA04 Receta Médica
+            </p>
+
+        </div>
+
+    </div>
+
+</footer>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+     ===================================================== -->
+
+<script th:inline="javascript">
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            // =============================================
+            // ELEMENTOS PRINCIPALES
+            // =============================================
+
+            const lista =
+                document.getElementById(
+                    "lista-medicamentos"
+                );
+
+            const plantilla =
+                document.getElementById(
+                    "plantilla-medicamento"
+                );
+
+            const botonAgregar =
+                document.getElementById(
+                    "agregar-medicamento"
+                );
+
+            const contador =
+                document.getElementById(
+                    "contador-medicamentos"
+                );
+
+
+            // =============================================
+            // DATOS RESTAURADOS DESPUÉS DE ERROR
+            // =============================================
+            //
+            // IMPORTANTE:
+            //
+            // NO cargamos medicamentosCatalogo aquí.
+            //
+            // El catálogo ya está generado directamente
+            // dentro del <select> mediante Thymeleaf.
+            //
+            // Esto evita el error:
+            //
+            // Unexpected token ']'
+            //
+            // =============================================
+
+            const idsMedicamentoIngresados =
+                /*[[${idsMedicamentoIngresados}]]*/
+                null;
+
+            const medicamentosIngresados =
+                /*[[${medicamentosIngresados}]]*/
+                null;
+
+            const cantidadesIngresadas =
+                /*[[${cantidadesIngresadas}]]*/
+                null;
+
+            const dosisIngresadas =
+                /*[[${dosisIngresadas}]]*/
+                null;
+
+            const frecuenciasIngresadas =
+                /*[[${frecuenciasIngresadas}]]*/
+                null;
+
+            const duracionesIngresadas =
+                /*[[${duracionesIngresadas}]]*/
+                null;
+
+            const indicacionesIngresadas =
+                /*[[${indicacionesIngresadas}]]*/
+                null;
+
+
+            // =============================================
+            // AGREGAR MEDICAMENTO
+            // =============================================
+
+            function agregarMedicamento(
+                idMedicamento,
+                medicamento,
+                dosis,
+                frecuencia,
+                duracion,
+                indicaciones,
+                cantidad
+            ) {
+
+                // =========================================
+                // CLONAR PLANTILLA
+                // =========================================
+
+                const fragmento =
+                    plantilla.content
+                        .cloneNode(
+                            true
+                        );
+
+
+                const item =
+                    fragmento.querySelector(
+                        ".medicamento-item"
+                    );
+
+
+                // =========================================
+                // CAMPOS
+                // =========================================
+
+                const selectMedicamento =
+                    item.querySelector(
+                        ".campo-id-medicamento"
+                    );
+
+
+                const campoMedicamento =
+                    item.querySelector(
+                        ".campo-medicamento"
+                    );
+
+
+                const campoCantidad =
+                    item.querySelector(
+                        ".campo-cantidad"
+                    );
+
+
+                const campoDosis =
+                    item.querySelector(
+                        ".campo-dosis"
+                    );
+
+
+                const campoFrecuencia =
+                    item.querySelector(
+                        ".campo-frecuencia"
+                    );
+
+
+                const campoDuracion =
+                    item.querySelector(
+                        ".campo-duracion"
+                    );
+
+
+                const campoIndicaciones =
+                    item.querySelector(
+                        ".campo-indicaciones"
+                    );
+
+
+                // =========================================
+                // SINCRONIZAR SELECT CON CAMPO OCULTO
+                // =========================================
+                //
+                // El Controller todavía recibe también:
+                //
+                // medicamento
+                //
+                // Pero NO confiamos en ese valor.
+                //
+                // El Service posteriormente consulta el
+                // medicamento verdadero usando idMedicamento.
+                //
+                // =========================================
+
+                function sincronizarMedicamento() {
+
+                    const indiceSeleccionado =
+                        selectMedicamento.selectedIndex;
+
+
+                    if (indiceSeleccionado < 0) {
+
+                        campoMedicamento.value =
+                            "";
+
+                        return;
+                    }
+
+
+                    const opcion =
+                        selectMedicamento.options[
+                            indiceSeleccionado
+                            ];
+
+
+                    if (
+                        opcion
+                        &&
+                        opcion.value
+                    ) {
+
+                        campoMedicamento.value =
+                            opcion.dataset.nombre
+                            ||
+                            opcion.textContent.trim();
+
+                    } else {
+
+                        campoMedicamento.value =
+                            "";
+                    }
+                }
+
+
+                // =========================================
+                // EVENTO CAMBIO DE MEDICAMENTO
+                // =========================================
+
+                selectMedicamento.addEventListener(
+                    "change",
+                    sincronizarMedicamento
+                );
+
+
+                // =========================================
+                // RESTAURAR MEDICAMENTO DESPUÉS DE ERROR
+                // =========================================
+                //
+                // CU-11:
+                //
+                // Restauramos primero por idMedicamento,
+                // porque es la referencia real al catálogo.
+                //
+                // El nombre se conserva únicamente como
+                // respaldo para compatibilidad histórica.
+                //
+                // =========================================
+
+                let restauradoPorId = false;
+
+                if (
+                    idMedicamento !== null
+                    &&
+                    idMedicamento !== undefined
+                    &&
+                    idMedicamento !== ""
+                ) {
+
+                    const idBuscado =
+                        String(idMedicamento);
+
+                    const existeId =
+                        Array.from(
+                            selectMedicamento.options
+                        ).some(
+                            function (opcion) {
+                                return opcion.value === idBuscado;
+                            }
+                        );
+
+                    if (existeId) {
+
+                        selectMedicamento.value =
+                            idBuscado;
+
+                        restauradoPorId =
+                            true;
+                    }
+                }
+
+
+                // =========================================
+                // RESPALDO POR NOMBRE
+                // =========================================
+
+                if (
+                    !restauradoPorId
+                    &&
+                    medicamento
+                    &&
+                    medicamento.trim() !== ""
+                ) {
+
+                    const nombreBuscado =
+                        medicamento
+                            .trim()
+                            .toLowerCase();
+
+                    const opciones =
+                        Array.from(
+                            selectMedicamento.options
+                        );
+
+                    opciones.some(
+                        function (opcion) {
+
+                            const nombreOpcion =
+                                (
+                                    opcion.dataset.nombre
+                                    ||
+                                    opcion.textContent
+                                    ||
+                                    ""
+                                )
+                                    .trim()
+                                    .toLowerCase();
+
+                            if (
+                                opcion.value
+                                &&
+                                nombreOpcion
+                                === nombreBuscado
+                            ) {
+
+                                selectMedicamento.value =
+                                    opcion.value;
+
+                                return true;
+                            }
+
+                            return false;
+                        }
+                    );
+                }
+
+
+                // =========================================
+                // ACTUALIZAR CAMPO OCULTO
+                // =========================================
+
+                sincronizarMedicamento();
+
+
+                // =========================================
+                // RESTAURAR CANTIDAD
+                // =========================================
+
+                if (
+                    cantidad !== null
+                    &&
+                    cantidad !== undefined
+                    &&
+                    cantidad !== ""
+                    &&
+                    Number(cantidad) > 0
+                ) {
+
+                    campoCantidad.value =
+                        cantidad;
+
+                } else {
+
+                    campoCantidad.value =
+                        1;
+                }
+
+
+                // =========================================
+                // RESTAURAR DATOS CLÍNICOS
+                // =========================================
+
+                campoDosis.value =
+                    dosis || "";
+
+
+                campoFrecuencia.value =
+                    frecuencia || "";
+
+
+                campoDuracion.value =
+                    duracion || "";
+
+
+                campoIndicaciones.value =
+                    indicaciones || "";
+
+
+                // =========================================
+                // BOTÓN ELIMINAR
+                // =========================================
+
+                const botonEliminar =
+                    item.querySelector(
+                        ".boton-eliminar"
+                    );
+
+
+                botonEliminar.addEventListener(
+                    "click",
+                    function () {
+
+                        const cantidadItems =
+                            lista.querySelectorAll(
+                                ".medicamento-item"
+                            ).length;
+
+
+                        /*
+                         * Siempre dejamos al menos una
+                         * fila visible.
+                         */
+                        if (cantidadItems <= 1) {
+
+                            limpiarItem(
+                                item
+                            );
+
+                            return;
+                        }
+
+
+                        item.remove();
+
+
+                        actualizarNumeracion();
+                    }
+                );
+
+
+                // =========================================
+                // AGREGAR AL DOCUMENTO
+                // =========================================
+
+                lista.appendChild(
+                    fragmento
+                );
+
+
+                actualizarNumeracion();
+            }
+
+
+            // =============================================
+            // LIMPIAR ITEM
+            // =============================================
+
+            function limpiarItem(
+                item
+            ) {
+
+                const selectMedicamento =
+                    item.querySelector(
+                        ".campo-id-medicamento"
+                    );
+
+
+                const campoMedicamento =
+                    item.querySelector(
+                        ".campo-medicamento"
+                    );
+
+
+                const campoCantidad =
+                    item.querySelector(
+                        ".campo-cantidad"
+                    );
+
+
+                const campoDosis =
+                    item.querySelector(
+                        ".campo-dosis"
+                    );
+
+
+                const campoFrecuencia =
+                    item.querySelector(
+                        ".campo-frecuencia"
+                    );
+
+
+                const campoDuracion =
+                    item.querySelector(
+                        ".campo-duracion"
+                    );
+
+
+                const campoIndicaciones =
+                    item.querySelector(
+                        ".campo-indicaciones"
+                    );
+
+
+                if (selectMedicamento) {
+
+                    selectMedicamento.value =
+                        "";
+                }
+
+
+                if (campoMedicamento) {
+
+                    campoMedicamento.value =
+                        "";
+                }
+
+
+                if (campoCantidad) {
+
+                    campoCantidad.value =
+                        1;
+                }
+
+
+                if (campoDosis) {
+
+                    campoDosis.value =
+                        "";
+                }
+
+
+                if (campoFrecuencia) {
+
+                    campoFrecuencia.value =
+                        "";
+                }
+
+
+                if (campoDuracion) {
+
+                    campoDuracion.value =
+                        "";
+                }
+
+
+                if (campoIndicaciones) {
+
+                    campoIndicaciones.value =
+                        "";
+                }
+            }
+
+
+            // =============================================
+            // ACTUALIZAR NUMERACIÓN
+            // =============================================
+
+            function actualizarNumeracion() {
+
+                const items =
+                    lista.querySelectorAll(
+                        ".medicamento-item"
+                    );
+
+
+                items.forEach(
+                    function (
+                        item,
+                        indice
+                    ) {
+
+                        const titulo =
+                            item.querySelector(
+                                ".titulo-medicamento"
+                            );
+
+
+                        if (titulo) {
+
+                            titulo.textContent =
+                                "Medicamento "
+                                + (
+                                    indice + 1
+                                );
+                        }
+                    }
+                );
+
+
+                // =========================================
+                // CONTADOR
+                // =========================================
+
+                if (contador) {
+
+                    contador.textContent =
+                        items.length
+                        +
+                        (
+                            items.length === 1
+                                ? " medicamento"
+                                : " medicamentos"
+                        );
+                }
+            }
+
+
+            // =============================================
+            // BOTÓN AGREGAR
+            // =============================================
+
+            botonAgregar.addEventListener(
+                "click",
+                function () {
+
+                    agregarMedicamento(
+                        "",
+                        "",
+                        "",
+                        "",
+                        "",
+                        "",
+                        1
+                    );
+                }
+            );
+
+
+            // =============================================
+            // RESTAURAR FORMULARIO
+            // =============================================
+
+            if (
+                Array.isArray(
+                    medicamentosIngresados
+                )
+                &&
+                medicamentosIngresados.length > 0
+            ) {
+
+                medicamentosIngresados.forEach(
+                    function (
+                        medicamento,
+                        indice
+                    ) {
+
+                        agregarMedicamento(
+
+                            Array.isArray(
+                                idsMedicamentoIngresados
+                            )
+                                ? (
+                                    idsMedicamentoIngresados[indice]
+                                    || ""
+                                )
+                                : "",
+
+                            medicamento,
+
+                            Array.isArray(
+                                dosisIngresadas
+                            )
+                                ? (
+                                    dosisIngresadas[indice]
+                                    || ""
+                                )
+                                : "",
+
+                            Array.isArray(
+                                frecuenciasIngresadas
+                            )
+                                ? (
+                                    frecuenciasIngresadas[indice]
+                                    || ""
+                                )
+                                : "",
+
+                            Array.isArray(
+                                duracionesIngresadas
+                            )
+                                ? (
+                                    duracionesIngresadas[indice]
+                                    || ""
+                                )
+                                : "",
+
+                            Array.isArray(
+                                indicacionesIngresadas
+                            )
+                                ? (
+                                    indicacionesIngresadas[indice]
+                                    || ""
+                                )
+                                : "",
+
+                            Array.isArray(
+                                cantidadesIngresadas
+                            )
+                                ? (
+                                    cantidadesIngresadas[indice]
+                                    || 1
+                                )
+                                : 1
+                        );
+                    }
+                );
+
+
+            } else {
+
+                // =========================================
+                // PRIMERA ENTRADA
+                // =========================================
+
+                agregarMedicamento(
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    1
+                );
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+</html>

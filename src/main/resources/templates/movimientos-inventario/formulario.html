@@ -1,0 +1,1234 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registrar Movimiento | Hospital Jboror</title>
+
+    <!-- =====================================================
+         ESTILOS DEL SISTEMA HOSPITALARIO
+         ===================================================== -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+
+    <style>
+        :root {
+            --color-principal: #0c969d;
+            --color-oscuro: #17324d;
+            --color-fondo: #f3f7fa;
+        }
+
+        body {
+            background: var(--color-fondo);
+            color: var(--color-oscuro);
+            font-family: Arial, sans-serif;
+        }
+
+        .barra-superior {
+            background: white;
+            border-bottom: 4px solid var(--color-principal);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+        }
+
+        .marca-hospital {
+            color: var(--color-oscuro);
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .marca-hospital:hover {
+            color: var(--color-principal);
+        }
+
+        .icono-hospital {
+            color: var(--color-principal);
+            font-size: 1.8rem;
+        }
+
+        .encabezado-pagina {
+            background: linear-gradient(120deg, #17324d, #0c969d);
+            color: white;
+            padding: 35px 0;
+        }
+
+        .encabezado-pagina h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+
+        .tarjeta {
+            background: white;
+            border: 1px solid #e4edf1;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(23, 50, 77, .06);
+        }
+
+        .form-label {
+            color: var(--color-oscuro);
+            font-weight: 600;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--color-principal);
+            box-shadow: 0 0 0 .2rem rgba(12, 150, 157, .12);
+        }
+
+        .boton-principal {
+            background: var(--color-principal);
+            border: 1px solid var(--color-principal);
+            color: white;
+            font-weight: 600;
+        }
+
+        .boton-principal:hover {
+            background: #087d84;
+            border-color: #087d84;
+            color: white;
+        }
+
+        .boton-principal:disabled {
+            background: #8aadb0;
+            border-color: #8aadb0;
+            color: white;
+            cursor: not-allowed;
+        }
+
+        .panel-inventario {
+            background: #edf7f8;
+            border: 1px solid #c9e5e7;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .dato-stock {
+            background: white;
+            border: 1px solid #dcebef;
+            border-radius: 12px;
+            padding: 18px;
+            height: 100%;
+        }
+
+        .dato-stock .valor {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-oscuro);
+        }
+
+        .aviso-inventario {
+            background: #fff8e7;
+            border: 1px solid #f3d28d;
+            border-radius: 12px;
+            padding: 14px;
+            color: #805500;
+        }
+
+        .aviso-inventario.correcto {
+            background: #e0f5e9;
+            border-color: #a7dcb8;
+            color: #166534;
+        }
+
+        .aviso-inventario.error {
+            background: #fce8e8;
+            border-color: #efb8b8;
+            color: #a12a2a;
+        }
+
+        .pie-pagina {
+            color: #6c7885;
+            font-size: .9rem;
+            padding: 25px 0;
+            text-align: center;
+        }
+
+        .campo-oculto {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .encabezado-pagina h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO INSTITUCIONAL
+     ===================================================== -->
+
+<header class="barra-superior">
+    <div class="container py-3">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+
+            <a th:href="@{/movimientos-inventario}"
+               class="marca-hospital">
+
+                <i class="bi bi-hospital-fill icono-hospital me-2"></i>
+                Hospital Jboror
+            </a>
+
+            <a th:href="@{/movimientos-inventario}"
+               class="btn btn-outline-secondary btn-sm">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Volver a la bitácora
+            </a>
+
+        </div>
+    </div>
+</header>
+
+<!-- =====================================================
+     ENCABEZADO DEL FORMULARIO
+     ===================================================== -->
+
+<section class="encabezado-pagina">
+    <div class="container">
+
+        <p class="mb-2">
+            <i class="bi bi-grid me-1"></i>
+            Inventario / Movimientos / Registro
+        </p>
+
+        <h1 class="mb-2">
+            <i class="bi bi-plus-circle me-2"></i>
+            Registrar Movimiento de Inventario
+        </h1>
+
+        <p class="mb-0">
+            Registra entradas, salidas y ajustes de medicamentos
+            de acuerdo con los permisos de tu usuario.
+        </p>
+
+    </div>
+</section>
+
+<main class="container py-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- =================================================
+                 MENSAJES
+                 ================================================= -->
+
+            <div th:if="${error != null}"
+                 class="alert alert-danger"
+                 role="alert">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${error}"></span>
+
+            </div>
+
+            <!-- =================================================
+                 FORMULARIO
+                 ================================================= -->
+
+            <section class="tarjeta p-4 p-md-5">
+
+                <div class="mb-4">
+
+                    <h2 class="fs-5 fw-bold mb-2">
+                        <i class="bi bi-box-seam me-2"></i>
+                        Información del movimiento
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Completa los campos obligatorios.
+                        El inventario se actualizará cuando
+                        el sistema confirme el registro.
+                    </p>
+
+                </div>
+
+                <form id="formMovimiento"
+                      method="post"
+                      th:action="@{/movimientos-inventario/guardar}">
+
+                    <div class="row g-4">
+
+                        <!-- =================================================
+                             MEDICAMENTO
+                             ================================================= -->
+
+                        <div class="col-md-6">
+
+                            <label for="idMedicamento"
+                                   class="form-label">
+
+                                Medicamento
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <select id="idMedicamento"
+                                    name="idMedicamento"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Seleccione un medicamento
+                                </option>
+
+                                <option th:each="med : ${medicamentos}"
+                                        th:if="${med.estaActivo()}"
+                                        th:value="${med.idMedicamento}"
+                                        th:text="${med.nombreMedicamento}">
+                                </option>
+
+                            </select>
+
+                            <div class="form-text">
+                                Seleccione el medicamento del catálogo.
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             SUCURSAL
+                             ================================================= -->
+
+                        <div class="col-md-6">
+
+                            <label for="idSucursal"
+                                   class="form-label">
+
+                                Sucursal
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <select id="idSucursal"
+                                    name="idSucursal"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Seleccione una sucursal
+                                </option>
+
+                                <option th:each="s : ${sucursales}"
+                                        th:value="${s.idSucursal}"
+                                        th:text="${s.nombreSucursal}">
+                                </option>
+
+                            </select>
+
+                            <div class="form-text">
+                                Solo se permitirán operaciones
+                                en sucursales autorizadas.
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             TIPO DE MOVIMIENTO
+                             ================================================= -->
+
+                        <div class="col-md-6">
+
+                            <label for="tipo"
+                                   class="form-label">
+
+                                Tipo de movimiento
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <!-- Los tipos disponibles los determina
+                                 el controlador según el rol. -->
+
+                            <select id="tipo"
+                                    name="tipo"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Seleccione el tipo
+                                </option>
+
+                                <option th:each="t : ${tipos}"
+                                        th:value="${t.name()}"
+                                        th:text="${#strings.replace(t.name(), '_', ' ')}">
+                                </option>
+
+                            </select>
+
+                            <div id="infoTipo"
+                                 class="form-text">
+                                Seleccione el tipo de operación.
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             CANTIDAD
+                             ================================================= -->
+
+                        <div class="col-md-6">
+
+                            <label for="cantidad"
+                                   class="form-label">
+
+                                Cantidad
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="number"
+                                   id="cantidad"
+                                   name="cantidad"
+                                   class="form-control"
+                                   min="1"
+                                   max="2147483647"
+                                   step="1"
+                                   required
+                                   placeholder="Ejemplo: 20">
+
+                            <div class="form-text">
+                                Ingrese un número entero mayor que cero.
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             COSTO UNITARIO
+                             Obligatorio para compra.
+                             ================================================= -->
+
+                        <div class="col-md-6 campo-oculto"
+                             id="grupoCosto">
+
+                            <label for="costoUnitario"
+                                   class="form-label">
+
+                                Costo unitario (Q)
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    Q
+                                </span>
+
+                                <input type="number"
+                                       id="costoUnitario"
+                                       name="costoUnitario"
+                                       class="form-control"
+                                       min="0.01"
+                                       max="99999999.99"
+                                       step="0.01"
+                                       placeholder="0.00">
+
+                            </div>
+
+                            <div class="form-text">
+                                Obligatorio para compras.
+                                Máximo dos decimales.
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             NÚMERO DE REFERENCIA
+                             ================================================= -->
+
+                        <div class="col-md-6"
+                             id="grupoReferencia">
+
+                            <label for="numeroReferencia"
+                                   id="labelReferencia"
+                                   class="form-label">
+
+                                Número de referencia
+                            </label>
+
+                            <input type="text"
+                                   id="numeroReferencia"
+                                   name="numeroReferencia"
+                                   class="form-control"
+                                   maxlength="100"
+                                   placeholder="Factura, nota o comprobante">
+
+                            <div class="form-text">
+                                Campo opcional. Máximo 100 caracteres.
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             MOTIVO DEL MOVIMIENTO
+                             ================================================= -->
+
+                        <div class="col-12"
+                             id="grupoMotivo">
+
+                            <label for="motivo"
+                                   id="labelMotivo"
+                                   class="form-label">
+
+                                Motivo / Observaciones
+                            </label>
+
+                            <textarea id="motivo"
+                                      name="motivo"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="1000"
+                                      placeholder="Describa el motivo del movimiento"></textarea>
+
+                            <div id="ayudaMotivo"
+                                 class="form-text">
+                                Agregue una observación cuando corresponda.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- =================================================
+                         PANEL DE EXISTENCIAS
+                         ================================================= -->
+
+                    <div class="panel-inventario mt-4">
+
+                        <h2 class="fs-5 fw-bold mb-3">
+                            <i class="bi bi-boxes me-2"></i>
+                            Información de inventario
+                        </h2>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+                                <div class="dato-stock text-center">
+
+                                    <div class="text-muted small mb-1">
+                                        Stock actual
+                                    </div>
+
+                                    <div id="stockActual"
+                                         class="valor">
+                                        —
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="dato-stock text-center">
+
+                                    <div class="text-muted small mb-1">
+                                        Stock mínimo
+                                    </div>
+
+                                    <div id="stockMinimo"
+                                         class="valor">
+                                        —
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="dato-stock text-center">
+
+                                    <div class="text-muted small mb-1">
+                                        Stock proyectado
+                                    </div>
+
+                                    <div id="stockProyectado"
+                                         class="valor">
+                                        —
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div id="mensajeStock"
+                             class="aviso-inventario mt-3"
+                             role="status"
+                             aria-live="polite">
+
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            Seleccione un medicamento y una sucursal
+                            para consultar sus existencias.
+
+                        </div>
+
+                        <div class="small text-muted mt-3">
+
+                            <i class="bi bi-shield-check me-1"></i>
+                            La vista previa es informativa.
+                            El servidor verificará nuevamente el stock
+                            al guardar el movimiento.
+
+                        </div>
+
+                    </div>
+
+                    <!-- =================================================
+                         ACCIONES
+                         ================================================= -->
+
+                    <div class="d-flex justify-content-end
+                                flex-wrap gap-2 pt-4 mt-4 border-top">
+
+                        <a th:href="@{/movimientos-inventario}"
+                           class="btn btn-outline-secondary px-4">
+
+                            <i class="bi bi-x-circle me-1"></i>
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                id="btnGuardar"
+                                class="btn boton-principal px-4"
+                                disabled>
+
+                            <i class="bi bi-save me-1"></i>
+                            Registrar movimiento
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- =================================================
+                 INFORMACIÓN DE SEGURIDAD
+                 ================================================= -->
+
+            <div class="alert alert-info mt-4">
+
+                <i class="bi bi-info-circle me-2"></i>
+
+                Las operaciones de inventario están sujetas
+                a validación de permisos, existencias,
+                sucursal y registro de auditoría.
+
+                El despacho de recetas del CU-11 se registra
+                automáticamente y no debe duplicarse aquí.
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<!-- =====================================================
+     PIE INSTITUCIONAL
+     ===================================================== -->
+
+<footer class="pie-pagina">
+    <div class="container">
+
+        <i class="bi bi-hospital me-1"></i>
+
+        Hospital Jboror · Sistema de Administración Hospitalaria
+
+        <div>
+            CU-15 · Bitácora de Movimientos de Inventario
+        </div>
+
+    </div>
+</footer>
+
+<!-- =====================================================
+     VALIDACIONES DINÁMICAS DEL FORMULARIO
+     ===================================================== -->
+
+<script th:inline="javascript">
+    // =====================================================
+    // CU-15 - ELEMENTOS DEL FORMULARIO
+    // =====================================================
+
+    const formulario = document.getElementById("formMovimiento");
+
+    const medicamentoSelect = document.getElementById("idMedicamento");
+    const sucursalSelect = document.getElementById("idSucursal");
+    const tipo = document.getElementById("tipo");
+    const cantidad = document.getElementById("cantidad");
+
+    const costo = document.getElementById("costoUnitario");
+    const motivo = document.getElementById("motivo");
+
+    const grupoCosto = document.getElementById("grupoCosto");
+    const grupoMotivo = document.getElementById("grupoMotivo");
+
+    const labelMotivo = document.getElementById("labelMotivo");
+    const labelReferencia = document.getElementById("labelReferencia");
+
+    const infoTipo = document.getElementById("infoTipo");
+    const ayudaMotivo = document.getElementById("ayudaMotivo");
+
+    const stockActualElemento = document.getElementById("stockActual");
+    const stockMinimoElemento = document.getElementById("stockMinimo");
+    const stockProyectadoElemento = document.getElementById("stockProyectado");
+
+    const mensajeStock = document.getElementById("mensajeStock");
+    const btnGuardar = document.getElementById("btnGuardar");
+
+    // Thymeleaf conserva el contextPath de la aplicación.
+    const urlConsultarStock = /*[[@{/movimientos-inventario/stock}]]*/ "/movimientos-inventario/stock";
+
+    // =====================================================
+    // CU-15 - DATOS DEL STOCK CONSULTADO
+    // =====================================================
+
+    let stockActualReal = null;
+    let stockMinimoReal = null;
+    let inventarioEncontrado = false;
+    let consultaEnProceso = false;
+    let enviandoFormulario = false;
+
+    // Evita que una consulta anterior sobrescriba
+    // la información de otro medicamento o sucursal.
+
+    let numeroConsulta = 0;
+
+    // =====================================================
+    // MOSTRAR MENSAJES DE INVENTARIO
+    // =====================================================
+
+    function mostrarMensajeStock(texto, estado = "normal") {
+
+        mensajeStock.classList.remove("correcto", "error");
+
+        if (estado === "correcto") {
+            mensajeStock.classList.add("correcto");
+        }
+
+        if (estado === "error") {
+            mensajeStock.classList.add("error");
+        }
+
+        mensajeStock.textContent = texto;
+    }
+
+    // =====================================================
+    // REINICIAR DATOS DE EXISTENCIAS
+    // =====================================================
+
+    function limpiarStock() {
+
+        stockActualReal = null;
+        stockMinimoReal = null;
+        inventarioEncontrado = false;
+
+        stockActualElemento.textContent = "—";
+        stockMinimoElemento.textContent = "—";
+        stockProyectadoElemento.textContent = "—";
+
+        btnGuardar.disabled = true;
+    }
+
+    // =====================================================
+    // IDENTIFICAR EL TIPO DE MOVIMIENTO
+    // =====================================================
+
+    function esMovimientoEntrada(valor) {
+
+        return [
+            "ENTRADA_COMPRA",
+            "DEVOLUCION",
+            "AJUSTE_POSITIVO"
+        ].includes(valor);
+    }
+
+    function esMovimientoSalida(valor) {
+
+        return [
+            "VENTA",
+            "RECLAMO",
+            "AJUSTE_NEGATIVO"
+        ].includes(valor);
+    }
+
+    // =====================================================
+    // CU-15 - ACTUALIZAR CAMPOS POR TIPO
+    // =====================================================
+
+    function actualizarFormulario() {
+
+        const valor = tipo.value;
+
+        const esCompra = valor === "ENTRADA_COMPRA";
+
+        grupoCosto.classList.toggle(
+            "campo-oculto",
+            !esCompra
+        );
+
+        costo.required = esCompra;
+
+        if (!esCompra) {
+            costo.value = "";
+        }
+
+        grupoMotivo.classList.remove("campo-oculto");
+
+        motivo.required = false;
+        motivo.minLength = 0;
+        motivo.maxLength = 1000;
+
+        labelMotivo.textContent = "Motivo / Observaciones";
+        labelReferencia.textContent = "Número de referencia";
+
+        ayudaMotivo.textContent =
+            "Agregue una observación cuando corresponda.";
+
+        let descripcion = "Seleccione el tipo de operación.";
+
+        switch (valor) {
+
+            case "ENTRADA_COMPRA":
+
+                descripcion =
+                    "Compra: aumenta las existencias de la sucursal.";
+
+                labelMotivo.textContent =
+                    "Observaciones de compra (opcional)";
+
+                labelReferencia.textContent =
+                    "Número de factura (opcional)";
+
+                motivo.placeholder =
+                    "Observaciones de la compra";
+
+                break;
+
+            case "DEVOLUCION":
+
+                descripcion =
+                    "Devolución: aumenta las existencias.";
+
+                labelMotivo.textContent =
+                    "Motivo de devolución *";
+
+                motivo.required = true;
+                motivo.minLength = 10;
+
+                break;
+
+            case "VENTA":
+
+                descripcion =
+                    "Venta: descuenta existencias del inventario.";
+
+                labelReferencia.textContent =
+                    "Número de venta (opcional)";
+
+                grupoMotivo.classList.add("campo-oculto");
+                motivo.value = "";
+
+                break;
+
+            case "RECLAMO":
+
+                descripcion =
+                    "Reclamo: descuenta existencias.";
+
+                labelMotivo.textContent =
+                    "Motivo del reclamo *";
+
+                motivo.required = true;
+                motivo.minLength = 10;
+
+                break;
+
+            case "AJUSTE_POSITIVO":
+
+                descripcion =
+                    "Ajuste positivo: incrementa existencias.";
+
+                labelMotivo.textContent =
+                    "Justificación del ajuste *";
+
+                motivo.required = true;
+                motivo.minLength = 10;
+
+                break;
+
+            case "AJUSTE_NEGATIVO":
+
+                descripcion =
+                    "Ajuste negativo: descuenta existencias.";
+
+                labelMotivo.textContent =
+                    "Justificación del ajuste *";
+
+                motivo.required = true;
+                motivo.minLength = 10;
+
+                break;
+        }
+
+        infoTipo.textContent = descripcion;
+
+        if (motivo.required) {
+
+            ayudaMotivo.textContent =
+                "Campo obligatorio: entre 10 y 1000 caracteres.";
+        }
+
+        calcularStockProyectado();
+    }
+
+    // =====================================================
+    // CU-15 - CONSULTAR STOCK REAL EN POSTGRESQL
+    // =====================================================
+
+    async function consultarStock() {
+
+        const idMedicamento = medicamentoSelect.value;
+        const idSucursal = sucursalSelect.value;
+
+        const consultaActual = ++numeroConsulta;
+
+        limpiarStock();
+
+        if (!idMedicamento || !idSucursal) {
+
+            consultaEnProceso = false;
+
+            mostrarMensajeStock(
+                "Seleccione medicamento y sucursal para consultar las existencias."
+            );
+
+            return;
+        }
+
+        consultaEnProceso = true;
+
+        mostrarMensajeStock(
+            "Consultando existencias en PostgreSQL..."
+        );
+
+        try {
+
+            const parametros = new URLSearchParams({
+                idMedicamento: idMedicamento,
+                idSucursal: idSucursal
+            });
+
+            const respuesta = await fetch(
+                urlConsultarStock + "?" + parametros.toString(),
+                {
+                    method: "GET",
+                    credentials: "same-origin",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            // Si el usuario cambió los selectores mientras
+            // llegaba esta respuesta, la descartamos.
+
+            if (consultaActual !== numeroConsulta) {
+                return;
+            }
+
+            if (respuesta.redirected) {
+
+                throw new Error(
+                    "La sesión expiró. Inicie sesión nuevamente."
+                );
+            }
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+
+                throw new Error(
+                    datos.error || "No fue posible consultar el inventario."
+                );
+            }
+
+            if (datos.encontrado !== true) {
+
+                consultaEnProceso = false;
+
+                mostrarMensajeStock(
+                    datos.mensaje ||
+                    "No existe inventario activo para el medicamento y sucursal.",
+                    "error"
+                );
+
+                return;
+            }
+
+            const actual = Number(datos.stockActual);
+            const minimo = Number(datos.stockMinimo);
+
+            if (!Number.isSafeInteger(actual)
+                || actual < 0
+                || !Number.isSafeInteger(minimo)
+                || minimo < 0) {
+
+                throw new Error(
+                    "Las existencias recibidas no son válidas."
+                );
+            }
+
+            stockActualReal = actual;
+            stockMinimoReal = minimo;
+            inventarioEncontrado = true;
+            consultaEnProceso = false;
+
+            stockActualElemento.textContent = actual;
+            stockMinimoElemento.textContent = minimo;
+
+            calcularStockProyectado();
+
+        } catch (error) {
+
+            if (consultaActual !== numeroConsulta) {
+                return;
+            }
+
+            consultaEnProceso = false;
+
+            limpiarStock();
+
+            mostrarMensajeStock(
+                error.message || "Error de conexión con el servidor.",
+                "error"
+            );
+        }
+    }
+
+    // =====================================================
+    // CU-15 - CALCULAR STOCK PROYECTADO
+    // =====================================================
+
+    function calcularStockProyectado() {
+
+        btnGuardar.disabled = true;
+
+        if (consultaEnProceso || !inventarioEncontrado) {
+            stockProyectadoElemento.textContent = "—";
+            return;
+        }
+
+        const valorTipo = tipo.value;
+        const textoCantidad = cantidad.value.trim();
+        const numeroCantidad = Number(textoCantidad);
+
+        if (!valorTipo || textoCantidad === "") {
+
+            stockProyectadoElemento.textContent = "—";
+
+            mostrarMensajeStock(
+                "Indique el tipo de movimiento y la cantidad."
+            );
+
+            return;
+        }
+
+        if (!Number.isSafeInteger(numeroCantidad)
+            || numeroCantidad <= 0
+            || numeroCantidad > 2147483647) {
+
+            stockProyectadoElemento.textContent = "—";
+
+            mostrarMensajeStock(
+                "La cantidad debe ser un número entero mayor que cero.",
+                "error"
+            );
+
+            return;
+        }
+
+        let proyectado;
+
+        if (esMovimientoEntrada(valorTipo)) {
+
+            proyectado = stockActualReal + numeroCantidad;
+
+        } else if (esMovimientoSalida(valorTipo)) {
+
+            proyectado = stockActualReal - numeroCantidad;
+
+        } else {
+
+            stockProyectadoElemento.textContent = "—";
+
+            mostrarMensajeStock(
+                "Seleccione un movimiento válido.",
+                "error"
+            );
+
+            return;
+        }
+
+        stockProyectadoElemento.textContent = proyectado;
+
+        // =================================================
+        // BLOQUEAR SALIDAS SIN SUFICIENTE STOCK
+        // =================================================
+
+        if (proyectado < 0) {
+
+            mostrarMensajeStock(
+                "Existencias insuficientes. Stock disponible: "
+                + stockActualReal
+                + ". Cantidad solicitada: "
+                + numeroCantidad
+                + ".",
+                "error"
+            );
+
+            return;
+        }
+
+        // Evitar cantidades que desborden el entero
+        // utilizado por el inventario de Java.
+
+        if (!Number.isSafeInteger(proyectado)
+            || proyectado > 2147483647) {
+
+            mostrarMensajeStock(
+                "La cantidad supera el límite permitido de inventario.",
+                "error"
+            );
+
+            return;
+        }
+
+        // =================================================
+        // ADVERTENCIA DE STOCK MÍNIMO
+        // =================================================
+
+        if (proyectado <= stockMinimoReal) {
+
+            mostrarMensajeStock(
+                "Advertencia: el stock proyectado ("
+                + proyectado
+                + ") quedará en el mínimo o por debajo del mínimo ("
+                + stockMinimoReal
+                + ")."
+            );
+
+        } else {
+
+            mostrarMensajeStock(
+                "Inventario consultado correctamente. "
+                + "Stock anterior: "
+                + stockActualReal
+                + ". Stock proyectado: "
+                + proyectado
+                + ".",
+                "correcto"
+            );
+        }
+
+        // El navegador solo habilita la acción.
+        // El Service debe validar de nuevo al guardar.
+
+        btnGuardar.disabled = enviandoFormulario;
+    }
+
+    // =====================================================
+    // CU-15 - EVENTOS
+    // =====================================================
+
+    medicamentoSelect.addEventListener(
+        "change",
+        consultarStock
+    );
+
+    sucursalSelect.addEventListener(
+        "change",
+        consultarStock
+    );
+
+    tipo.addEventListener(
+        "change",
+        actualizarFormulario
+    );
+
+    cantidad.addEventListener(
+        "input",
+        calcularStockProyectado
+    );
+
+    // =====================================================
+    // CU-15 - SEGURIDAD AL ENVIAR
+    // =====================================================
+
+    formulario.addEventListener("submit", function (evento) {
+
+        // Impide envíos duplicados desde esta página.
+
+        if (enviandoFormulario) {
+
+            evento.preventDefault();
+            return;
+        }
+
+        if (!inventarioEncontrado
+            || consultaEnProceso
+            || btnGuardar.disabled
+            || !formulario.checkValidity()) {
+
+            evento.preventDefault();
+
+            formulario.reportValidity();
+
+            if (!inventarioEncontrado || consultaEnProceso) {
+
+                mostrarMensajeStock(
+                    "Debe consultar un inventario válido antes de registrar.",
+                    "error"
+                );
+            }
+
+            return;
+        }
+
+        enviandoFormulario = true;
+        btnGuardar.disabled = true;
+        btnGuardar.textContent = "Registrando...";
+    });
+
+    // =====================================================
+    // CU-15 - ESTADO INICIAL
+    // =====================================================
+
+    actualizarFormulario();
+
+    // Si la sesión únicamente tiene una sucursal,
+    // la seleccionamos automáticamente.
+
+    if (sucursalSelect.options.length === 2
+        && sucursalSelect.options[0].value === "") {
+
+        sucursalSelect.selectedIndex = 1;
+    }
+
+    consultarStock();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

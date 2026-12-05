@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Comprobante de Pago | Sistema Hospitalario Jboror
+    </title>
+
+    <!-- Bootstrap -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+
+        :root {
+            --color-principal: #1196a7;
+            --color-principal-hover: #0c7f8e;
+            --color-oscuro: #173653;
+            --color-fondo: #eef5f7;
+            --color-borde: #dce8ec;
+            --color-texto-suave: #61798c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+
+            background-color:
+                    var(--color-fondo);
+
+            color:
+                    var(--color-oscuro);
+
+            font-family:
+                    "Segoe UI",
+                    Tahoma,
+                    Geneva,
+                    Verdana,
+                    sans-serif;
+        }
+
+        .contenedor-principal {
+            max-width: 1000px;
+        }
+
+        /* =====================================================
+           BARRA SUPERIOR
+           ===================================================== */
+
+        .barra-interna {
+            background-color: #ffffff;
+
+            border-bottom:
+                    1px solid var(--color-borde);
+
+            box-shadow:
+                    0 2px 12px
+                    rgba(23, 54, 83, 0.05);
+
+            min-height: 78px;
+
+            position: sticky;
+
+            top: 0;
+
+            z-index: 1000;
+        }
+
+        .marca {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            text-decoration: none;
+        }
+
+        .marca-icono {
+            width: 46px;
+
+            height: 46px;
+
+            border-radius: 11px;
+
+            background-color:
+                    var(--color-principal);
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 1.8rem;
+        }
+
+        .marca-texto-small {
+            color:
+                    var(--color-oscuro);
+
+            font-size: 0.69rem;
+
+            line-height: 1;
+
+            margin: 0;
+        }
+
+        .marca-texto {
+            color:
+                    var(--color-principal);
+
+            font-size: 1.35rem;
+
+            font-weight: 800;
+
+            line-height: 1;
+
+            margin: 3px 0 0 0;
+        }
+
+        .modulo-navbar {
+            color:
+                    var(--color-oscuro);
+
+            font-weight: 700;
+
+            font-size: 0.91rem;
+        }
+
+        .datos-usuario {
+            text-align: right;
+
+            line-height: 1.25;
+        }
+
+        .datos-usuario-nombre {
+            color:
+                    var(--color-oscuro);
+
+            font-weight: 750;
+
+            font-size: 0.9rem;
+        }
+
+        .datos-usuario-detalle {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.76rem;
+        }
+
+        .btn-salir {
+            border:
+                    1px solid #ced9df;
+
+            color:
+                    var(--color-oscuro);
+
+            background-color: white;
+
+            border-radius: 10px;
+
+            padding: 9px 15px;
+
+            font-weight: 650;
+
+            text-decoration: none;
+        }
+
+        .btn-salir:hover {
+            background-color:
+                    #f3f6f7;
+
+            color:
+                    var(--color-oscuro);
+        }
+
+        /* =====================================================
+           COMPROBANTE
+           ===================================================== */
+
+        .comprobante {
+            background-color: white;
+
+            border:
+                    1px solid var(--color-borde);
+
+            border-radius: 20px;
+
+            margin-top: 30px;
+
+            margin-bottom: 30px;
+
+            box-shadow:
+                    0 7px 25px
+                    rgba(23, 54, 83, 0.06);
+
+            overflow: hidden;
+        }
+
+        .comprobante-cabecera {
+            padding: 28px 30px;
+
+            border-bottom:
+                    1px solid var(--color-borde);
+        }
+
+        .icono-aprobado {
+            width: 62px;
+
+            height: 62px;
+
+            border-radius: 50%;
+
+            background-color:
+                    rgba(25, 135, 84, 0.13);
+
+            color:
+                    #198754;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 2rem;
+        }
+
+        .etiqueta {
+            color:
+                    var(--color-principal);
+
+            text-transform: uppercase;
+
+            letter-spacing: 1.4px;
+
+            font-size: 0.73rem;
+
+            font-weight: 750;
+        }
+
+        .titulo {
+            color:
+                    var(--color-oscuro);
+
+            font-size: 1.8rem;
+
+            font-weight: 800;
+
+            margin: 2px 0 4px 0;
+        }
+
+        .descripcion {
+            color:
+                    var(--color-texto-suave);
+
+            margin: 0;
+
+            font-size: 0.94rem;
+        }
+
+        .numero-transaccion {
+            background-color:
+                    #f5fafb;
+
+            border:
+                    1px solid #dce8ec;
+
+            border-radius: 13px;
+
+            padding: 13px 16px;
+
+            margin-top: 22px;
+        }
+
+        .numero-label {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.68rem;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.7px;
+
+            font-weight: 750;
+        }
+
+        .numero-valor {
+            color:
+                    var(--color-oscuro);
+
+            font-weight: 800;
+
+            margin-top: 3px;
+
+            word-break: break-all;
+        }
+
+        .contenido {
+            padding: 28px 30px;
+        }
+
+        .titulo-seccion {
+            color:
+                    var(--color-oscuro);
+
+            font-size: 1.15rem;
+
+            font-weight: 800;
+
+            margin-bottom: 15px;
+        }
+
+        .dato {
+            background-color:
+                    #f8fbfc;
+
+            border:
+                    1px solid #e1ecef;
+
+            border-radius: 13px;
+
+            padding: 14px 15px;
+
+            min-height: 82px;
+        }
+
+        .dato-label {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.67rem;
+
+            font-weight: 700;
+
+            letter-spacing: 0.65px;
+
+            text-transform: uppercase;
+
+            margin-bottom: 4px;
+        }
+
+        .dato-valor {
+            color:
+                    var(--color-oscuro);
+
+            margin: 0;
+
+            font-size: 0.94rem;
+
+            font-weight: 700;
+        }
+
+        .total {
+            background-color:
+                    rgba(17, 150, 167, 0.08);
+
+            border:
+                    1px solid
+                    rgba(17, 150, 167, 0.20);
+
+            border-radius: 15px;
+
+            padding: 20px 22px;
+        }
+
+        .total-label {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.74rem;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.7px;
+
+            font-weight: 750;
+        }
+
+        .total-valor {
+            color:
+                    var(--color-principal);
+
+            font-size: 2.2rem;
+
+            font-weight: 850;
+
+            margin: 0;
+        }
+
+        /* =====================================================
+           BOTONES
+           ===================================================== */
+
+        .acciones {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            justify-content: flex-end;
+
+            gap: 10px;
+
+            padding: 0 30px 30px 30px;
+        }
+
+        .btn-principal {
+            background-color:
+                    var(--color-principal);
+
+            color: white;
+
+            border: none;
+
+            border-radius: 10px;
+
+            padding: 10px 18px;
+
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .btn-principal:hover {
+            background-color:
+                    var(--color-principal-hover);
+
+            color: white;
+        }
+
+        .btn-secundario {
+            border:
+                    1px solid #ccd9df;
+
+            color:
+                    var(--color-oscuro);
+
+            background-color: white;
+
+            border-radius: 10px;
+
+            padding: 10px 18px;
+
+            font-weight: 700;
+        }
+
+        .btn-secundario:hover {
+            background-color:
+                    #f3f6f7;
+        }
+
+        /* =====================================================
+           IMPRESIÓN
+           ===================================================== */
+
+        @media print {
+
+            body {
+                background-color: white;
+            }
+
+            .barra-interna,
+            .acciones {
+                display: none !important;
+            }
+
+            .contenedor-principal {
+                max-width: 100%;
+            }
+
+            .comprobante {
+                box-shadow: none;
+
+                border:
+                        1px solid #cccccc;
+
+                margin: 0;
+            }
+        }
+
+        @media (max-width: 767px) {
+
+            .datos-usuario {
+                text-align: left;
+            }
+
+            .contenido,
+            .comprobante-cabecera {
+                padding: 22px;
+            }
+
+            .acciones {
+                padding:
+                        0 22px 22px 22px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =========================================================
+     BARRA INTERNA
+     ========================================================= -->
+
+<nav class="barra-interna">
+
+    <div class="container
+                contenedor-principal
+                py-3">
+
+        <div class="d-flex
+                    flex-column
+                    flex-lg-row
+                    align-items-lg-center
+                    justify-content-between
+                    gap-3">
+
+            <div class="d-flex
+                        align-items-center
+                        gap-4">
+
+                <a th:href="@{/caja/cobro-consulta}"
+                   class="marca">
+
+                    <div class="marca-icono">
+
+                        <i class="bi bi-plus-lg"></i>
+
+                    </div>
+
+                    <div>
+
+                        <p class="marca-texto-small">
+                            Sistema Hospitalario
+                        </p>
+
+                        <p class="marca-texto">
+                            Jboror
+                        </p>
+
+                    </div>
+
+                </a>
+
+                <div class="modulo-navbar
+                            d-none
+                            d-md-block">
+
+                    <i class="bi
+                              bi-cash-coin
+                              me-1">
+                    </i>
+
+                    Módulo de Caja
+
+                </div>
+
+            </div>
+
+            <div class="d-flex
+                        flex-column
+                        flex-sm-row
+                        align-items-sm-center
+                        gap-3">
+
+                <div class="datos-usuario">
+
+                    <div class="datos-usuario-nombre"
+                         th:text="${session.nombreCompleto}">
+
+                        Cajero
+
+                    </div>
+
+                    <div class="datos-usuario-detalle">
+
+                        <span th:text="${session.rolUsuario}">
+                            Cajero
+                        </span>
+
+                        <span>
+                            ·
+                        </span>
+
+                        <span th:text="${session.nombreSucursalUsuario}">
+                            Sucursal
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <a th:href="@{/logout}"
+                   class="btn-salir">
+
+                    <i class="bi
+                              bi-box-arrow-right
+                              me-1">
+                    </i>
+
+                    Cerrar sesión
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- =========================================================
+     COMPROBANTE
+     ========================================================= -->
+
+<main class="container
+             contenedor-principal
+             pb-5">
+
+    <section class="comprobante">
+
+        <!-- =================================================
+             CABECERA
+             ================================================= -->
+
+        <div class="comprobante-cabecera">
+
+            <div class="d-flex
+                        align-items-center
+                        gap-3">
+
+                <div class="icono-aprobado">
+
+                    <i class="bi
+                              bi-check-lg">
+                    </i>
+
+                </div>
+
+                <div>
+
+                    <div class="etiqueta">
+
+                        CU-06 · Pago registrado
+
+                    </div>
+
+                    <h1 class="titulo">
+
+                        Comprobante de Pago
+
+                    </h1>
+
+                    <p class="descripcion">
+
+                        La consulta fue cobrada correctamente.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="numero-transaccion">
+
+                <div class="numero-label">
+
+                    Número de transacción
+
+                </div>
+
+                <div class="numero-valor"
+                     th:text="${pago.numeroTransaccion}">
+
+                    CAJA-000000000
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             CONTENIDO
+             ================================================= -->
+
+        <div class="contenido">
+
+            <!-- DATOS DEL PAGO -->
+
+            <h2 class="titulo-seccion">
+
+                Información del pago
+
+            </h2>
+
+            <div class="row g-3">
+
+                <!-- PACIENTE -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Paciente
+
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.cita.paciente.nombreCompleto}">
+
+                            Paciente
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- MÉTODO -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Método de pago
+
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.metodoPago}">
+
+                            EFECTIVO
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- FECHA DE PAGO -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Fecha y hora del pago
+
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${#temporals.format(
+                                   pago.fechaProcesamiento,
+                                   'dd/MM/yyyy HH:mm:ss'
+                           )}">
+
+                            24/08/2026 20:00:00
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- NÚMERO DE CITA -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Número de cita
+
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.cita.idCita}">
+
+                            15
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- EFECTIVO -->
+
+                <div class="col-md-6"
+                     th:if="${pago.metodoPago.name() == 'EFECTIVO'}">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Monto recibido
+
+                        </div>
+
+                        <p class="dato-valor">
+
+                            Q<span th:text="${#numbers.formatDecimal(
+                                    pago.montoRecibido,
+                                    1,
+                                    2
+                            )}">
+                                0.00
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6"
+                     th:if="${pago.metodoPago.name() == 'EFECTIVO'}">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Cambio
+
+                        </div>
+
+                        <p class="dato-valor">
+
+                            Q<span th:text="${#numbers.formatDecimal(
+                                    pago.cambio,
+                                    1,
+                                    2
+                            )}">
+                                0.00
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- TARJETA -->
+
+                <div class="col-md-6"
+                     th:if="${pago.metodoPago.name() != 'EFECTIVO'}">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Tarjeta
+
+                        </div>
+
+                        <p class="dato-valor">
+
+                            **** **** ****
+
+                            <span th:text="${pago.ultimos4Tarjeta}">
+                                1234
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <!-- DATOS DE CITA -->
+
+            <h2 class="titulo-seccion">
+
+                Detalle de la consulta
+
+            </h2>
+
+            <div class="row g-3">
+
+                <!-- ESPECIALIDAD -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Especialidad
+
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.cita.especialidad.nombreEspecialidad}">
+
+                            Especialidad
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- MÉDICO -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Médico
+
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.cita.medico.nombreCompleto}">
+
+                            Médico
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- SUCURSAL -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Sucursal
+
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.cita.sucursal.nombreSucursal}">
+
+                            Sucursal
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- FECHA -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Fecha de la cita
+
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${#temporals.format(
+                                   pago.cita.disponibilidad.fecha,
+                                   'dd/MM/yyyy'
+                           )}">
+
+                            12/08/2026
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- HORARIO -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+
+                            Horario
+
+                        </div>
+
+                        <p class="dato-valor">
+
+                            <span
+                                    th:text="${#temporals.format(
+                                        pago.cita.disponibilidad.horaInicio,
+                                        'HH:mm'
+                                    )}">
+                                10:00
+                            </span>
+
+                            -
+
+                            <span
+                                    th:text="${#temporals.format(
+                                        pago.cita.disponibilidad.horaFin,
+                                        'HH:mm'
+                                    )}">
+                                11:00
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- TOTAL -->
+
+            <div class="total mt-4">
+
+                <div class="total-label">
+
+                    Total pagado
+
+                </div>
+
+                <p class="total-valor">
+
+                    Q<span th:text="${#numbers.formatDecimal(
+                            pago.monto,
+                            1,
+                            2
+                    )}">
+                        0.00
+                    </span>
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             ACCIONES
+             ================================================= -->
+
+        <div class="acciones">
+
+            <button type="button"
+                    class="btn-secundario"
+                    onclick="window.print();">
+
+                <i class="bi
+                          bi-printer
+                          me-2">
+                </i>
+
+                Imprimir comprobante
+
+            </button>
+
+            <a th:href="@{/caja/nuevo-cobro}"
+               class="btn-principal">
+
+                <i class="bi
+                          bi-arrow-repeat
+                          me-2">
+                </i>
+
+                Nuevo Cobro
+
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Bootstrap JS -->
+
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

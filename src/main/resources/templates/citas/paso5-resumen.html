@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Agendar cita - Confirmación</title>
+
+    <!-- Estilos principales del portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f4f8fa;
+            color: #17324d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .contenedor-agendamiento {
+            width: min(1000px, 92%);
+            margin: 0 auto;
+            padding: 55px 0 70px;
+        }
+
+        .encabezado-agendamiento {
+            margin-bottom: 35px;
+            text-align: center;
+        }
+
+        .etiqueta-agendamiento {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 7px 15px;
+            border-radius: 30px;
+            background-color: #e2f2f6;
+            color: #16758c;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .encabezado-agendamiento h1 {
+            margin: 0 0 12px;
+            color: #17324d;
+            font-size: clamp(28px, 4vw, 40px);
+        }
+
+        .encabezado-agendamiento p {
+            margin: 0;
+            color: #607487;
+            font-size: 17px;
+        }
+
+        .contenedor-progreso {
+            margin-bottom: 28px;
+            padding: 22px 25px;
+            border: 1px solid #d9e5eb;
+            border-radius: 16px;
+            background-color: white;
+            box-shadow: 0 8px 25px rgba(23, 50, 77, 0.08);
+        }
+
+        .informacion-progreso {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .paso-actual {
+            color: #16758c;
+            font-weight: 700;
+        }
+
+        .nombre-paso {
+            color: #607487;
+        }
+
+        .barra-progreso {
+            width: 100%;
+            height: 12px;
+            overflow: hidden;
+            border-radius: 30px;
+            background-color: #e6eef2;
+        }
+
+        .avance-progreso {
+            width: 100%;
+            height: 100%;
+            border-radius: 30px;
+            background: linear-gradient(
+                    90deg,
+                    #16758c,
+                    #2fa7ba
+            );
+        }
+
+        .tarjeta-formulario {
+            overflow: hidden;
+            border: 1px solid #d9e5eb;
+            border-radius: 20px;
+            background-color: white;
+            box-shadow: 0 12px 35px rgba(23, 50, 77, 0.11);
+        }
+
+        .encabezado-formulario {
+            padding: 26px 32px;
+            background: linear-gradient(
+                    135deg,
+                    #17324d,
+                    #245879
+            );
+            color: white;
+        }
+
+        .encabezado-formulario h2 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .encabezado-formulario p {
+            margin: 0;
+            color: #dceaf1;
+            line-height: 1.6;
+        }
+
+        .contenido-formulario {
+            padding: 35px 32px;
+        }
+
+        .titulo-resumen {
+            margin: 0 0 20px;
+            font-size: 21px;
+        }
+
+        .resumen-cita {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 34px;
+        }
+
+        .dato-resumen {
+            padding: 18px 20px;
+            border: 1px solid #d7e4ea;
+            border-left: 4px solid #16758c;
+            border-radius: 11px;
+            background-color: #f7fbfc;
+        }
+
+        .dato-resumen span {
+            display: block;
+            margin-bottom: 6px;
+            color: #607487;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .dato-resumen strong {
+            color: #17324d;
+            font-size: 16px;
+        }
+
+        .grupo-campo {
+            margin-bottom: 30px;
+        }
+
+        .grupo-campo label {
+            display: block;
+            margin-bottom: 10px;
+            color: #17324d;
+            font-weight: 700;
+        }
+
+        .campo-obligatorio {
+            color: #c0392b;
+        }
+
+        .grupo-campo textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px 16px;
+            resize: vertical;
+            border: 1px solid #b9cbd5;
+            border-radius: 10px;
+            background-color: white;
+            color: #17324d;
+            font-family: inherit;
+            font-size: 16px;
+            line-height: 1.5;
+            outline: none;
+        }
+
+        .grupo-campo textarea:focus {
+            border-color: #16758c;
+            box-shadow: 0 0 0 4px rgba(22, 117, 140, 0.13);
+        }
+
+        /* =====================================================
+           DOCUMENTO PDF ADJUNTO
+           ===================================================== */
+
+        .grupo-campo input[type="file"] {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #b9cbd5;
+            border-radius: 10px;
+            background-color: white;
+            color: #17324d;
+            font-family: inherit;
+            font-size: 15px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .grupo-campo input[type="file"]:focus {
+            border-color: #16758c;
+            box-shadow: 0 0 0 4px rgba(22, 117, 140, 0.13);
+        }
+
+        .grupo-campo input[type="file"]::file-selector-button {
+            margin-right: 12px;
+            padding: 9px 14px;
+            border: none;
+            border-radius: 7px;
+            background-color: #e2f2f6;
+            color: #16758c;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .grupo-campo input[type="file"]::file-selector-button:hover {
+            background-color: #cde9ef;
+        }
+
+        .etiqueta-opcional {
+            margin-left: 6px;
+            color: #718493;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .informacion-documento {
+            margin-top: 8px;
+            color: #718493;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .nombre-documento {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background-color: #edf9fb;
+            color: #245f6c;
+            font-size: 14px;
+        }
+
+        .nombre-documento.visible {
+            display: block;
+        }
+
+        .informacion-campo {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 8px;
+        }
+
+        .ayuda-campo {
+            color: #718493;
+            font-size: 14px;
+        }
+
+        .contador-caracteres {
+            color: #607487;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .mensaje-error {
+            margin-bottom: 25px;
+            padding: 15px 17px;
+            border: 1px solid #e5a29b;
+            border-radius: 10px;
+            background-color: #fff0ee;
+            color: #9b2f25;
+            line-height: 1.5;
+        }
+
+        .error-campo {
+            display: block;
+            margin-top: 8px;
+            color: #b02a1e;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .mensaje-informativo {
+            margin-bottom: 28px;
+            padding: 16px 18px;
+            border: 1px solid #aad9e1;
+            border-radius: 10px;
+            background-color: #edf9fb;
+            color: #245f6c;
+            line-height: 1.55;
+        }
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 10px;
+        }
+
+        .boton-anterior,
+        .boton-confirmar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 165px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .boton-anterior {
+            border: 1px solid #9db0bc;
+            background-color: white;
+            color: #425d70;
+        }
+
+        .boton-anterior:hover {
+            background-color: #edf3f6;
+        }
+
+        .boton-confirmar {
+            border: none;
+            background-color: #16758c;
+            color: white;
+        }
+
+        .boton-confirmar:hover {
+            background-color: #105f72;
+            box-shadow: 0 7px 18px rgba(22, 117, 140, 0.23);
+        }
+
+        @media (max-width: 750px) {
+
+            .menu-principal {
+                display: none;
+            }
+
+            .informacion-progreso {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .resumen-cita {
+                grid-template-columns: 1fr;
+            }
+
+            .encabezado-formulario,
+            .contenido-formulario {
+                padding: 25px 20px;
+            }
+
+            .informacion-campo {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column-reverse;
+            }
+
+            .boton-anterior,
+            .boton-confirmar {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <nav class="menu-principal"
+             aria-label="Navegación del agendamiento">
+
+            <a th:href="@{/}">
+                Inicio
+            </a>
+
+            <a th:href="@{/citas/agendar}">
+                Agendar cita
+            </a>
+
+        </nav>
+
+        <a class="boton-cita"
+           th:href="@{/}">
+            Volver al portal
+        </a>
+
+    </div>
+
+</header>
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+     ===================================================== -->
+<main class="contenedor-agendamiento">
+
+    <section class="encabezado-agendamiento">
+
+        <span class="etiqueta-agendamiento">
+            Agendamiento de citas
+        </span>
+
+        <h1>
+            Confirmar información
+        </h1>
+
+        <p>
+            Revise los datos e indique el motivo de su consulta.
+        </p>
+
+    </section>
+
+    <!-- =====================================================
+         PROGRESO
+         ===================================================== -->
+    <section class="contenedor-progreso">
+
+        <div class="informacion-progreso">
+
+            <span class="paso-actual">
+                Paso 5 de 5
+            </span>
+
+            <span class="nombre-paso">
+                Resumen y confirmación
+            </span>
+
+        </div>
+
+        <div class="barra-progreso"
+             role="progressbar"
+             aria-label="Progreso del agendamiento"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="100">
+
+            <div class="avance-progreso"></div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         FORMULARIO FINAL
+         ===================================================== -->
+    <section class="tarjeta-formulario">
+
+        <div class="encabezado-formulario">
+
+            <h2>
+                Resumen de la cita
+            </h2>
+
+            <p>
+                Verifique cuidadosamente la información antes
+                de confirmar el agendamiento.
+            </p>
+
+        </div>
+
+        <div class="contenido-formulario">
+
+            <!-- Mensaje general de error -->
+            <div class="mensaje-error"
+                 th:if="${error != null}"
+                 th:text="${error}">
+
+                Mensaje de error
+
+            </div>
+
+            <h3 class="titulo-resumen">
+                Información seleccionada
+            </h3>
+
+            <!-- =================================================
+                 RESUMEN DE LA CITA
+                 ================================================= -->
+            <section class="resumen-cita">
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Sucursal
+                    </span>
+
+                    <strong th:text="${sucursalSeleccionada.nombreSucursal}">
+                        Nombre de sucursal
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Especialidad
+                    </span>
+
+                    <strong th:text="${especialidadSeleccionada.nombreEspecialidad}">
+                        Nombre de especialidad
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Médico
+                    </span>
+
+                    <strong th:text="${medicoSeleccionado.nombreCompleto}">
+                        Nombre del médico
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Fecha
+                    </span>
+
+                    <strong th:text="${disponibilidadSeleccionada.fecha}">
+                        2026-08-04
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Hora de inicio
+                    </span>
+
+                    <strong th:text="${disponibilidadSeleccionada.horaInicio}">
+                        08:00
+                    </strong>
+
+                </div>
+
+                <div class="dato-resumen">
+
+                    <span>
+                        Hora de finalización
+                    </span>
+
+                    <strong th:text="${disponibilidadSeleccionada.horaFin}">
+                        09:00
+                    </strong>
+
+                </div>
+
+            </section>
+
+            <!-- =================================================
+                 INFORMACIÓN DE RESERVA
+                 ================================================= -->
+            <div class="mensaje-informativo">
+
+                Al confirmar, la cita quedará en estado
+                <strong>Pendiente de pago</strong>. El horario
+                será reservado temporalmente durante cinco minutos
+                para completar el pago.
+
+            </div>
+
+            <!-- =================================================
+                 FORMULARIO DE CONFIRMACIÓN
+                 ================================================= -->
+            <form th:action="@{/citas/confirmar}"
+                  th:object="${agendarCitaDTO}"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <!-- =============================================
+                     MOTIVO DE CONSULTA
+                     ============================================= -->
+                <div class="grupo-campo">
+
+                    <label for="motivoConsulta">
+
+                        Motivo de la consulta
+
+                        <span class="campo-obligatorio">
+                            *
+                        </span>
+
+                    </label>
+
+                    <textarea id="motivoConsulta"
+                              th:field="*{motivoConsulta}"
+                              minlength="10"
+                              maxlength="2000"
+                              required
+                              placeholder="Describa brevemente el motivo de su consulta..."></textarea>
+
+                    <div class="informacion-campo">
+
+                        <span class="ayuda-campo">
+                            Debe contener entre 10 y 2000 caracteres.
+                        </span>
+
+                        <span class="contador-caracteres"
+                              id="contadorCaracteres">
+                            0/2000
+                        </span>
+
+                    </div>
+
+                    <span class="error-campo"
+                          th:if="${#fields.hasErrors('motivoConsulta')}"
+                          th:errors="*{motivoConsulta}">
+
+                        Error en el motivo
+
+                    </span>
+
+                </div>
+
+                <!-- =============================================
+                     DOCUMENTO ADJUNTO
+                     RN-CU03-04
+                     ============================================= -->
+                <div class="grupo-campo">
+
+                    <label for="documento">
+
+                        Documento adjunto
+
+                        <span class="etiqueta-opcional">
+                            (Opcional)
+                        </span>
+
+                    </label>
+
+                    <input type="file"
+                           id="documento"
+                           name="documento"
+                           accept=".pdf,application/pdf">
+
+                    <div class="informacion-documento">
+                        Puede adjuntar un documento en formato PDF.
+                        Tamaño máximo permitido: 2 MB.
+                    </div>
+
+                    <div id="nombreDocumento"
+                         class="nombre-documento">
+                    </div>
+
+                    <span id="errorDocumento"
+                          class="error-campo"
+                          style="display: none;">
+                    </span>
+
+                </div>
+
+                <!-- =============================================
+                     BOTONES
+                     ============================================= -->
+                <div class="acciones-formulario">
+
+                    <a class="boton-anterior"
+                       th:href="@{/citas/paso4}">
+
+                        ← Anterior
+
+                    </a>
+
+                    <button type="submit"
+                            class="boton-confirmar">
+
+                        Confirmar cita
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+    // =========================================================
+    // CONTADOR DEL MOTIVO DE CONSULTA
+    // =========================================================
+
+    const motivoConsulta =
+        document.getElementById("motivoConsulta");
+
+    const contadorCaracteres =
+        document.getElementById("contadorCaracteres");
+
+    function actualizarContador() {
+
+        const cantidad =
+            motivoConsulta.value.length;
+
+        contadorCaracteres.textContent =
+            cantidad + "/2000";
+    }
+
+    motivoConsulta.addEventListener(
+        "input",
+        actualizarContador
+    );
+
+    actualizarContador();
+
+
+    // =========================================================
+    // VALIDACIÓN DEL DOCUMENTO PDF
+    // RN-CU03-04
+    // =========================================================
+
+    const documento =
+        document.getElementById("documento");
+
+    const errorDocumento =
+        document.getElementById("errorDocumento");
+
+    const nombreDocumento =
+        document.getElementById("nombreDocumento");
+
+    const TAMANO_MAXIMO_DOCUMENTO =
+        2 * 1024 * 1024;
+
+
+    documento.addEventListener(
+        "change",
+        function () {
+
+            // Limpiar mensajes anteriores.
+            errorDocumento.style.display =
+                "none";
+
+            errorDocumento.textContent =
+                "";
+
+            nombreDocumento.classList.remove(
+                "visible"
+            );
+
+            nombreDocumento.textContent =
+                "";
+
+
+            // =================================================
+            // EL DOCUMENTO ES OPCIONAL
+            // =================================================
+
+            if (documento.files.length === 0) {
+                return;
+            }
+
+
+            const archivo =
+                documento.files[0];
+
+
+            // =================================================
+            // VALIDAR EXTENSIÓN
+            // =================================================
+
+            const nombreArchivo =
+                archivo.name.toLowerCase();
+
+            if (!nombreArchivo.endsWith(".pdf")) {
+
+                mostrarErrorDocumento(
+                    "El documento debe ser un archivo PDF."
+                );
+
+                documento.value =
+                    "";
+
+                return;
+            }
+
+
+            // =================================================
+            // VALIDAR TIPO MIME
+            // =================================================
+
+            if (
+                archivo.type &&
+                archivo.type !== "application/pdf"
+            ) {
+
+                mostrarErrorDocumento(
+                    "El documento debe ser un archivo PDF válido."
+                );
+
+                documento.value =
+                    "";
+
+                return;
+            }
+
+
+            // =================================================
+            // VALIDAR TAMAÑO MÁXIMO DE 2 MB
+            // =================================================
+
+            if (
+                archivo.size >
+                TAMANO_MAXIMO_DOCUMENTO
+            ) {
+
+                mostrarErrorDocumento(
+                    "El documento no puede superar los 2 MB."
+                );
+
+                documento.value =
+                    "";
+
+                return;
+            }
+
+
+            // =================================================
+            // ARCHIVO VÁLIDO EN EL NAVEGADOR
+            // =================================================
+
+            const tamanoMB =
+                (
+                    archivo.size /
+                    (1024 * 1024)
+                ).toFixed(2);
+
+            nombreDocumento.textContent =
+                "Documento seleccionado: " +
+                archivo.name +
+                " (" +
+                tamanoMB +
+                " MB)";
+
+            nombreDocumento.classList.add(
+                "visible"
+            );
+        }
+    );
+
+
+    // =========================================================
+    // MOSTRAR ERROR DE DOCUMENTO
+    // =========================================================
+
+    function mostrarErrorDocumento(
+        mensaje
+    ) {
+
+        errorDocumento.textContent =
+            mensaje;
+
+        errorDocumento.style.display =
+            "block";
+
+        nombreDocumento.classList.remove(
+            "visible"
+        );
+    }
+
+</script>
+
+</body>
+
+</html>

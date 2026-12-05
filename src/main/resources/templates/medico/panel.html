@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Consulta Médica | Sistema Hospitalario Jboror
+    </title>
+
+    <!-- =====================================================
+         ESTILOS GENERALES DEL PORTAL
+         ===================================================== -->
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <!-- =====================================================
+         ESTILOS CU-08
+         ===================================================== -->
+
+    <style>
+
+        /* =================================================
+           BASE
+           ================================================= */
+
+        body {
+            background: #f5f8fb;
+        }
+
+        .pagina-medico {
+            min-height: calc(100vh - 90px);
+            padding: 42px 20px 60px;
+        }
+
+        .contenedor-medico {
+            width: 100%;
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+
+        /* =================================================
+           CABECERA
+           ================================================= */
+
+        .cabecera-medico {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 25px;
+
+            margin-bottom: 30px;
+        }
+
+        .cabecera-medico-texto {
+            max-width: 760px;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+
+            margin-bottom: 10px;
+            padding: 7px 13px;
+
+            border-radius: 999px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .cabecera-medico h1 {
+            margin: 0 0 8px;
+
+            color: #17324d;
+
+            font-size: 34px;
+            line-height: 1.2;
+        }
+
+        .cabecera-medico p {
+            margin: 0;
+
+            color: #66788a;
+
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .icono-cabecera {
+            width: 78px;
+            height: 78px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 20px;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 34px;
+
+            box-shadow:
+                    0 12px 26px
+                    rgba(23, 50, 77, 0.18);
+        }
+
+
+        /* =================================================
+           MENSAJES
+           ================================================= */
+
+        .mensaje {
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+
+            margin-bottom: 22px;
+            padding: 15px 18px;
+
+            border-radius: 12px;
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .mensaje-exito {
+            border: 1px solid #b7dfc8;
+
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        .mensaje-error {
+            border: 1px solid #efb9b9;
+
+            color: #8a2828;
+            background: #fff0f0;
+        }
+
+        .mensaje-icono {
+            font-size: 20px;
+        }
+
+
+        /* =================================================
+           ACTUALIZACIÓN AUTOMÁTICA
+           ================================================= */
+
+        .estado-actualizacion {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 15px;
+
+            margin-bottom: 22px;
+            padding: 12px 16px;
+
+            border: 1px solid #dbe6ee;
+            border-radius: 12px;
+
+            background: #ffffff;
+
+            color: #607487;
+
+            font-size: 12px;
+        }
+
+        .indicador-actualizacion {
+            display: flex;
+            align-items: center;
+
+            gap: 8px;
+
+            font-weight: 700;
+        }
+
+        .punto-actualizacion {
+            width: 8px;
+            height: 8px;
+
+            border-radius: 50%;
+
+            background: #33865a;
+        }
+
+
+        /* =================================================
+           RESUMEN
+           ================================================= */
+
+        .resumen-colas {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+
+            gap: 18px;
+
+            margin-bottom: 30px;
+        }
+
+        .resumen-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 18px;
+
+            padding: 22px 24px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 16px;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 8px 24px
+                    rgba(24, 50, 75, 0.06);
+        }
+
+        .resumen-item h2 {
+            margin: 0 0 5px;
+
+            color: #17324d;
+
+            font-size: 16px;
+        }
+
+        .resumen-item p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 13px;
+        }
+
+        .resumen-numero {
+            min-width: 52px;
+            height: 52px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .resumen-numero.espera {
+            color: #725815;
+            background: #fff6d9;
+        }
+
+        .resumen-numero.consulta {
+            color: #1f5f91;
+            background: #e7f2fb;
+        }
+
+        .resumen-numero.evaluada {
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+
+        /* =================================================
+           SECCIONES
+           ================================================= */
+
+        .seccion-cola {
+            margin-bottom: 30px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 18px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 10px 30px
+                    rgba(24, 50, 75, 0.07);
+        }
+
+        .encabezado-cola {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 20px;
+
+            padding: 22px 25px;
+
+            border-bottom: 1px solid #e5ebf0;
+
+            background: #ffffff;
+        }
+
+        .encabezado-cola h2 {
+            margin: 0 0 5px;
+
+            color: #17324d;
+
+            font-size: 20px;
+        }
+
+        .encabezado-cola p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 13px;
+        }
+
+        .contador-cola {
+            min-width: 40px;
+            height: 40px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .contador-cola.espera {
+            background: #b58a20;
+        }
+
+        .contador-cola.consulta {
+            background: #1f6b9b;
+        }
+
+        .contador-cola.evaluada {
+            background: #33865a;
+        }
+
+        .contenido-cola {
+            padding: 24px;
+        }
+
+
+        /* =================================================
+           SIN CITAS
+           ================================================= */
+
+        .estado-vacio {
+            padding: 45px 20px;
+
+            text-align: center;
+        }
+
+        .estado-vacio-icono {
+            width: 65px;
+            height: 65px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            margin: 0 auto 15px;
+
+            border-radius: 18px;
+
+            color: #40627e;
+            background: #eef4f8;
+
+            font-size: 28px;
+        }
+
+        .estado-vacio h3 {
+            margin: 0 0 6px;
+
+            color: #17324d;
+
+            font-size: 17px;
+        }
+
+        .estado-vacio p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 14px;
+        }
+
+
+        /* =================================================
+           TARJETAS
+           ================================================= */
+
+        .lista-citas {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 18px;
+        }
+
+        .tarjeta-cita {
+            position: relative;
+
+            padding: 22px;
+
+            border: 1px solid #dfe7ee;
+            border-radius: 15px;
+
+            background: #ffffff;
+
+            transition:
+                    transform 0.18s ease,
+                    box-shadow 0.18s ease,
+                    border-color 0.18s ease;
+        }
+
+        .tarjeta-cita:hover {
+            transform: translateY(-2px);
+
+            border-color: #b9cad8;
+
+            box-shadow:
+                    0 10px 24px
+                    rgba(23, 50, 77, 0.08);
+        }
+
+        .tarjeta-cita.emergencia {
+            border: 2px solid #c53d3d;
+            border-left-width: 6px;
+
+            background: #fffafa;
+        }
+
+        .cabecera-cita {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+
+            gap: 18px;
+
+            margin-bottom: 18px;
+        }
+
+        .cabecera-cita h3 {
+            margin: 0 0 5px;
+
+            color: #17324d;
+
+            font-size: 18px;
+        }
+
+        .numero-cita {
+            color: #718294;
+
+            font-size: 13px;
+        }
+
+        .icono-paciente {
+            width: 48px;
+            height: 48px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 14px;
+
+            color: #17324d;
+            background: #eef4f8;
+
+            font-size: 22px;
+        }
+
+        .tarjeta-cita.emergencia
+        .icono-paciente {
+
+            color: #942828;
+            background: #fdecec;
+        }
+
+
+        /* =================================================
+           ESTADOS
+           ================================================= */
+
+        .fila-etiquetas {
+            display: flex;
+            flex-wrap: wrap;
+
+            gap: 7px;
+
+            margin-bottom: 9px;
+        }
+
+        .estado-cita {
+            display: inline-block;
+
+            padding: 6px 10px;
+
+            border-radius: 999px;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+        }
+
+        .estado-cita.espera {
+            color: #725815;
+            background: #fff6d9;
+        }
+
+        .estado-cita.consulta {
+            color: #1f5f91;
+            background: #e7f2fb;
+        }
+
+        .estado-cita.evaluada {
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        .estado-emergencia {
+            display: inline-flex;
+            align-items: center;
+
+            gap: 5px;
+
+            padding: 6px 10px;
+
+            border-radius: 999px;
+
+            color: #ffffff;
+            background: #b83232;
+
+            font-size: 11px;
+            font-weight: 900;
+
+            text-transform: uppercase;
+        }
+
+
+        /* =================================================
+           DATOS
+           ================================================= */
+
+        .datos-cita {
+            padding: 15px 0;
+
+            border-top: 1px solid #edf1f4;
+            border-bottom: 1px solid #edf1f4;
+
+            margin-bottom: 17px;
+        }
+
+        .dato-cita {
+            display: grid;
+
+            grid-template-columns: 120px 1fr;
+
+            gap: 10px;
+
+            margin-bottom: 9px;
+
+            font-size: 13px;
+        }
+
+        .dato-cita:last-child {
+            margin-bottom: 0;
+        }
+
+        .dato-etiqueta {
+            color: #53697c;
+
+            font-weight: 700;
+        }
+
+        .dato-valor {
+            color: #283d50;
+
+            word-break: break-word;
+        }
+
+
+        /* =================================================
+           ACCIONES
+           ================================================= */
+
+        .acciones-cita {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 10px;
+        }
+
+        .acciones-cita.una {
+            grid-template-columns: 1fr;
+        }
+
+        .boton-accion {
+            width: 100%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            padding: 11px 13px;
+
+            border: none;
+            border-radius: 10px;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 12px;
+            font-weight: 800;
+
+            cursor: pointer;
+
+            text-decoration: none;
+
+            transition:
+                    transform 0.18s ease,
+                    background 0.18s ease;
+        }
+
+        .boton-accion:hover {
+            color: #ffffff;
+            background: #234b6d;
+
+            transform: translateY(-1px);
+        }
+
+        .boton-accion.iniciar {
+            background: #1f6b9b;
+        }
+
+        .boton-accion.iniciar:hover {
+            background: #18577e;
+        }
+
+        .boton-accion.no-asistio {
+            background: #a93636;
+        }
+
+        .boton-accion.no-asistio:hover {
+            background: #8d2e2e;
+        }
+
+        .boton-pendiente {
+            width: 100%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            padding: 11px 13px;
+
+            border: 1px solid #d8e0e7;
+            border-radius: 10px;
+
+            color: #718294;
+            background: #f4f7f9;
+
+            font-size: 12px;
+            font-weight: 700;
+
+            cursor: not-allowed;
+        }
+
+
+        /* =================================================
+           NAVEGACIÓN
+           ================================================= */
+
+        .acciones-internas {
+            display: flex;
+            align-items: center;
+
+            gap: 10px;
+        }
+
+        .usuario-interno {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+
+            color: #17324d;
+
+            line-height: 1.25;
+        }
+
+        .usuario-interno strong {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .usuario-interno span {
+            margin-top: 2px;
+
+            color: #718294;
+
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .boton-salir {
+            padding: 10px 16px;
+
+            border: 1px solid #17324d;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+
+            transition:
+                    color 0.2s ease,
+                    background 0.2s ease;
+        }
+
+        .boton-salir:hover {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+
+        /* =================================================
+           RESPONSIVE
+           ================================================= */
+
+        @media (max-width: 950px) {
+
+            .resumen-colas {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 850px) {
+
+            .lista-citas {
+                grid-template-columns: 1fr;
+            }
+
+            .cabecera-medico {
+                align-items: flex-start;
+            }
+
+        }
+
+        @media (max-width: 650px) {
+
+            .pagina-medico {
+                padding: 25px 14px 45px;
+            }
+
+            .cabecera-medico h1 {
+                font-size: 27px;
+            }
+
+            .icono-cabecera {
+                width: 58px;
+                height: 58px;
+
+                font-size: 25px;
+            }
+
+            .encabezado-cola {
+                padding: 18px;
+            }
+
+            .contenido-cola {
+                padding: 16px;
+            }
+
+            .tarjeta-cita {
+                padding: 18px;
+            }
+
+            .dato-cita {
+                grid-template-columns: 1fr;
+
+                gap: 2px;
+            }
+
+            .acciones-cita {
+                grid-template-columns: 1fr;
+            }
+
+            .usuario-interno {
+                display: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <!-- =================================================
+             MENÚ MÉDICO
+             ================================================= -->
+
+        <nav class="menu-principal"
+             aria-label="Navegación médica">
+
+            <a th:href="@{/medico}">
+                Inicio
+            </a>
+
+            <a href="#espera-consulta">
+                En Espera
+            </a>
+
+            <a href="#consulta-medica">
+                En Consulta
+            </a>
+
+            <a href="#evaluados">
+                Evaluados
+            </a>
+
+            <a th:href="@{/medico/laboratorio/ordenes}">
+                Órdenes de Laboratorio
+            </a>
+            <!-- =================================================
+                 CU-16 - ACCESO A AGENDA MÉDICA
+                 ================================================= -->
+
+            <a th:href="@{/medico/agenda}">
+                Mi Agenda
+            </a>
+        </nav>
+
+
+        <!-- =================================================
+             SESIÓN
+             ================================================= -->
+
+        <div class="acciones-internas">
+
+            <div class="usuario-interno">
+
+                <strong th:text="${nombreMedico}">
+                    Nombre del médico
+                </strong>
+
+                <span th:if="${usuarioMedico != null
+                  and !usuarioMedico.isBlank()}"
+                      th:text="'@' + ${usuarioMedico}">
+        @usuario
+    </span>
+
+            </div>
+
+            <a th:href="@{/logout}"
+               class="boton-salir">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO
+     ===================================================== -->
+
+<main class="pagina-medico">
+
+    <div class="contenedor-medico">
+
+
+        <!-- =================================================
+             CABECERA CU-08
+             ================================================= -->
+
+        <section class="cabecera-medico">
+
+            <div class="cabecera-medico-texto">
+
+                <span class="etiqueta-modulo">
+                    CU-08 · Consulta Médica
+                </span>
+
+                <h1>
+                    Panel Médico
+                </h1>
+
+                <p>
+                    Consulte los pacientes asignados,
+                    inicie la consulta médica y gestione
+                    las atenciones pendientes.
+                </p>
+
+            </div>
+
+            <div class="icono-cabecera"
+                 aria-hidden="true">
+
+                ✚
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             MENSAJE ÉXITO
+             ================================================= -->
+
+        <div th:if="${mensajeExito}"
+             class="mensaje mensaje-exito"
+             role="alert">
+
+            <span class="mensaje-icono">
+                ✓
+            </span>
+
+            <span th:text="${mensajeExito}">
+                Operación realizada correctamente.
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             MENSAJE ERROR
+             ================================================= -->
+
+        <div th:if="${mensajeError}"
+             class="mensaje mensaje-error"
+             role="alert">
+
+            <span class="mensaje-icono">
+                !
+            </span>
+
+            <span th:text="${mensajeError}">
+                Ocurrió un error.
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             ACTUALIZACIÓN AUTOMÁTICA
+             ================================================= -->
+
+        <div class="estado-actualizacion">
+
+            <div class="indicador-actualizacion">
+
+                <span class="punto-actualizacion"></span>
+
+                Actualización automática activa
+
+            </div>
+
+            <span>
+                El panel se actualiza cada 30 segundos.
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             RESUMEN
+             ================================================= -->
+
+        <section class="resumen-colas">
+
+            <article class="resumen-item">
+
+                <div>
+
+                    <h2>
+                        En Espera de Consulta
+                    </h2>
+
+                    <p>
+                        Pacientes pendientes de atención.
+                    </p>
+
+                </div>
+
+                <div class="resumen-numero espera"
+                     th:text="${#lists.size(citasEnEspera)}">
+
+                    0
+
+                </div>
+
+            </article>
+
+
+            <article class="resumen-item">
+
+                <div>
+
+                    <h2>
+                        En Consulta Médica
+                    </h2>
+
+                    <p>
+                        Consultas actualmente iniciadas.
+                    </p>
+
+                </div>
+
+                <div class="resumen-numero consulta"
+                     th:text="${#lists.size(citasEnConsulta)}">
+
+                    0
+
+                </div>
+
+            </article>
+
+
+            <article class="resumen-item">
+
+                <div>
+
+                    <h2>
+                        Evaluados
+                    </h2>
+
+                    <p>
+                        Pendientes de cierre de atención.
+                    </p>
+
+                </div>
+
+                <div class="resumen-numero evaluada"
+                     th:text="${#lists.size(citasEvaluadas)}">
+
+                    0
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- =====================================================
+             1. EN ESPERA DE CONSULTA
+             ===================================================== -->
+
+        <section id="espera-consulta"
+                 class="seccion-cola">
+
+            <div class="encabezado-cola">
+
+                <div>
+
+                    <h2>
+                        En Espera de Consulta
+                    </h2>
+
+                    <p>
+                        Pacientes con signos vitales registrados
+                        y pendientes de ser atendidos.
+                    </p>
+
+                </div>
+
+                <div class="contador-cola espera"
+                     th:text="${#lists.size(citasEnEspera)}">
+
+                    0
+
+                </div>
+
+            </div>
+
+
+            <div class="contenido-cola">
+
+                <!-- =============================================
+                     SIN CITAS
+                     ============================================= -->
+
+                <div th:if="${#lists.isEmpty(citasEnEspera)}"
+                     class="estado-vacio">
+
+                    <div class="estado-vacio-icono">
+                        ✓
+                    </div>
+
+                    <h3>
+                        No hay pacientes en espera
+                    </h3>
+
+                    <p>
+                        Los pacientes aparecerán aquí después
+                        de completar la toma de signos vitales.
+                    </p>
+
+                </div>
+
+
+                <!-- =============================================
+                     CITAS
+                     ============================================= -->
+
+                <div th:unless="${#lists.isEmpty(citasEnEspera)}"
+                     class="lista-citas">
+
+                    <article th:each="cita : ${citasEnEspera}"
+                             class="tarjeta-cita"
+                             th:classappend="${cita.prioridad != null
+                                  and cita.prioridad.name() == 'EMERGENCIA'}
+                                  ? ' emergencia'
+                                  : ''">
+
+                        <div class="cabecera-cita">
+
+                            <div>
+
+                                <div class="fila-etiquetas">
+
+                                    <span class="estado-cita espera">
+                                        En Espera
+                                    </span>
+
+                                    <span th:if="${cita.prioridad != null
+                                          and cita.prioridad.name()
+                                          == 'EMERGENCIA'}"
+                                          class="estado-emergencia">
+
+                                        ⚠ Emergencia
+
+                                    </span>
+
+                                </div>
+
+
+                                <h3 th:text="${cita.paciente.nombreCompleto}">
+                                    Nombre del paciente
+                                </h3>
+
+                                <div class="numero-cita">
+
+                                    Cita #
+
+                                    <strong th:text="${cita.idCita}">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="icono-paciente"
+                                 aria-hidden="true">
+
+                                ♡
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =====================================
+                             INFORMACIÓN
+                             ===================================== -->
+
+                        <div class="datos-cita">
+
+                            <div class="dato-cita">
+
+                                <span class="dato-etiqueta">
+                                    Especialidad
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.especialidad.nombreEspecialidad}">
+
+                                    Especialidad
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-cita">
+
+                                <span class="dato-etiqueta">
+                                    Fecha
+                                </span>
+
+                                <span class="dato-valor fecha-guatemala"
+                                      th:attr="data-fecha=${cita.fechaHoraInicio}"
+                                      th:text="${cita.fechaHoraInicio != null
+                                      ? #temporals.format(
+                                            cita.fechaHoraInicio,
+                                            'dd/MM/yyyy HH:mm'
+                                        )
+                                      : 'Sin fecha'}">
+
+                                    Fecha
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-cita">
+
+                                <span class="dato-etiqueta">
+                                    Estado
+                                </span>
+
+                                <span class="dato-valor">
+                                    En Espera de Consulta
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-cita"
+                                 th:if="${cita.fechaHoraLlegada != null}">
+
+                                <span class="dato-etiqueta">
+                                    Llegada
+                                </span>
+
+                                <span class="dato-valor fecha-guatemala"
+                                      th:attr="data-fecha=${cita.fechaHoraLlegada}"
+                                      th:text="${#temporals.format(
+                                            cita.fechaHoraLlegada,
+                                            'dd/MM/yyyy HH:mm'
+                                      )}">
+
+                                    Llegada
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =====================================
+                             ACCIONES
+                             ===================================== -->
+
+                        <div class="acciones-cita">
+
+                            <form th:action="@{/medico/citas/{idCita}/iniciar(
+                                        idCita=${cita.idCita}
+                                   )}"
+                                  method="post">
+
+                                <button type="submit"
+                                        class="boton-accion iniciar">
+
+                                    <span>
+                                        ☏
+                                    </span>
+
+                                    Iniciar Consulta
+
+                                </button>
+
+                            </form>
+
+
+                            <form th:action="@{/medico/citas/{idCita}/no-asistio(
+                                        idCita=${cita.idCita}
+                                   )}"
+                                  method="post"
+                                  class="form-no-asistio">
+
+                                <button type="submit"
+                                        class="boton-accion no-asistio">
+
+                                    <span>
+                                        ✕
+                                    </span>
+
+                                    No Asistió
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             2. EN CONSULTA MÉDICA
+             ===================================================== -->
+
+        <section id="consulta-medica"
+                 class="seccion-cola">
+
+            <div class="encabezado-cola">
+
+                <div>
+
+                    <h2>
+                        En Consulta Médica
+                    </h2>
+
+                    <p>
+                        Pacientes cuya consulta ya fue iniciada.
+                    </p>
+
+                </div>
+
+                <div class="contador-cola consulta"
+                     th:text="${#lists.size(citasEnConsulta)}">
+
+                    0
+
+                </div>
+
+            </div>
+
+
+            <div class="contenido-cola">
+
+                <div th:if="${#lists.isEmpty(citasEnConsulta)}"
+                     class="estado-vacio">
+
+                    <div class="estado-vacio-icono">
+                        ✚
+                    </div>
+
+                    <h3>
+                        No hay consultas en curso
+                    </h3>
+
+                    <p>
+                        Al iniciar una consulta,
+                        aparecerá en esta sección.
+                    </p>
+
+                </div>
+
+
+                <div th:unless="${#lists.isEmpty(citasEnConsulta)}"
+                     class="lista-citas">
+
+                    <article th:each="cita : ${citasEnConsulta}"
+                             class="tarjeta-cita"
+                             th:classappend="${cita.prioridad != null
+                                  and cita.prioridad.name() == 'EMERGENCIA'}
+                                  ? ' emergencia'
+                                  : ''">
+
+                        <div class="cabecera-cita">
+
+                            <div>
+
+                                <div class="fila-etiquetas">
+
+                                    <span class="estado-cita consulta">
+                                        Consulta Médica
+                                    </span>
+
+                                    <span th:if="${cita.prioridad != null
+                                          and cita.prioridad.name()
+                                          == 'EMERGENCIA'}"
+                                          class="estado-emergencia">
+
+                                        ⚠ Emergencia
+
+                                    </span>
+
+                                </div>
+
+
+                                <h3 th:text="${cita.paciente.nombreCompleto}">
+                                    Nombre del paciente
+                                </h3>
+
+                                <div class="numero-cita">
+
+                                    Cita #
+
+                                    <strong th:text="${cita.idCita}">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="icono-paciente"
+                                 aria-hidden="true">
+
+                                ✚
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="datos-cita">
+
+                            <div class="dato-cita">
+
+                                <span class="dato-etiqueta">
+                                    Especialidad
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.especialidad.nombreEspecialidad}">
+
+                                    Especialidad
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-cita">
+
+                                <span class="dato-etiqueta">
+                                    Fecha
+                                </span>
+
+                                <span class="dato-valor fecha-guatemala"
+                                      th:attr="data-fecha=${cita.fechaHoraInicio}"
+                                      th:text="${cita.fechaHoraInicio != null
+                                      ? #temporals.format(
+                                            cita.fechaHoraInicio,
+                                            'dd/MM/yyyy HH:mm'
+                                        )
+                                      : 'Sin fecha'}">
+
+                                    Fecha
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-cita">
+
+                                <span class="dato-etiqueta">
+                                    Estado
+                                </span>
+
+                                <span class="dato-valor">
+                                    En Consulta Médica
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="acciones-cita una">
+
+                            <a th:href="@{/medico/citas/{idCita}/consulta(
+            idCita=${cita.idCita}
+       )}"
+                               class="boton-accion">
+
+                                ✎ Ver / Completar Consulta
+
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             3. EVALUADOS - PENDIENTES DE CIERRE
+             ===================================================== -->
+
+        <section id="evaluados"
+                 class="seccion-cola">
+
+            <div class="encabezado-cola">
+
+                <div>
+
+                    <h2>
+                        Evaluados — Pendiente de cierre
+                    </h2>
+
+                    <p>
+                        Consulta médica finalizada y atención
+                        pendiente de cierre definitivo.
+                    </p>
+
+                </div>
+
+                <div class="contador-cola evaluada"
+                     th:text="${#lists.size(citasEvaluadas)}">
+
+                    0
+
+                </div>
+
+            </div>
+
+
+            <div class="contenido-cola">
+
+                <div th:if="${#lists.isEmpty(citasEvaluadas)}"
+                     class="estado-vacio">
+
+                    <div class="estado-vacio-icono">
+                        ✓
+                    </div>
+
+                    <h3>
+                        No hay evaluaciones pendientes
+                    </h3>
+
+                    <p>
+                        Las consultas médicas finalizadas
+                        aparecerán aquí.
+                    </p>
+
+                </div>
+
+
+                <div th:unless="${#lists.isEmpty(citasEvaluadas)}"
+                     class="lista-citas">
+
+                    <article th:each="cita : ${citasEvaluadas}"
+                             class="tarjeta-cita"
+                             th:classappend="${cita.prioridad != null
+                                  and cita.prioridad.name() == 'EMERGENCIA'}
+                                  ? ' emergencia'
+                                  : ''">
+
+                        <div class="cabecera-cita">
+
+                            <div>
+
+                                <div class="fila-etiquetas">
+
+                                    <span class="estado-cita evaluada">
+                                        Evaluado
+                                    </span>
+
+                                    <span th:if="${cita.prioridad != null
+                                          and cita.prioridad.name()
+                                          == 'EMERGENCIA'}"
+                                          class="estado-emergencia">
+
+                                        ⚠ Emergencia
+
+                                    </span>
+
+                                </div>
+
+
+                                <h3 th:text="${cita.paciente.nombreCompleto}">
+                                    Nombre del paciente
+                                </h3>
+
+                                <div class="numero-cita">
+
+                                    Cita #
+
+                                    <strong th:text="${cita.idCita}">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="icono-paciente"
+                                 aria-hidden="true">
+
+                                ✓
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="datos-cita">
+
+                            <div class="dato-cita">
+
+                                <span class="dato-etiqueta">
+                                    Especialidad
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.especialidad.nombreEspecialidad}">
+
+                                    Especialidad
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-cita">
+
+                                <span class="dato-etiqueta">
+                                    Fecha
+                                </span>
+
+                                <span class="dato-valor fecha-guatemala"
+                                      th:attr="data-fecha=${cita.fechaHoraInicio}"
+                                      th:text="${cita.fechaHoraInicio != null
+                                      ? #temporals.format(
+                                            cita.fechaHoraInicio,
+                                            'dd/MM/yyyy HH:mm'
+                                        )
+                                      : 'Sin fecha'}">
+
+                                    Fecha
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="dato-cita">
+
+                                <span class="dato-etiqueta">
+                                    Estado
+                                </span>
+
+                                <span class="dato-valor">
+                                    Evaluado — Pendiente de cierre
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="acciones-cita">
+
+                            <a th:href="@{/medico/citas/{idCita}/laboratorio(
+        idCita=${cita.idCita}
+   )}"
+                               class="boton-accion">
+
+                                ⚗ Laboratorio
+
+                            </a>
+
+                            <a th:href="@{/medico/citas/{idCita}/receta(
+        idCita=${cita.idCita}
+   )}"
+                               class="boton-accion">
+
+                                Rx Receta
+
+                            </a>
+
+                            <a th:href="@{/medico/citas/{idCita}/seguimiento(idCita=${cita.idCita})}"
+                               class="boton-accion">
+
+                                ↻ Seguimiento
+
+                            </a>
+
+                            <form th:action="@{/medico/citas/{idCita}/finalizar-atencion(idCita=${cita.idCita})}"
+                                  method="post"
+                                  style="margin: 0;">
+
+                                <button type="submit"
+                                        class="boton-accion"
+                                        onclick="return confirm('¿Está seguro de finalizar definitivamente la atención de esta cita?');">
+
+                                    ✓ Finalizar Atención
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     PIE
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="informacion-pie">
+
+            <p>
+                Módulo Médico
+            </p>
+
+            <p>
+                CU-08 · Consulta Médica
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="derechos-reservados">
+
+        <p>
+            © 2026 Sistema Hospitalario Jboror.
+            Todos los derechos reservados.
+        </p>
+
+    </div>
+
+</footer>
+
+
+<!-- =====================================================
+     CU-08
+     CONFIRMAR "NO ASISTIÓ"
+     ===================================================== -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const formularios =
+                document.querySelectorAll(
+                    ".form-no-asistio"
+                );
+
+            formularios.forEach(
+                function (formulario) {
+
+                    formulario.addEventListener(
+                        "submit",
+                        function (event) {
+
+                            const confirmado =
+                                window.confirm(
+                                    "¿Está seguro de marcar esta cita "
+                                    + "como No Asistió?"
+                                );
+
+                            if (!confirmado) {
+
+                                event.preventDefault();
+                            }
+                        }
+                    );
+                }
+            );
+        }
+    );
+
+</script>
+
+
+<!-- =====================================================
+     CU-08
+     TTS DESPUÉS DE INICIAR CONSULTA CORRECTAMENTE
+     ===================================================== -->
+
+<script th:if="${reproducirTts == true}"
+        th:inline="javascript">
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const turno =
+                /*[[${ttsTurno}]]*/
+                null;
+
+            const paciente =
+                /*[[${ttsPaciente}]]*/
+                "Paciente";
+
+
+            // =============================================
+            // VALIDAR DATOS
+            // =============================================
+
+            if (turno == null
+                || paciente == null
+                || String(paciente).trim() === "") {
+
+                return;
+            }
+
+
+            // =============================================
+            // MENSAJE CU-08
+            // =============================================
+
+            const mensaje =
+                "Turno número "
+                + turno
+                + ". Paciente "
+                + paciente
+                + ", favor pasar a consulta médica.";
+
+
+            // =============================================
+            // VERIFICAR SOPORTE TTS
+            // =============================================
+
+            if (!("speechSynthesis" in window)
+                ||
+                !("SpeechSynthesisUtterance" in window)) {
+
+                return;
+            }
+
+
+            // =============================================
+            // CANCELAR VOZ ANTERIOR
+            // =============================================
+
+            window.speechSynthesis.cancel();
+
+
+            // =============================================
+            // CREAR ANUNCIO
+            // =============================================
+
+            const anuncio =
+                new SpeechSynthesisUtterance(
+                    mensaje
+                );
+
+            anuncio.lang =
+                "es-GT";
+
+            anuncio.rate =
+                0.90;
+
+            anuncio.pitch =
+                1;
+
+            anuncio.volume =
+                1;
+
+
+            // =============================================
+            // INTENTAR USAR VOZ EN ESPAÑOL
+            // =============================================
+
+            const seleccionarVoz =
+                function () {
+
+                    const voces =
+                        window.speechSynthesis
+                            .getVoices();
+
+                    const vozEspanol =
+                        voces.find(
+                            function (voz) {
+
+                                return voz.lang
+                                    &&
+                                    voz.lang
+                                        .toLowerCase()
+                                        .startsWith(
+                                            "es"
+                                        );
+                            }
+                        );
+
+                    if (vozEspanol) {
+
+                        anuncio.voice =
+                            vozEspanol;
+                    }
+                };
+
+
+            seleccionarVoz();
+
+
+            // =============================================
+            // REPRODUCIR
+            // =============================================
+
+            window.speechSynthesis.speak(
+                anuncio
+            );
+        }
+    );
+
+</script>
+
+
+<!-- =====================================================
+     CU-08
+     ZONA HORARIA OFICIAL DEL PANEL
+     America/Guatemala (UTC-06:00)
+     ===================================================== -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const elementosFecha =
+                document.querySelectorAll(
+                    ".fecha-guatemala[data-fecha]"
+                );
+
+            const formatoGuatemala =
+                new Intl.DateTimeFormat(
+                    "es-GT",
+                    {
+                        timeZone: "America/Guatemala",
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hourCycle: "h23"
+                    }
+                );
+
+            elementosFecha.forEach(
+                function (elemento) {
+
+                    const valor =
+                        elemento.dataset.fecha;
+
+                    if (valor == null
+                        || String(valor).trim() === "") {
+
+                        return;
+                    }
+
+                    const fecha =
+                        new Date(valor);
+
+                    if (Number.isNaN(
+                        fecha.getTime()
+                    )) {
+
+                        console.warn(
+                            "No fue posible convertir la fecha:",
+                            valor
+                        );
+
+                        return;
+                    }
+
+                    const partes = {};
+
+                    formatoGuatemala
+                        .formatToParts(fecha)
+                        .forEach(
+                            function (parte) {
+
+                                if (parte.type !== "literal") {
+
+                                    partes[parte.type] =
+                                        parte.value;
+                                }
+                            }
+                        );
+
+                    elemento.textContent =
+                        partes.day
+                        + "/"
+                        + partes.month
+                        + "/"
+                        + partes.year
+                        + " "
+                        + partes.hour
+                        + ":"
+                        + partes.minute;
+                }
+            );
+        }
+    );
+
+</script>
+
+
+<!-- =====================================================
+     CU-08
+     ACTUALIZACIÓN AUTOMÁTICA DEL PANEL
+     CADA 30 SEGUNDOS
+     ===================================================== -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const TIEMPO_ACTUALIZACION =
+                30000;
+
+            window.setTimeout(
+                function () {
+
+                    window.location.reload();
+
+                },
+                TIEMPO_ACTUALIZACION
+            );
+        }
+    );
+
+</script>
+
+
+</body>
+
+</html>

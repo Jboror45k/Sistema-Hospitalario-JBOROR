@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Cita de Seguimiento | Sistema Hospitalario Jboror
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        body {
+            margin: 0;
+            background: #f5f8fb;
+            color: #17324d;
+            font-family: Arial, sans-serif;
+        }
+
+        .pagina-seguimiento {
+            min-height: calc(100vh - 90px);
+            padding: 35px 20px 60px;
+        }
+
+        .contenedor-seguimiento {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* =========================================
+           REGRESAR
+           ========================================= */
+
+        .barra-regreso {
+            margin-bottom: 20px;
+        }
+
+        .boton-regresar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 10px 15px;
+
+            border: 1px solid #cfdbe5;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        .boton-regresar:hover {
+            background: #eef4f8;
+        }
+
+        /* =========================================
+           CABECERA
+           ========================================= */
+
+        .cabecera-seguimiento {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+
+            margin-bottom: 10px;
+            padding: 7px 13px;
+
+            border-radius: 999px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .cabecera-seguimiento h1 {
+            margin: 0 0 8px;
+
+            color: #17324d;
+
+            font-size: 32px;
+        }
+
+        .cabecera-seguimiento p {
+            margin: 0;
+
+            color: #687b8d;
+
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .icono-cabecera {
+            width: 72px;
+            height: 72px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 20px;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 31px;
+
+            box-shadow:
+                    0 12px 26px
+                    rgba(23, 50, 77, 0.18);
+        }
+
+        /* =========================================
+           MENSAJES
+           ========================================= */
+
+        .mensaje {
+            margin-bottom: 20px;
+            padding: 15px 18px;
+
+            border-radius: 11px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .mensaje-error {
+            border: 1px solid #efb9b9;
+
+            color: #8a2828;
+            background: #fff0f0;
+        }
+
+        .mensaje-exito {
+            border: 1px solid #b7dfc8;
+
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        /* =========================================
+           TARJETAS SUPERIORES
+           ========================================= */
+
+        .grid-superior {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 20px;
+
+            margin-bottom: 24px;
+        }
+
+        .tarjeta {
+            border: 1px solid #dce5ed;
+            border-radius: 17px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 8px 24px
+                    rgba(24, 50, 75, 0.06);
+        }
+
+        .tarjeta-encabezado {
+            padding: 19px 22px;
+
+            border-bottom: 1px solid #e6edf2;
+        }
+
+        .tarjeta-encabezado h2 {
+            margin: 0 0 4px;
+
+            color: #17324d;
+
+            font-size: 18px;
+        }
+
+        .tarjeta-encabezado p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 12px;
+        }
+
+        .tarjeta-contenido {
+            padding: 22px;
+        }
+
+        .paciente-principal {
+            display: flex;
+            align-items: center;
+
+            gap: 14px;
+
+            margin-bottom: 20px;
+        }
+
+        .paciente-icono {
+            width: 52px;
+            height: 52px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            color: #17324d;
+            background: #eef4f8;
+
+            font-size: 23px;
+        }
+
+        .paciente-principal h3 {
+            margin: 0 0 4px;
+
+            color: #17324d;
+
+            font-size: 18px;
+        }
+
+        .paciente-principal span {
+            color: #718294;
+
+            font-size: 12px;
+        }
+
+        .datos-lista {
+            display: grid;
+            gap: 0;
+        }
+
+        .dato {
+            display: grid;
+
+            grid-template-columns:
+                    145px 1fr;
+
+            gap: 12px;
+
+            padding: 10px 0;
+
+            border-bottom: 1px solid #edf1f4;
+
+            font-size: 13px;
+        }
+
+        .dato:last-child {
+            border-bottom: none;
+        }
+
+        .dato-etiqueta {
+            color: #53697c;
+
+            font-weight: 700;
+        }
+
+        .dato-valor {
+            color: #283d50;
+        }
+
+        /* =========================================
+           AVISO
+           ========================================= */
+
+        .aviso-seguridad {
+            margin-top: 17px;
+            padding: 14px 16px;
+
+            border: 1px solid #b8d7eb;
+            border-radius: 10px;
+
+            color: #315d7a;
+            background: #edf7fd;
+
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* =========================================
+           FORMULARIO
+           ========================================= */
+
+        .formulario-seguimiento {
+            display: block;
+
+            margin-top: 24px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 18px;
+
+            overflow: visible;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 10px 30px
+                    rgba(24, 50, 75, 0.07);
+        }
+
+        .formulario-encabezado {
+            padding: 22px 25px;
+
+            border-bottom: 1px solid #e5ebf0;
+        }
+
+        .formulario-encabezado h2 {
+            margin: 0 0 5px;
+
+            color: #17324d;
+
+            font-size: 20px;
+        }
+
+        .formulario-encabezado p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 13px;
+        }
+
+        .formulario-contenido {
+            display: block;
+
+            padding: 26px;
+        }
+
+        .grid-formulario {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 20px;
+        }
+
+        .campo {
+            display: block;
+
+            margin-bottom: 5px;
+        }
+
+        .campo-ancho {
+            grid-column: 1 / -1;
+        }
+
+        .campo label {
+            display: block;
+
+            margin-bottom: 8px;
+
+            color: #28435b;
+
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .obligatorio {
+            color: #a93636;
+        }
+
+        .campo select,
+        .campo textarea,
+        .campo input[type="date"] {
+            width: 100%;
+
+            box-sizing: border-box;
+
+            padding: 12px 13px;
+
+            border: 1px solid #cfdbe5;
+            border-radius: 10px;
+
+            color: #243b4f;
+            background: #ffffff;
+
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+
+            outline: none;
+        }
+
+        .campo select {
+            min-height: 45px;
+
+            cursor: pointer;
+        }
+
+        .campo input[type="date"] {
+            min-height: 45px;
+
+            cursor: pointer;
+        }
+
+        .campo textarea {
+            min-height: 135px;
+
+            resize: vertical;
+        }
+
+        .campo select:focus,
+        .campo textarea:focus,
+        .campo input[type="date"]:focus {
+            border-color: #4d86ae;
+
+            box-shadow:
+                    0 0 0 3px
+                    rgba(77, 134, 174, 0.12);
+        }
+
+        .campo select:disabled {
+            cursor: not-allowed;
+            background: #f4f6f8;
+            color: #7b8b98;
+        }
+
+        .campo-ayuda {
+            margin-top: 7px;
+
+            color: #7b8b98;
+
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .campo-error {
+            margin-top: 7px;
+
+            color: #9d2f2f;
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .input-error {
+            border-color: #c74b4b !important;
+            background: #fffafa !important;
+        }
+
+        .sin-horarios {
+            margin-top: 10px;
+            padding: 13px 15px;
+
+            border: 1px solid #ecd59c;
+            border-radius: 10px;
+
+            color: #725815;
+            background: #fff9e8;
+
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        /* =========================================
+           BOTONES
+           ========================================= */
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: flex-end;
+
+            gap: 11px;
+
+            margin-top: 28px;
+            padding-top: 22px;
+
+            border-top: 1px solid #e6edf2;
+        }
+
+        .boton {
+            min-width: 170px;
+
+            padding: 12px 18px;
+
+            border: none;
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            cursor: pointer;
+        }
+
+        .boton-cancelar {
+            color: #30485c;
+            background: #e9eff4;
+        }
+
+        .boton-cancelar:hover {
+            background: #dce5ec;
+        }
+
+        .boton-guardar {
+            color: #ffffff;
+            background: #1f6b9b;
+        }
+
+        .boton-guardar:hover {
+            background: #18577e;
+        }
+
+        .boton-guardar:disabled {
+            opacity: 0.55;
+
+            cursor: not-allowed;
+        }
+
+        /* =========================================
+           RESPONSIVE
+           ========================================= */
+
+        @media (max-width: 900px) {
+
+            .grid-superior,
+            .grid-formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .campo-ancho {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .pagina-seguimiento {
+                padding: 25px 14px 45px;
+            }
+
+            .cabecera-seguimiento {
+                align-items: flex-start;
+            }
+
+            .cabecera-seguimiento h1 {
+                font-size: 27px;
+            }
+
+            .icono-cabecera {
+                width: 58px;
+                height: 58px;
+
+                font-size: 25px;
+            }
+
+            .dato {
+                grid-template-columns: 1fr;
+
+                gap: 3px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <nav class="menu-principal">
+
+            <a th:href="@{/medico}">
+                Panel Médico
+            </a>
+
+        </nav>
+
+
+        <div class="acciones-internas">
+
+            <a th:href="@{/logout}"
+               class="boton-salir">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     PÁGINA
+     ===================================================== -->
+
+<main class="pagina-seguimiento">
+
+    <div class="contenedor-seguimiento">
+
+
+        <!-- =========================================
+             REGRESAR
+             ========================================= -->
+
+        <div class="barra-regreso">
+
+            <button type="button"
+                    class="boton-regresar"
+                    onclick="history.back()">
+
+                ← Regresar
+
+            </button>
+
+        </div>
+
+
+        <!-- =========================================
+             CABECERA
+             ========================================= -->
+
+        <section class="cabecera-seguimiento">
+
+            <div>
+
+                <span class="etiqueta-modulo">
+                    CU-12 · Cita de Seguimiento
+                </span>
+
+                <h1>
+                    Agendar Cita de Seguimiento
+                </h1>
+
+                <p>
+                    Seleccione el tipo de seguimiento,
+                    prioridad, observaciones y un horario
+                    disponible para el mismo médico.
+                </p>
+
+            </div>
+
+
+            <div class="icono-cabecera">
+                ↻
+            </div>
+
+        </section>
+
+
+        <!-- =========================================
+             MENSAJE DE ERROR
+             ========================================= -->
+
+        <div th:if="${mensajeError}"
+             class="mensaje mensaje-error">
+
+            !
+
+            <span th:text="${mensajeError}">
+                Ocurrió un error.
+            </span>
+
+        </div>
+
+
+        <!-- =========================================
+             MENSAJE DE ÉXITO
+             ========================================= -->
+
+        <div th:if="${mensajeExito}"
+             class="mensaje mensaje-exito">
+
+            ✓
+
+            <span th:text="${mensajeExito}">
+                Operación realizada correctamente.
+            </span>
+
+        </div>
+
+
+        <!-- =====================================================
+             DATOS SUPERIORES
+             ===================================================== -->
+
+        <section class="grid-superior">
+
+
+            <!-- =========================================
+                 PACIENTE
+                 ========================================= -->
+
+            <article class="tarjeta">
+
+                <div class="tarjeta-encabezado">
+
+                    <h2>
+                        Paciente
+                    </h2>
+
+                    <p>
+                        Información de la cita original.
+                    </p>
+
+                </div>
+
+
+                <div class="tarjeta-contenido">
+
+
+                    <div class="paciente-principal">
+
+                        <div class="paciente-icono">
+                            ♡
+                        </div>
+
+                        <div>
+
+                            <h3 th:text="${citaOrigen.paciente.nombreCompleto}">
+                                Nombre del paciente
+                            </h3>
+
+                            <span>
+
+                                Cita origen #
+
+                                <strong th:text="${citaOrigen.idCita}">
+                                    0
+                                </strong>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="datos-lista">
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Especialidad
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${citaOrigen.especialidad.nombreEspecialidad}">
+
+                                Especialidad
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Médico
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${citaOrigen.medico.nombreCompleto}">
+
+                                Médico
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Sucursal
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${citaOrigen.sucursal.nombreSucursal}">
+
+                                Sucursal
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Prioridad original
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${citaOrigen.prioridad != null
+                                  ? (citaOrigen.prioridad.name() == 'EMERGENCIA'
+                                     ? 'Emergencia'
+                                     : 'Normal')
+                                  : 'Normal'}">
+
+                                Normal
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =========================================
+                 CONSULTA ORIGEN
+                 ========================================= -->
+
+            <article class="tarjeta">
+
+                <div class="tarjeta-encabezado">
+
+                    <h2>
+                        Consulta de Origen
+                    </h2>
+
+                    <p>
+                        Relación clínica del seguimiento.
+                    </p>
+
+                </div>
+
+
+                <div class="tarjeta-contenido">
+
+
+                    <div class="datos-lista">
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Consulta #
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${consultaOrigen.idConsultaMedica}">
+                                0
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Estado
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${consultaOrigen.estaFinalizada()
+                                  ? 'Finalizada'
+                                  : (consultaOrigen.estaEnCurso()
+                                     ? 'En curso'
+                                     : 'Sin estado')}">
+
+                                Estado
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Médico responsable
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${consultaOrigen.medico != null
+                                  ? consultaOrigen.medico.nombreCompleto
+                                  : 'No disponible'}">
+
+                                Médico
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Relación
+                            </span>
+
+                            <span class="dato-valor">
+                                Cita de seguimiento
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="aviso-seguridad">
+
+                        ℹ El paciente, médico, sucursal y
+                        especialidad se obtienen directamente
+                        desde la consulta original.
+
+                        Estos datos no pueden modificarse
+                        desde esta pantalla.
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- =====================================================
+             FORMULARIO CU-12
+             ===================================================== -->
+
+        <section class="formulario-seguimiento">
+
+            <div class="formulario-encabezado">
+
+                <h2>
+                    Datos de la Cita de Seguimiento
+                </h2>
+
+                <p>
+                    Los campos marcados con * son obligatorios.
+                </p>
+
+            </div>
+
+
+            <div class="formulario-contenido">
+
+
+                <form th:object="${seguimientoForm}"
+                      th:action="@{/medico/seguimiento/nuevo/{idConsulta}(
+                          idConsulta=${consultaOrigen.idConsultaMedica}
+                      )}"
+                      method="post"
+                      id="form-seguimiento">
+
+
+                    <div class="grid-formulario">
+
+
+                        <!-- =========================================
+                             TIPO DE SEGUIMIENTO
+                             ========================================= -->
+
+                        <div class="campo">
+
+                            <label for="tipoSeguimiento">
+
+                                Tipo de Seguimiento
+
+                                <span class="obligatorio">
+                                    *
+                                </span>
+
+                            </label>
+
+
+                            <select id="tipoSeguimiento"
+                                    th:field="*{tipoSeguimiento}"
+                                    required
+                                    th:classappend="${#fields.hasErrors('tipoSeguimiento')}
+                                    ? ' input-error'
+                                    : ''">
+
+
+                                <option value="">
+                                    Seleccione un tipo
+                                </option>
+
+
+                                <option th:each="tipo : ${tiposSeguimiento}"
+                                        th:value="${tipo}"
+                                        th:text="${tipo.name() == 'MONITOREO_TRATAMIENTO'
+                                        ? 'Monitoreo de Tratamiento'
+                                        : 'Revisión de Resultados de Laboratorio'}">
+
+                                    Tipo
+
+                                </option>
+
+                            </select>
+
+
+                            <div class="campo-error"
+                                 th:if="${#fields.hasErrors('tipoSeguimiento')}"
+                                 th:errors="*{tipoSeguimiento}">
+
+                                Error
+
+                            </div>
+
+
+                            <div class="campo-ayuda">
+
+                                Seleccione el motivo clínico
+                                principal del seguimiento.
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =========================================
+                             PRIORIDAD
+                             ========================================= -->
+
+                        <div class="campo">
+
+                            <label for="prioridad">
+
+                                Prioridad
+
+                                <span class="obligatorio">
+                                    *
+                                </span>
+
+                            </label>
+
+
+                            <select id="prioridad"
+                                    th:field="*{prioridad}"
+                                    required
+                                    th:classappend="${#fields.hasErrors('prioridad')}
+                                    ? ' input-error'
+                                    : ''">
+
+
+                                <option th:each="prioridad : ${prioridades}"
+                                        th:value="${prioridad}"
+                                        th:text="${prioridad.name() == 'EMERGENCIA'
+                                        ? 'Emergencia'
+                                        : 'Normal'}">
+
+                                    Prioridad
+
+                                </option>
+
+                            </select>
+
+
+                            <div class="campo-error"
+                                 th:if="${#fields.hasErrors('prioridad')}"
+                                 th:errors="*{prioridad}">
+
+                                Error
+
+                            </div>
+
+
+                            <div class="campo-ayuda">
+
+                                Seleccione la prioridad clínica
+                                correspondiente.
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =========================================
+                             FECHA DE SEGUIMIENTO
+                             ========================================= -->
+
+                        <div class="campo">
+
+                            <label for="fechaSeguimiento">
+
+                                Fecha de Seguimiento
+
+                                <span class="obligatorio">
+                                    *
+                                </span>
+
+                            </label>
+
+
+                            <input type="date"
+                                   id="fechaSeguimiento"
+                                   required>
+
+
+                            <div class="campo-ayuda">
+
+                                Seleccione una fecha futura.
+
+                                Se permiten citas de lunes a sábado.
+
+                                Los domingos no están disponibles.
+
+                            </div>
+
+
+                            <div id="mensajeFecha"
+                                 class="campo-error"
+                                 style="display: none;">
+                            </div>
+
+                        </div>
+
+
+                        <!-- =========================================
+                             HORA DISPONIBLE
+                             ========================================= -->
+
+                        <div class="campo">
+
+                            <label for="idDisponibilidad">
+
+                                Hora Disponible
+
+                                <span class="obligatorio">
+                                    *
+                                </span>
+
+                            </label>
+
+
+                            <select id="idDisponibilidad"
+                                    th:field="*{idDisponibilidad}"
+                                    required
+                                    disabled
+                                    th:classappend="${#fields.hasErrors('idDisponibilidad')}
+                                    ? ' input-error'
+                                    : ''">
+
+
+                                <option value="">
+                                    Primero seleccione una fecha
+                                </option>
+
+                            </select>
+
+
+                            <div class="campo-error"
+                                 th:if="${#fields.hasErrors('idDisponibilidad')}"
+                                 th:errors="*{idDisponibilidad}">
+
+                                Error
+
+                            </div>
+
+
+                            <div class="campo-ayuda">
+
+                                Solo se mostrarán horarios libres
+                                del mismo médico, sucursal y
+                                especialidad.
+
+                            </div>
+
+
+                            <div id="mensajeHorarios"
+                                 class="sin-horarios"
+                                 style="display: none;">
+                            </div>
+
+                        </div>
+
+
+                        <!-- =========================================
+                             OBSERVACIONES
+                             ========================================= -->
+
+                        <div class="campo campo-ancho">
+
+                            <label for="observaciones">
+
+                                Motivo / Observaciones del Seguimiento
+
+                                <span class="obligatorio">
+                                    *
+                                </span>
+
+                            </label>
+
+
+                            <textarea id="observaciones"
+                                      th:field="*{observaciones}"
+                                      minlength="10"
+                                      maxlength="2000"
+                                      required
+                                      placeholder="Ejemplo: Reevaluar evolución clínica después del tratamiento indicado..."
+                                      th:classappend="${#fields.hasErrors('observaciones')}
+                                      ? ' input-error'
+                                      : ''"></textarea>
+
+
+                            <div class="campo-error"
+                                 th:if="${#fields.hasErrors('observaciones')}"
+                                 th:errors="*{observaciones}">
+
+                                Error
+
+                            </div>
+
+
+                            <div class="campo-ayuda">
+
+                                Debe contener entre
+                                10 y 2000 caracteres.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         SEGURIDAD
+                         ========================================= -->
+
+                    <div class="aviso-seguridad">
+
+                        ℹ Al confirmar, el servidor volverá
+                        a validar el horario seleccionado.
+
+                        Si otro usuario tomó ese horario antes
+                        de la confirmación, la operación será
+                        rechazada y deberá seleccionar otro.
+
+                    </div>
+
+
+                    <!-- =========================================
+                         BOTONES
+                         ========================================= -->
+
+                    <div class="acciones-formulario">
+
+
+                        <button type="button"
+                                class="boton boton-cancelar"
+                                onclick="history.back()">
+
+                            Cancelar
+
+                        </button>
+
+
+                        <button type="submit"
+                                class="boton boton-guardar"
+                                id="boton-agendar"
+                                disabled>
+
+                            ✓ Agendar Seguimiento
+
+                        </button>
+
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     PIE
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="informacion-pie">
+
+            <p>
+                Módulo Médico
+            </p>
+
+            <p>
+                CU-12 · Cita de Seguimiento
+            </p>
+
+        </div>
+
+    </div>
+
+</footer>
+
+
+<!-- =====================================================
+     CU-12
+     CALENDARIO, HORARIOS Y DOBLE ENVÍO
+     ===================================================== -->
+
+<script th:inline="javascript">
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            // =============================================
+            // ELEMENTOS
+            // =============================================
+
+            const formulario =
+                document.getElementById(
+                    "form-seguimiento"
+                );
+
+            const fechaSeguimiento =
+                document.getElementById(
+                    "fechaSeguimiento"
+                );
+
+            const horarioSelect =
+                document.getElementById(
+                    "idDisponibilidad"
+                );
+
+            const mensajeFecha =
+                document.getElementById(
+                    "mensajeFecha"
+                );
+
+            const mensajeHorarios =
+                document.getElementById(
+                    "mensajeHorarios"
+                );
+
+            const botonAgendar =
+                document.getElementById(
+                    "boton-agendar"
+                );
+
+
+            if (
+                !formulario
+                || !fechaSeguimiento
+                || !horarioSelect
+                || !botonAgendar
+            ) {
+
+                return;
+            }
+
+
+            // =============================================
+            // URL DEL ENDPOINT CU-12
+            // =============================================
+
+            const urlHorarios =
+                /*[[@{/medico/seguimiento/nuevo/{idConsulta}/horarios(
+                    idConsulta=${consultaOrigen.idConsultaMedica}
+                )}]]*/
+                "";
+
+
+            // =============================================
+            // FECHA MÍNIMA = MAÑANA
+            // =============================================
+
+            const ahora =
+                new Date();
+
+            const manana =
+                new Date(
+                    ahora.getFullYear(),
+                    ahora.getMonth(),
+                    ahora.getDate() + 1
+                );
+
+            fechaSeguimiento.min =
+                convertirFechaISO(
+                    manana
+                );
+
+
+            // =============================================
+            // CAMBIO DE FECHA
+            // =============================================
+
+            fechaSeguimiento.addEventListener(
+                "change",
+                async function () {
+
+                    limpiarHorario();
+
+                    ocultarMensajeFecha();
+
+                    ocultarMensajeHorarios();
+
+
+                    const fechaSeleccionada =
+                        fechaSeguimiento.value;
+
+
+                    // =====================================
+                    // FECHA OBLIGATORIA
+                    // =====================================
+
+                    if (!fechaSeleccionada) {
+
+                        mostrarMensajeFecha(
+                            "Debe seleccionar una fecha."
+                        );
+
+                        return;
+                    }
+
+
+                    // =====================================
+                    // CONVERTIR FECHA
+                    // =====================================
+
+                    const partes =
+                        fechaSeleccionada.split("-");
+
+
+                    if (partes.length !== 3) {
+
+                        mostrarMensajeFecha(
+                            "La fecha seleccionada no es válida."
+                        );
+
+                        fechaSeguimiento.value =
+                            "";
+
+                        return;
+                    }
+
+
+                    const fechaLocal =
+                        new Date(
+                            Number(partes[0]),
+                            Number(partes[1]) - 1,
+                            Number(partes[2])
+                        );
+
+
+                    const hoySinHora =
+                        new Date(
+                            ahora.getFullYear(),
+                            ahora.getMonth(),
+                            ahora.getDate()
+                        );
+
+
+                    // =====================================
+                    // FECHA FUTURA
+                    // =====================================
+
+                    if (fechaLocal <= hoySinHora) {
+
+                        mostrarMensajeFecha(
+                            "La fecha debe ser posterior al día de hoy."
+                        );
+
+                        fechaSeguimiento.value =
+                            "";
+
+                        return;
+                    }
+
+
+                    // =====================================
+                    // DOMINGO
+                    // =====================================
+                    //
+                    // JavaScript:
+                    //
+                    // 0 = domingo
+                    // 1 = lunes
+                    // 2 = martes
+                    // 3 = miércoles
+                    // 4 = jueves
+                    // 5 = viernes
+                    // 6 = sábado
+                    //
+                    // =====================================
+
+                    if (fechaLocal.getDay() === 0) {
+
+                        mostrarMensajeFecha(
+                            "No se pueden agendar citas de seguimiento los domingos."
+                        );
+
+                        fechaSeguimiento.value =
+                            "";
+
+                        return;
+                    }
+
+
+                    // =====================================
+                    // CONSULTANDO
+                    // =====================================
+
+                    horarioSelect.innerHTML =
+                        '<option value="">Consultando horarios...</option>';
+
+                    horarioSelect.disabled =
+                        true;
+
+                    botonAgendar.disabled =
+                        true;
+
+
+                    // =====================================
+                    // CONSULTAR BACKEND
+                    // =====================================
+
+                    try {
+
+                        const respuesta =
+                            await fetch(
+                                urlHorarios
+                                + "?fecha="
+                                + encodeURIComponent(
+                                    fechaSeleccionada
+                                ),
+                                {
+                                    method: "GET",
+                                    headers: {
+                                        "Accept": "application/json"
+                                    }
+                                }
+                            );
+
+
+                        if (!respuesta.ok) {
+
+                            throw new Error(
+                                "No fue posible consultar los horarios."
+                            );
+                        }
+
+
+                        const datos =
+                            await respuesta.json();
+
+
+                        // =================================
+                        // ERROR DEL BACKEND
+                        // =================================
+
+                        if (!datos.ok) {
+
+                            limpiarHorario();
+
+                            mostrarMensajeHorarios(
+                                datos.mensaje
+                                || "No fue posible obtener los horarios."
+                            );
+
+                            return;
+                        }
+
+
+                        // =================================
+                        // SIN HORARIOS
+                        // =================================
+
+                        if (
+                            !Array.isArray(
+                                datos.horarios
+                            )
+                            ||
+                            datos.horarios.length === 0
+                        ) {
+
+                            limpiarHorario();
+
+                            mostrarMensajeHorarios(
+                                "No existen horarios disponibles para la fecha seleccionada."
+                            );
+
+                            return;
+                        }
+
+
+                        // =================================
+                        // CREAR OPCIONES
+                        // =================================
+
+                        horarioSelect.innerHTML =
+                            '<option value="">Seleccione una hora disponible</option>';
+
+
+                        datos.horarios.forEach(
+                            function (horario) {
+
+                                if (
+                                    !horario
+                                    || !horario.idDisponibilidad
+                                    || !horario.horaInicio
+                                    || !horario.horaFin
+                                ) {
+
+                                    return;
+                                }
+
+
+                                const opcion =
+                                    document.createElement(
+                                        "option"
+                                    );
+
+
+                                opcion.value =
+                                    horario.idDisponibilidad;
+
+
+                                opcion.textContent =
+                                    formatearHora(
+                                        horario.horaInicio
+                                    )
+                                    + " - "
+                                    + formatearHora(
+                                        horario.horaFin
+                                    );
+
+
+                                horarioSelect.appendChild(
+                                    opcion
+                                );
+                            }
+                        );
+
+
+                        // =================================
+                        // VERIFICAR QUE HAYA OPCIONES
+                        // =================================
+
+                        if (
+                            horarioSelect.options.length <= 1
+                        ) {
+
+                            limpiarHorario();
+
+                            mostrarMensajeHorarios(
+                                "No existen horarios disponibles para la fecha seleccionada."
+                            );
+
+                            return;
+                        }
+
+
+                        horarioSelect.disabled =
+                            false;
+
+                    } catch (error) {
+
+                        limpiarHorario();
+
+                        mostrarMensajeHorarios(
+                            "No fue posible cargar los horarios. Intente nuevamente."
+                        );
+
+                        console.error(
+                            error
+                        );
+                    }
+                }
+            );
+
+
+            // =============================================
+            // SELECCIÓN DE HORARIO
+            // =============================================
+
+            horarioSelect.addEventListener(
+                "change",
+                function () {
+
+                    ocultarMensajeHorarios();
+
+                    botonAgendar.disabled =
+                        !horarioSelect.value;
+                }
+            );
+
+
+            // =============================================
+            // EVITAR DOBLE ENVÍO
+            // =============================================
+
+            let enviando =
+                false;
+
+
+            formulario.addEventListener(
+                "submit",
+                function (event) {
+
+                    // =====================================
+                    // FECHA
+                    // =====================================
+
+                    if (!fechaSeguimiento.value) {
+
+                        event.preventDefault();
+
+                        mostrarMensajeFecha(
+                            "Debe seleccionar una fecha."
+                        );
+
+                        return;
+                    }
+
+
+                    // =====================================
+                    // HORARIO
+                    // =====================================
+
+                    if (!horarioSelect.value) {
+
+                        event.preventDefault();
+
+                        mostrarMensajeHorarios(
+                            "Debe seleccionar un horario disponible."
+                        );
+
+                        return;
+                    }
+
+
+                    // =====================================
+                    // VALIDACIÓN HTML
+                    // =====================================
+
+                    if (!formulario.checkValidity()) {
+
+                        return;
+                    }
+
+
+                    // =====================================
+                    // DOBLE ENVÍO
+                    // =====================================
+
+                    if (enviando) {
+
+                        event.preventDefault();
+
+                        return;
+                    }
+
+
+                    enviando =
+                        true;
+
+                    botonAgendar.disabled =
+                        true;
+
+                    botonAgendar.textContent =
+                        "Agendando...";
+                }
+            );
+
+
+            // =============================================
+            // LIMPIAR HORARIO
+            // =============================================
+
+            function limpiarHorario() {
+
+                horarioSelect.innerHTML =
+                    '<option value="">Primero seleccione una fecha</option>';
+
+                horarioSelect.disabled =
+                    true;
+
+                botonAgendar.disabled =
+                    true;
+            }
+
+
+            // =============================================
+            // MOSTRAR ERROR DE FECHA
+            // =============================================
+
+            function mostrarMensajeFecha(
+                mensaje
+            ) {
+
+                if (!mensajeFecha) {
+
+                    return;
+                }
+
+
+                mensajeFecha.textContent =
+                    mensaje;
+
+                mensajeFecha.style.display =
+                    "block";
+            }
+
+
+            // =============================================
+            // OCULTAR ERROR DE FECHA
+            // =============================================
+
+            function ocultarMensajeFecha() {
+
+                if (!mensajeFecha) {
+
+                    return;
+                }
+
+
+                mensajeFecha.textContent =
+                    "";
+
+                mensajeFecha.style.display =
+                    "none";
+            }
+
+
+            // =============================================
+            // MOSTRAR MENSAJE DE HORARIOS
+            // =============================================
+
+            function mostrarMensajeHorarios(
+                mensaje
+            ) {
+
+                if (!mensajeHorarios) {
+
+                    return;
+                }
+
+
+                mensajeHorarios.textContent =
+                    "⚠ " + mensaje;
+
+                mensajeHorarios.style.display =
+                    "block";
+            }
+
+
+            // =============================================
+            // OCULTAR MENSAJE DE HORARIOS
+            // =============================================
+
+            function ocultarMensajeHorarios() {
+
+                if (!mensajeHorarios) {
+
+                    return;
+                }
+
+
+                mensajeHorarios.textContent =
+                    "";
+
+                mensajeHorarios.style.display =
+                    "none";
+            }
+
+
+            // =============================================
+            // CONVERTIR FECHA A YYYY-MM-DD
+            // =============================================
+
+            function convertirFechaISO(
+                fecha
+            ) {
+
+                const anio =
+                    fecha.getFullYear();
+
+                const mes =
+                    String(
+                        fecha.getMonth() + 1
+                    ).padStart(
+                        2,
+                        "0"
+                    );
+
+                const dia =
+                    String(
+                        fecha.getDate()
+                    ).padStart(
+                        2,
+                        "0"
+                    );
+
+
+                return anio
+                    + "-"
+                    + mes
+                    + "-"
+                    + dia;
+            }
+
+
+            // =============================================
+            // FORMATEAR HORA
+            // =============================================
+
+            function formatearHora(
+                hora
+            ) {
+
+                if (!hora) {
+
+                    return "";
+                }
+
+
+                /*
+                 * El backend puede devolver:
+                 *
+                 * 07:00
+                 *
+                 * o:
+                 *
+                 * 07:00:00
+                 *
+                 * Para pantalla utilizamos HH:mm.
+                 */
+
+                return String(
+                    hora
+                ).substring(
+                    0,
+                    5
+                );
+            }
+        }
+    );
+
+</script>
+
+
+</body>
+</html>

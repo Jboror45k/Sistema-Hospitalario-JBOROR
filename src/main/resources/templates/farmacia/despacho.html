@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Despacho de Medicamentos | Sistema Hospitalario Jboror
+    </title>
+
+
+    <!-- =====================================================
+         ESTILOS GENERALES DEL PORTAL
+         ===================================================== -->
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+
+    <!-- =====================================================
+         ESTILOS DEL MÓDULO
+         ===================================================== -->
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f8fb;
+            color: #17324d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+
+        /* =================================================
+           ENCABEZADO
+           ================================================= */
+
+        .acciones-farmacia {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .datos-farmaceutico {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+            color: #52697f;
+            font-size: 13px;
+            line-height: 1.35;
+        }
+
+        .datos-farmaceutico strong {
+            color: #17324d;
+            font-size: 14px;
+        }
+
+        .boton-cerrar {
+            padding: 11px 17px;
+
+            border: 1px solid #17324d;
+            border-radius: 9px;
+
+            background: #ffffff;
+            color: #17324d;
+
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+
+            transition:
+                    background 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .boton-cerrar:hover {
+            background: #17324d;
+            color: #ffffff;
+        }
+
+
+        /* =================================================
+           CONTENIDO
+           ================================================= */
+
+        .contenido-despacho {
+            width: calc(100% - 40px);
+            max-width: 1180px;
+
+            margin: 0 auto;
+
+            padding: 35px 0 60px;
+        }
+
+
+        /* =================================================
+           NAVEGACIÓN
+           ================================================= */
+
+        .barra-regreso {
+            margin-bottom: 18px;
+        }
+
+        .boton-regresar {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            color: #24577e;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .boton-regresar:hover {
+            text-decoration: underline;
+        }
+
+
+        /* =================================================
+           CABECERA
+           ================================================= */
+
+        .cabecera-despacho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+
+            margin-bottom: 27px;
+            padding: 30px 34px;
+
+            border-radius: 18px;
+
+            background:
+                    linear-gradient(
+                            135deg,
+                            #17324d,
+                            #24577e
+                    );
+
+            color: #ffffff;
+
+            box-shadow:
+                    0 10px 30px rgba(23, 50, 77, 0.14);
+        }
+
+        .cabecera-despacho h1 {
+            margin: 6px 0 10px;
+            font-size: 30px;
+        }
+
+        .cabecera-despacho p {
+            margin: 0;
+
+            color: #dbe8f1;
+
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .etiqueta-cu {
+            display: inline-block;
+
+            padding: 6px 12px;
+
+            border-radius: 20px;
+
+            background:
+                    rgba(255, 255, 255, 0.13);
+
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .icono-despacho {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 105px;
+            height: 105px;
+            min-width: 105px;
+
+            border-radius: 50%;
+
+            background:
+                    rgba(255, 255, 255, 0.10);
+
+            font-size: 47px;
+        }
+
+
+        /* =================================================
+           TARJETAS
+           ================================================= */
+
+        .tarjeta {
+            margin-bottom: 25px;
+            padding: 26px;
+
+            border: 1px solid #e0e9ef;
+            border-radius: 17px;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 7px 24px rgba(23, 50, 77, 0.05);
+        }
+
+        .titulo-seccion {
+            margin-bottom: 19px;
+        }
+
+        .titulo-seccion span {
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #2d789f;
+
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .titulo-seccion h2 {
+            margin: 0;
+
+            color: #17324d;
+
+            font-size: 22px;
+        }
+
+        .titulo-seccion p {
+            margin: 7px 0 0;
+
+            color: #718495;
+
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+
+        /* =================================================
+           INFORMACIÓN DE RECETA
+           ================================================= */
+
+        .datos-receta {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(4, minmax(0, 1fr));
+
+            gap: 14px;
+        }
+
+        .dato-receta {
+            padding: 16px;
+
+            border: 1px solid #e4ebf0;
+            border-radius: 12px;
+
+            background: #f9fbfd;
+        }
+
+        .dato-receta span {
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #7b8e9e;
+
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .dato-receta strong {
+            color: #17324d;
+
+            font-size: 14px;
+        }
+
+
+        /* =================================================
+           MEDICAMENTOS
+           ================================================= */
+
+        .medicamento-despacho {
+            margin-bottom: 18px;
+            padding: 22px;
+
+            border: 1px solid #dde7ee;
+            border-radius: 14px;
+
+            background: #ffffff;
+        }
+
+        .medicamento-despacho:last-child {
+            margin-bottom: 0;
+        }
+
+        .cabecera-medicamento {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+
+            border-bottom: 1px solid #edf1f4;
+        }
+
+        .nombre-medicamento {
+            margin: 0 0 5px;
+
+            color: #17324d;
+
+            font-size: 17px;
+        }
+
+        .detalle-clinico {
+            margin: 3px 0;
+
+            color: #708496;
+
+            font-size: 12px;
+        }
+
+        .cantidad-prescrita {
+            padding: 7px 11px;
+
+            border-radius: 20px;
+
+            background: #eaf3f8;
+            color: #24577e;
+
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+
+        /* =================================================
+           FORMULARIO
+           ================================================= */
+
+        .grid-campos {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 16px;
+        }
+
+        .grupo-campo {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .grupo-campo-completo {
+            grid-column: 1 / -1;
+        }
+
+        .grupo-campo label {
+            color: #405d73;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .campo {
+            width: 100%;
+
+            padding: 11px 12px;
+
+            border: 1px solid #ccd9e3;
+            border-radius: 8px;
+
+            background: #ffffff;
+            color: #17324d;
+
+            font-size: 13px;
+
+            outline: none;
+        }
+
+        .campo:focus {
+            border-color: #2d789f;
+
+            box-shadow:
+                    0 0 0 3px rgba(45, 120, 159, 0.09);
+        }
+
+        textarea.campo {
+            min-height: 82px;
+            resize: vertical;
+        }
+
+        .texto-ayuda {
+            color: #8294a3;
+
+            font-size: 11px;
+        }
+
+        .stock-info {
+            margin-top: 6px;
+
+            color: #62798b;
+
+            font-size: 11px;
+        }
+
+
+        /* =================================================
+           CONTROLADO
+           ================================================= */
+
+        .advertencia-controlado {
+            margin-top: 8px;
+            padding: 9px 11px;
+
+            border-radius: 8px;
+
+            background: #fff5dc;
+            color: #805c17;
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+
+        /* =================================================
+           OBSERVACIONES
+           ================================================= */
+
+        .campo-observaciones {
+            min-height: 95px;
+        }
+
+
+        /* =================================================
+           RESUMEN TOTAL
+           ================================================= */
+
+        .resumen-final {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+
+            padding: 25px 28px;
+
+            border-radius: 16px;
+
+            background: #edf5f9;
+            border: 1px solid #d5e5ee;
+        }
+
+        .texto-total span {
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #61798c;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .texto-total strong {
+            color: #17324d;
+
+            font-size: 28px;
+        }
+
+        .acciones-finales {
+            display: flex;
+            gap: 10px;
+        }
+
+        .boton-cancelar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 12px 20px;
+
+            border: 1px solid #b9c8d3;
+            border-radius: 9px;
+
+            background: #ffffff;
+            color: #526b7f;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .boton-confirmar {
+            padding: 12px 22px;
+
+            border: none;
+            border-radius: 9px;
+
+            background: #17324d;
+            color: #ffffff;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            cursor: pointer;
+
+            transition:
+                    background 0.2s ease,
+                    transform 0.2s ease;
+        }
+
+        .boton-confirmar:hover {
+            background: #24577e;
+            transform: translateY(-1px);
+        }
+
+
+        /* =================================================
+           ERROR
+           ================================================= */
+
+        .mensaje-error {
+            margin-bottom: 22px;
+            padding: 14px 17px;
+
+            border: 1px solid #ecc0c3;
+            border-radius: 11px;
+
+            background: #fff0f1;
+            color: #8b2e35;
+
+            font-size: 13px;
+        }
+
+
+        /* =================================================
+           RESPONSIVE
+           ================================================= */
+
+        @media (max-width: 900px) {
+
+            .datos-receta {
+                grid-template-columns:
+                        repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+
+        @media (max-width: 750px) {
+
+            .datos-farmaceutico {
+                display: none;
+            }
+
+            .contenido-despacho {
+                width: calc(100% - 24px);
+            }
+
+            .cabecera-despacho {
+                padding: 24px 22px;
+            }
+
+            .cabecera-despacho h1 {
+                font-size: 25px;
+            }
+
+            .icono-despacho {
+                display: none;
+            }
+
+            .datos-receta,
+            .grid-campos {
+                grid-template-columns: 1fr;
+            }
+
+            .grupo-campo-completo {
+                grid-column: auto;
+            }
+
+            .resumen-final {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .acciones-finales {
+                flex-direction: column;
+            }
+
+            .boton-cancelar,
+            .boton-confirmar {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+
+        <a class="marca"
+           th:href="@{/farmacia}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <nav class="menu-principal"
+             aria-label="Farmacia">
+
+            <a th:href="@{/farmacia}">
+                Farmacia
+            </a>
+
+        </nav>
+
+
+        <div class="acciones-farmacia">
+
+            <div class="datos-farmaceutico">
+
+                <span>
+                    Farmacéutico
+                </span>
+
+                <strong
+                        th:text="${nombreUsuario != null
+                        ? nombreUsuario
+                        : 'Usuario'}">
+
+                    Usuario
+
+                </strong>
+
+                <span
+                        th:text="${nombreSucursal != null
+                        ? nombreSucursal
+                        : 'Sucursal'}">
+
+                    Sucursal
+
+                </span>
+
+            </div>
+
+
+            <a th:href="@{/logout}"
+               class="boton-cerrar">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO
+     ===================================================== -->
+
+<main class="contenido-despacho">
+
+
+    <!-- =================================================
+         REGRESAR
+         ================================================= -->
+
+    <div class="barra-regreso">
+
+        <a th:href="@{/farmacia}"
+           class="boton-regresar">
+
+            ← Volver a Farmacia
+
+        </a>
+
+    </div>
+
+
+    <!-- =================================================
+         CABECERA
+         ================================================= -->
+
+    <section class="cabecera-despacho">
+
+        <div>
+
+            <span class="etiqueta-cu">
+                CU-11 · Farmacia Hospitalaria
+            </span>
+
+
+            <h1>
+                Preparar Despacho
+            </h1>
+
+
+            <p>
+                Verifique la prescripción, existencias y cantidades
+                antes de confirmar la entrega de medicamentos.
+            </p>
+
+        </div>
+
+
+        <div class="icono-despacho"
+             aria-hidden="true">
+
+            ⚕
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         ERROR
+         ================================================= -->
+
+    <div th:if="${error}"
+         class="mensaje-error">
+
+        <strong>
+            !
+        </strong>
+
+        <span th:text="${error}">
+            Ocurrió un error.
+        </span>
+
+    </div>
+
+
+    <!-- =================================================
+         INFORMACIÓN DE LA RECETA
+         ================================================= -->
+
+    <section class="tarjeta">
+
+        <div class="titulo-seccion">
+
+            <span>
+                Prescripción médica
+            </span>
+
+            <h2>
+                Información de la receta
+            </h2>
+
+            <p>
+                Confirme los datos antes de proceder con el despacho.
+            </p>
+
+        </div>
+
+
+        <div class="datos-receta">
+
+
+            <div class="dato-receta">
+
+                <span>
+                    ID receta
+                </span>
+
+                <strong
+                        th:text="${receta.idRecetaMedica}">
+                    1
+                </strong>
+
+            </div>
+
+
+            <div class="dato-receta">
+
+                <span>
+                    Número
+                </span>
+
+                <strong
+                        th:text="${receta.numeroReceta}">
+                    REC-001
+                </strong>
+
+            </div>
+
+
+            <div class="dato-receta">
+
+                <span>
+                    Fecha de emisión
+                </span>
+
+                <strong
+                        th:text="${receta.fechaHoraCreacion != null
+                        ? #temporals.format(
+                            receta.fechaHoraCreacion,
+                            'dd/MM/yyyy HH:mm'
+                          )
+                        : '-'}">
+
+                    01/01/2026
+
+                </strong>
+
+            </div>
+
+
+            <div class="dato-receta">
+
+                <span>
+                    Estado
+                </span>
+
+                <strong
+                        th:text="${receta.estado}">
+                    PENDIENTE
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         FORMULARIO DE DESPACHO
+         ================================================= -->
+
+    <form th:action="@{/farmacia/confirmar}"
+          method="post"
+          id="formDespacho">
+
+
+        <!-- =================================================
+             ID RECETA
+             ================================================= -->
+
+        <input type="hidden"
+               name="idReceta"
+               th:value="${receta.idRecetaMedica}">
+
+
+        <!-- =================================================
+             MEDICAMENTOS
+             ================================================= -->
+
+        <section class="tarjeta">
+
+            <div class="titulo-seccion">
+
+                <span>
+                    Medicamentos
+                </span>
+
+                <h2>
+                    Detalle del despacho
+                </h2>
+
+                <p>
+                    Registre la cantidad realmente entregada.
+                    También puede indicar si el paciente no adquiere
+                    un medicamento o si existe una sustitución.
+                </p>
+
+            </div>
+
+
+            <!-- =================================================
+                 RECORRER DETALLES
+                 ================================================= -->
+
+            <article class="medicamento-despacho"
+                     th:each="detalle, estadoDetalle : ${detalles}">
+
+
+                <!-- =============================================
+                     ID DETALLE ORIGINAL
+                     ============================================= -->
+
+                <input type="hidden"
+                       name="idDetalleReceta"
+                       th:value="${detalle.idDetalleRecetaMedica}">
+
+
+                <!-- =============================================
+                     CABECERA DEL MEDICAMENTO
+                     ============================================= -->
+
+                <div class="cabecera-medicamento">
+
+                    <div>
+
+                        <h3 class="nombre-medicamento"
+                            th:text="${detalle.medicamento}">
+
+                            Medicamento
+
+                        </h3>
+
+
+                        <p class="detalle-clinico">
+
+                            <strong>
+                                Dosis:
+                            </strong>
+
+                            <span th:text="${detalle.dosis}">
+                                -
+                            </span>
+
+                        </p>
+
+
+                        <p class="detalle-clinico">
+
+                            <strong>
+                                Frecuencia:
+                            </strong>
+
+                            <span th:text="${detalle.frecuencia}">
+                                -
+                            </span>
+
+                        </p>
+
+
+                        <p class="detalle-clinico">
+
+                            <strong>
+                                Duración:
+                            </strong>
+
+                            <span th:text="${detalle.duracion}">
+                                -
+                            </span>
+
+                        </p>
+
+
+                        <p class="detalle-clinico"
+                           th:if="${detalle.indicaciones != null
+                           and !detalle.indicaciones.isBlank()}">
+
+                            <strong>
+                                Indicaciones:
+                            </strong>
+
+                            <span th:text="${detalle.indicaciones}">
+                                -
+                            </span>
+
+                        </p>
+
+                    </div>
+
+
+                    <span class="cantidad-prescrita">
+
+                        Prescrito:
+
+                        <strong th:text="${detalle.cantidad}">
+                            0
+                        </strong>
+
+                    </span>
+
+                </div>
+
+
+                <!-- =============================================
+                     CAMPOS
+                     ============================================= -->
+
+                <div class="grid-campos">
+
+
+                    <!-- =========================================
+                         ADQUIRIDO
+                         ========================================= -->
+
+                    <div class="grupo-campo">
+
+                        <label>
+                            ¿El paciente adquiere este medicamento?
+                        </label>
+
+
+                        <select name="adquirido"
+                                class="campo campo-adquirido"
+                                required>
+
+                            <option value="true"
+                                    selected>
+                                Sí
+                            </option>
+
+                            <option value="false">
+                                No
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         CANTIDAD ENTREGADA
+                         ========================================= -->
+
+                    <div class="grupo-campo">
+
+                        <label>
+                            Cantidad a entregar
+                        </label>
+
+
+                        <input type="number"
+                               name="cantidadEntregada"
+                               class="campo campo-cantidad"
+                               min="0"
+                               th:max="${detalle.cantidad}"
+                               th:value="${detalle.cantidad}"
+                               required>
+
+
+                        <span class="texto-ayuda">
+
+                            Máximo prescrito:
+
+                            <strong
+                                    th:text="${detalle.cantidad}">
+                                0
+                            </strong>
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         MEDICAMENTO ENTREGADO
+                         ========================================= -->
+
+                    <div class="grupo-campo">
+
+                        <label>
+                            Medicamento a entregar
+                        </label>
+
+
+                        <select name="idMedicamentoEntregado"
+                                class="campo campo-medicamento"
+                                required>
+
+
+                            <option th:each="item : ${inventario}"
+
+                                    th:value="${item.medicamento.idMedicamento}"
+
+                                    th:selected="${detalle.medicamentoCatalogo != null
+                                    and detalle.medicamentoCatalogo.idMedicamento
+                                    == item.medicamento.idMedicamento}"
+
+                                    th:attr="
+                                    data-precio=${item.medicamento.precio},
+                                    data-stock=${item.stockActual},
+                                    data-controlado=${item.medicamento.controlado}"
+
+                                    th:text="${item.medicamento.nombreMedicamento
+                                    + ' | Stock: '
+                                    + item.stockActual
+                                    + ' | Q '
+                                    + #numbers.formatDecimal(
+                                        item.medicamento.precio,
+                                        1,
+                                        2
+                                      )}">
+
+                                Medicamento
+
+                            </option>
+
+                        </select>
+
+
+                        <span class="stock-info">
+                            El precio y stock se volverán a validar
+                            en el servidor al confirmar.
+                        </span>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         SUSTITUCIÓN
+                         ========================================= -->
+
+                    <div class="grupo-campo">
+
+                        <label>
+                            ¿Es una sustitución?
+                        </label>
+
+
+                        <select name="sustituido"
+                                class="campo campo-sustituido"
+                                required>
+
+                            <option value="false"
+                                    selected>
+                                No
+                            </option>
+
+                            <option value="true">
+                                Sí
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         MOTIVO SUSTITUCIÓN
+                         ========================================= -->
+
+                    <div class="grupo-campo grupo-campo-completo">
+
+                        <label>
+                            Motivo de sustitución
+                        </label>
+
+
+                        <textarea name="motivoSustitucion"
+                                  class="campo campo-motivo"
+                                  maxlength="1000"
+                                  placeholder="Obligatorio únicamente si se entrega un medicamento diferente al prescrito."></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =============================================
+                     MEDICAMENTO CONTROLADO
+                     ============================================= -->
+
+                <div class="advertencia-controlado"
+                     th:if="${detalle.medicamentoCatalogo != null
+                     and detalle.medicamentoCatalogo.controlado}">
+
+                    ⚠ El medicamento prescrito está clasificado
+                    como controlado. La autorización adicional será
+                    validada según las reglas de Farmacia.
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- =================================================
+             OBSERVACIONES
+             ================================================= -->
+
+        <section class="tarjeta">
+
+            <div class="titulo-seccion">
+
+                <span>
+                    Información adicional
+                </span>
+
+                <h2>
+                    Observaciones
+                </h2>
+
+                <p>
+                    Registre cualquier observación relevante
+                    relacionada con el despacho.
+                </p>
+
+            </div>
+
+
+            <textarea name="observaciones"
+                      class="campo campo-observaciones"
+                      maxlength="1000"
+                      placeholder="Observaciones del despacho..."></textarea>
+
+        </section>
+
+
+        <!-- =================================================
+             RESUMEN
+             ================================================= -->
+
+        <section class="resumen-final">
+
+            <div class="texto-total">
+
+                <span>
+                    Total estimado
+                </span>
+
+                <strong id="totalVisual">
+                    Q 0.00
+                </strong>
+
+
+                <div class="texto-ayuda">
+
+                    El total definitivo será recalculado
+                    por el servidor al confirmar.
+
+                </div>
+
+            </div>
+
+
+            <div class="acciones-finales">
+
+
+                <a th:href="@{/farmacia}"
+                   class="boton-cancelar">
+
+                    Cancelar
+
+                </a>
+
+
+                <button type="submit"
+                        class="boton-confirmar"
+                        id="botonConfirmar">
+
+                    Confirmar despacho
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </form>
+
+</main>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+     ===================================================== -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const formulario =
+                document.getElementById("formDespacho");
+
+            const filas =
+                document.querySelectorAll(
+                    ".medicamento-despacho"
+                );
+
+            const totalVisual =
+                document.getElementById(
+                    "totalVisual"
+                );
+
+
+            // =================================================
+            // ACTUALIZAR TOTAL VISUAL
+            // =================================================
+
+            function actualizarTotal() {
+
+                let total = 0;
+
+
+                filas.forEach(function (fila) {
+
+                    const adquirido =
+                        fila.querySelector(
+                            ".campo-adquirido"
+                        );
+
+                    const cantidad =
+                        fila.querySelector(
+                            ".campo-cantidad"
+                        );
+
+                    const medicamento =
+                        fila.querySelector(
+                            ".campo-medicamento"
+                        );
+
+
+                    if (
+                        !adquirido
+                        ||
+                        !cantidad
+                        ||
+                        !medicamento
+                    ) {
+
+                        return;
+                    }
+
+
+                    if (adquirido.value === "false") {
+
+                        return;
+                    }
+
+
+                    const opcion =
+                        medicamento.options[
+                            medicamento.selectedIndex
+                            ];
+
+
+                    if (!opcion) {
+
+                        return;
+                    }
+
+
+                    const precio =
+                        Number(
+                            opcion.dataset.precio || 0
+                        );
+
+
+                    const unidades =
+                        Number(
+                            cantidad.value || 0
+                        );
+
+
+                    if (
+                        precio >= 0
+                        &&
+                        unidades > 0
+                    ) {
+
+                        total +=
+                            precio * unidades;
+                    }
+
+                });
+
+
+                totalVisual.textContent =
+                    "Q "
+                    + total.toFixed(2);
+            }
+
+
+            // =================================================
+            // CONFIGURAR CADA MEDICAMENTO
+            // =================================================
+
+            filas.forEach(function (fila) {
+
+                const adquirido =
+                    fila.querySelector(
+                        ".campo-adquirido"
+                    );
+
+                const cantidad =
+                    fila.querySelector(
+                        ".campo-cantidad"
+                    );
+
+                const medicamento =
+                    fila.querySelector(
+                        ".campo-medicamento"
+                    );
+
+                const sustituido =
+                    fila.querySelector(
+                        ".campo-sustituido"
+                    );
+
+                const motivo =
+                    fila.querySelector(
+                        ".campo-motivo"
+                    );
+
+
+                // =============================================
+                // ADQUIRIDO / NO ADQUIRIDO
+                // =============================================
+
+                function actualizarAdquirido() {
+
+                    if (adquirido.value === "false") {
+
+                        cantidad.value = "0";
+
+                        cantidad.readOnly = true;
+
+                        sustituido.value = "false";
+
+                        sustituido.disabled = true;
+
+                        motivo.value = "";
+
+                        motivo.disabled = true;
+
+                    } else {
+
+                        cantidad.readOnly = false;
+
+                        sustituido.disabled = false;
+
+                        motivo.disabled = false;
+
+
+                        /*
+                         * Si vuelve a marcar adquirido y quedó
+                         * cantidad 0, asignamos 1 únicamente como
+                         * ayuda visual. El servidor seguirá
+                         * validando la cantidad definitiva.
+                         */
+
+                        if (
+                            Number(cantidad.value) <= 0
+                        ) {
+
+                            cantidad.value = "1";
+                        }
+                    }
+
+
+                    actualizarTotal();
+                }
+
+
+                adquirido.addEventListener(
+                    "change",
+                    actualizarAdquirido
+                );
+
+
+                // =============================================
+                // SUSTITUCIÓN
+                // =============================================
+
+                function actualizarSustitucion() {
+
+                    if (
+                        sustituido.value === "true"
+                    ) {
+
+                        motivo.required = true;
+
+                    } else {
+
+                        motivo.required = false;
+
+                        motivo.value = "";
+                    }
+                }
+
+
+                sustituido.addEventListener(
+                    "change",
+                    actualizarSustitucion
+                );
+
+
+                // =============================================
+                // TOTAL
+                // =============================================
+
+                cantidad.addEventListener(
+                    "input",
+                    actualizarTotal
+                );
+
+                medicamento.addEventListener(
+                    "change",
+                    actualizarTotal
+                );
+
+
+                actualizarAdquirido();
+
+                actualizarSustitucion();
+            });
+
+
+            // =================================================
+            // ANTES DE ENVIAR
+            // =================================================
+            //
+            // Los select deshabilitados NO se envían.
+            //
+            // Por eso, antes de enviar, se vuelven a habilitar
+            // para conservar la alineación de las List<Boolean>
+            // esperadas por FarmaciaController.
+            //
+            // =================================================
+
+            formulario.addEventListener(
+                "submit",
+                function () {
+
+                    filas.forEach(function (fila) {
+
+                        const adquirido =
+                            fila.querySelector(
+                                ".campo-adquirido"
+                            );
+
+                        const sustituido =
+                            fila.querySelector(
+                                ".campo-sustituido"
+                            );
+
+                        const motivo =
+                            fila.querySelector(
+                                ".campo-motivo"
+                            );
+
+
+                        if (
+                            adquirido.value === "false"
+                        ) {
+
+                            sustituido.value =
+                                "false";
+
+                            /*
+                             * IMPORTANTE:
+                             *
+                             * Necesitamos enviar siempre un valor para
+                             * motivoSustitucion, aunque no aplique.
+                             *
+                             * Esto mantiene todas las listas con la
+                             * misma cantidad de elementos.
+                             */
+                            motivo.value =
+                                "NO_APLICA";
+                        }
+
+
+                        /*
+                         * Si NO hay sustitución y el motivo está vacío,
+                         * enviamos un valor auxiliar.
+                         *
+                         * El Service no lo guarda porque cuando no existe
+                         * sustitución coloca motivoSustitucion = null.
+                         */
+                        if (
+                            sustituido.value === "false"
+                            &&
+                            motivo.value.trim() === ""
+                        ) {
+
+                            motivo.value =
+                                "NO_APLICA";
+                        }
+
+
+                        /*
+                         * Los controles disabled no se envían.
+                         * Siempre los habilitamos antes del POST.
+                         */
+                        sustituido.disabled =
+                            false;
+
+                        motivo.disabled =
+                            false;
+                    });
+
+                }
+            );
+
+
+            actualizarTotal();
+        }
+    );
+
+</script>
+
+
+</body>
+</html>

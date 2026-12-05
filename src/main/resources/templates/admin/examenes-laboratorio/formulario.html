@@ -1,0 +1,727 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Exámenes de Laboratorio | Hospital Jboror</title>
+
+    <!-- Diseño principal del portal -->
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --azul: #17324d;
+            --turquesa: #0c969d;
+            --fondo: #f3f8fa;
+            --borde: #e0eaed;
+        }
+
+        body {
+            background: var(--fondo);
+            color: var(--azul);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* =========================================
+           ENCABEZADO INSTITUCIONAL
+           ========================================= */
+
+        .encabezado-admin {
+            background: white;
+            border-bottom: 1px solid var(--borde);
+            box-shadow: 0 3px 15px rgba(23, 50, 77, 0.05);
+        }
+
+        .barra-admin {
+            max-width: 950px;
+            min-height: 85px;
+            margin: auto;
+            padding: 15px 20px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .marca-admin {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--azul);
+            text-decoration: none;
+        }
+
+        .marca-admin:hover {
+            color: var(--azul);
+        }
+
+        .logo-admin {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--turquesa);
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .nombre-admin span {
+            display: block;
+            color: #607689;
+            font-size: 12px;
+        }
+
+        .nombre-admin strong {
+            display: block;
+            font-size: 21px;
+        }
+
+        /* =========================================
+           CONTENIDO PRINCIPAL
+           ========================================= */
+
+        .contenido-admin {
+            max-width: 950px;
+            margin: 38px auto 75px;
+            padding: 0 20px;
+        }
+
+        .etiqueta {
+            font-size: 12px;
+            color: var(--turquesa);
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .titulo-pagina {
+            color: var(--azul);
+            font-size: clamp(26px, 4vw, 34px);
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .descripcion-pagina {
+            color: #607689;
+            margin-bottom: 28px;
+        }
+
+        /* =========================================
+           TARJETA PRINCIPAL
+           ========================================= */
+
+        .tarjeta-admin {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 17px;
+            box-shadow: 0 8px 24px rgba(20, 84, 105, 0.06);
+            overflow: hidden;
+        }
+
+        .tarjeta-cabecera {
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .tarjeta-cabecera h2 {
+            font-size: 20px;
+            color: var(--azul);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .tarjeta-cuerpo {
+            padding: 28px;
+        }
+
+        .form-label {
+            color: var(--azul);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .form-control,
+        .form-select {
+            border-color: #cbdde2;
+            border-radius: 9px;
+            padding: 12px 14px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--turquesa);
+            box-shadow: 0 0 0 3px rgba(12, 150, 157, .12);
+        }
+
+        .texto-ayuda {
+            color: #718498;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .campo-obligatorio {
+            color: #dc3545;
+            font-weight: 700;
+        }
+
+        .seccion-formulario {
+            color: var(--turquesa);
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        /* =========================================
+           BOTONES
+           ========================================= */
+
+        .boton-principal,
+        .boton-secundario {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .boton-principal {
+            background: var(--turquesa);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .boton-principal:hover {
+            background: #087f85;
+            color: white;
+        }
+
+        .boton-secundario {
+            background: white;
+            color: var(--azul);
+            border: 1px solid #cbdde2;
+        }
+
+        .boton-secundario:hover {
+            background: #edf8fa;
+            color: var(--azul);
+        }
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        /* =========================================
+           PIE DE PÁGINA
+           ========================================= */
+
+        .pie-admin {
+            background: white;
+            border-top: 1px solid var(--borde);
+            padding: 25px 15px;
+            text-align: center;
+            color: #718498;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .contenido-admin {
+                padding: 0 14px;
+                margin-top: 25px;
+            }
+
+            .tarjeta-cabecera,
+            .tarjeta-cuerpo {
+                padding: 20px;
+            }
+
+            .acciones-formulario {
+                justify-content: stretch;
+            }
+
+            .acciones-formulario a,
+            .acciones-formulario button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO - SISTEMA HOSPITALARIO JBOROR
+     ===================================================== -->
+
+<header class="encabezado-admin">
+
+    <div class="barra-admin">
+
+        <a th:href="@{/admin/catalogos}"
+           class="marca-admin">
+
+            <div class="logo-admin">✚</div>
+
+            <div class="nombre-admin">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <a th:href="@{/admin/examenes-laboratorio}"
+           class="boton-secundario">
+
+            <i class="bi bi-arrow-left"></i>
+            Regresar a Exámenes
+
+        </a>
+
+    </div>
+
+</header>
+
+<!-- =====================================================
+     CU-14 - FORMULARIO DE EXÁMENES DE LABORATORIO
+     ===================================================== -->
+
+<main class="contenido-admin">
+
+    <span class="etiqueta">
+        CU-14 · Mantenimiento de Catálogos
+    </span>
+
+    <h1 class="titulo-pagina"
+        th:text="${modoEdicion}
+                 ? 'Editar examen de laboratorio'
+                 : 'Nuevo examen de laboratorio'">
+        Nuevo examen de laboratorio
+    </h1>
+
+    <p class="descripcion-pagina"
+       th:text="${modoEdicion}
+                ? 'Actualiza la información del examen de laboratorio.'
+                : 'Registra un nuevo examen en el catálogo del hospital.'">
+        Registra o actualiza un examen.
+    </p>
+
+    <!-- =================================================
+         MENSAJES DE ERROR
+         ================================================= -->
+
+    <div th:if="${error != null}"
+         class="alert alert-danger"
+         role="alert">
+
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+        <span th:text="${error}"></span>
+
+    </div>
+
+    <!-- =================================================
+         TARJETA PRINCIPAL
+         ================================================= -->
+
+    <section class="tarjeta-admin">
+
+        <div class="tarjeta-cabecera">
+
+            <h2 th:text="${modoEdicion}
+                         ? 'Editar información del examen'
+                         : 'Información del nuevo examen'">
+                Información del examen
+            </h2>
+
+        </div>
+
+        <div class="tarjeta-cuerpo">
+
+            <!-- =================================================
+                 FORMULARIO CREAR / ACTUALIZAR
+                 ================================================= -->
+
+            <form method="post"
+                  th:action="${modoEdicion}
+                      ? @{/admin/examenes-laboratorio/actualizar/{id}(id=${examen.idExamenLaboratorio})}
+                      : @{/admin/examenes-laboratorio/guardar}">
+
+                <!-- CSRF, cuando esté disponible -->
+
+                <input th:if="${_csrf != null}"
+                       type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <!-- =================================================
+                     INFORMACIÓN GENERAL
+                     ================================================= -->
+
+                <div class="seccion-formulario">
+                    <i class="bi bi-clipboard2-pulse me-2"></i>
+                    Información general
+                </div>
+
+                <div class="row g-3 mb-4">
+
+                    <!-- CÓDIGO -->
+
+                    <div class="col-md-4">
+
+                        <label for="codigo"
+                               class="form-label">
+                            Código del examen
+                            <span class="campo-obligatorio">*</span>
+                        </label>
+
+                        <input type="text"
+                               id="codigo"
+                               name="codigo"
+                               class="form-control"
+                               maxlength="30"
+                               required
+                               autocomplete="off"
+                               placeholder="Ejemplo: HEM001"
+                               th:value="${codigoAnterior != null
+                                         ? codigoAnterior
+                                         : examen.codigo}">
+
+                        <div class="texto-ayuda">
+                            Obligatorio. Máximo 30 caracteres.
+                            El código debe ser único.
+                        </div>
+
+                    </div>
+
+                    <!-- NOMBRE -->
+
+                    <div class="col-md-8">
+
+                        <label for="nombre"
+                               class="form-label">
+                            Nombre del examen
+                            <span class="campo-obligatorio">*</span>
+                        </label>
+
+                        <input type="text"
+                               id="nombre"
+                               name="nombre"
+                               class="form-control"
+                               maxlength="200"
+                               required
+                               autocomplete="off"
+                               placeholder="Ejemplo: Hemograma completo"
+                               th:value="${nombreAnterior != null
+                                         ? nombreAnterior
+                                         : examen.nombre}">
+
+                        <div class="texto-ayuda">
+                            Obligatorio. Máximo 200 caracteres.
+                            No se permiten nombres activos duplicados.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- DESCRIPCIÓN -->
+
+                <div class="mb-4">
+
+                    <label for="descripcion"
+                           class="form-label">
+                        Descripción
+                    </label>
+
+                    <textarea id="descripcion"
+                              name="descripcion"
+                              class="form-control"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Descripción del examen, indicaciones o información adicional"
+                              th:text="${descripcionAnterior != null
+                                       ? descripcionAnterior
+                                       : examen.descripcion}"></textarea>
+
+                    <div class="texto-ayuda">
+                        Opcional. Máximo 500 caracteres.
+                    </div>
+
+                </div>
+
+                <!-- =================================================
+                     PRECIO Y LABORATORIO
+                     ================================================= -->
+
+                <div class="seccion-formulario">
+                    <i class="bi bi-cash-coin me-2"></i>
+                    Precio y laboratorio
+                </div>
+
+                <div class="row g-3 mb-4">
+
+                    <!-- PRECIO -->
+
+                    <div class="col-md-5">
+
+                        <label for="precio"
+                               class="form-label">
+                            Precio del examen (Q)
+                            <span class="campo-obligatorio">*</span>
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                Q
+                            </span>
+
+                            <input type="number"
+                                   id="precio"
+                                   name="precio"
+                                   class="form-control"
+                                   min="0.01"
+                                   max="99999999.99"
+                                   step="0.01"
+                                   required
+                                   placeholder="Ejemplo: 75.00"
+                                   th:value="${precioAnterior != null
+                                             ? precioAnterior
+                                             : examen.precio}">
+
+                        </div>
+
+                        <div class="texto-ayuda">
+                            Obligatorio. Debe ser mayor a cero.
+                            Máximo dos decimales.
+                        </div>
+
+                    </div>
+
+                    <!-- LABORATORIO -->
+
+                    <div class="col-md-7">
+
+                        <label for="idLaboratorio"
+                               class="form-label">
+                            Laboratorio
+                            <span class="campo-obligatorio">*</span>
+                        </label>
+
+                        <select id="idLaboratorio"
+                                name="idLaboratorio"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Seleccione un laboratorio...
+                            </option>
+
+                            <option th:each="laboratorio : ${laboratorios}"
+                                    th:value="${laboratorio.idLaboratorio}"
+                                    th:text="${laboratorio.nombre}"
+                                    th:selected="${laboratorioAnterior != null
+                                                  ? laboratorio.idLaboratorio == laboratorioAnterior
+                                                  : (examen.laboratorio != null
+                                                     and laboratorio.idLaboratorio == examen.laboratorio.idLaboratorio)}">
+                                Laboratorio Central
+                            </option>
+
+                        </select>
+
+                        <div class="texto-ayuda">
+                            Obligatorio. Solamente se muestran
+                            laboratorios activos.
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(laboratorios)}"
+                             class="text-danger small mt-2">
+
+                            No existen laboratorios activos disponibles.
+                            Debe registrar o activar uno antes de continuar.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- =================================================
+                     INFORMACIÓN DE RESULTADOS
+                     ================================================= -->
+
+                <div class="seccion-formulario">
+                    <i class="bi bi-activity me-2"></i>
+                    Datos de resultados
+                </div>
+
+                <div class="row g-3 mb-4">
+
+                    <!-- UNIDAD DE MEDIDA -->
+
+                    <div class="col-md-5">
+
+                        <label for="unidadMedida"
+                               class="form-label">
+                            Unidad de medida
+                        </label>
+
+                        <input type="text"
+                               id="unidadMedida"
+                               name="unidadMedida"
+                               class="form-control"
+                               maxlength="50"
+                               placeholder="Ejemplo: mg/dL"
+                               th:value="${unidadMedidaAnterior != null
+                                         ? unidadMedidaAnterior
+                                         : examen.unidadMedida}">
+
+                        <div class="texto-ayuda">
+                            Opcional. Máximo 50 caracteres.
+                            Ejemplo: mg/dL, g/dL, U/L.
+                        </div>
+
+                    </div>
+
+                    <!-- RANGO DE REFERENCIA -->
+
+                    <div class="col-md-7">
+
+                        <label for="rangoReferencia"
+                               class="form-label">
+                            Rango de referencia
+                        </label>
+
+                        <input type="text"
+                               id="rangoReferencia"
+                               name="rangoReferencia"
+                               class="form-control"
+                               maxlength="200"
+                               placeholder="Ejemplo: 70 - 100"
+                               th:value="${rangoReferenciaAnterior != null
+                                         ? rangoReferenciaAnterior
+                                         : examen.rangoReferencia}">
+
+                        <div class="texto-ayuda">
+                            Opcional. Se utiliza para interpretar
+                            los resultados de laboratorio del CU-09.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- =================================================
+                     ESTADO DEL EXAMEN
+                     ================================================= -->
+
+                <div th:if="${modoEdicion}"
+                     class="alert alert-light border">
+
+                    <strong>
+                        Estado actual:
+                    </strong>
+
+                    <span th:if="${examen.activo == true}"
+                          class="badge text-bg-success ms-2">
+                        Activo
+                    </span>
+
+                    <span th:if="${examen.activo != true}"
+                          class="badge text-bg-secondary ms-2">
+                        Inactivo
+                    </span>
+
+                    <p class="text-secondary small mt-2 mb-0">
+                        La activación y desactivación del examen
+                        se administran desde el listado.
+                    </p>
+
+                </div>
+
+                <!-- =================================================
+                     BOTONES DEL FORMULARIO
+                     ================================================= -->
+
+                <div class="acciones-formulario">
+
+                    <a th:href="@{/admin/examenes-laboratorio}"
+                       class="boton-secundario">
+
+                        <i class="bi bi-x-circle"></i>
+                        Cancelar
+
+                    </a>
+
+                    <button type="submit"
+                            class="boton-principal"
+                            th:disabled="${#lists.isEmpty(laboratorios)}">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <span th:text="${modoEdicion}
+                                       ? 'Guardar cambios'
+                                       : 'Registrar examen'">
+                            Registrar examen
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+
+<footer class="pie-admin">
+
+    © 2026 Sistema Hospitalario Jboror.
+    Todos los derechos reservados.
+
+    <div>
+        CU-14 · Mantenimiento de Catálogos
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

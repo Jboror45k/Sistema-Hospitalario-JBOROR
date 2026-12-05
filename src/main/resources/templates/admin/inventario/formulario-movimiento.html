@@ -1,0 +1,575 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Movimiento de Inventario | Hospital Jboror</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+
+    <style>
+        :root {
+            --principal: #0c969d;
+            --oscuro: #17324d;
+            --fondo: #f3f7fa;
+        }
+
+        body {
+            background: var(--fondo);
+            color: var(--oscuro);
+            font-family: Arial, sans-serif;
+        }
+
+        .barra-superior {
+            background: white;
+            border-bottom: 4px solid var(--principal);
+            box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        }
+
+        .marca-hospital {
+            color: var(--oscuro);
+            text-decoration: none;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .encabezado {
+            background: linear-gradient(120deg, #17324d, #0c969d);
+            color: white;
+            padding: 35px 0;
+        }
+
+        .encabezado h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+
+        .tarjeta {
+            background: white;
+            border: 1px solid #e4edf1;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(23,50,77,.06);
+        }
+
+        .btn-principal {
+            background: var(--principal);
+            border-color: var(--principal);
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn-principal:hover {
+            background: #087d84;
+            border-color: #087d84;
+            color: white;
+        }
+
+        .form-label {
+            font-weight: 600;
+        }
+
+        .obligatorio {
+            color: #dc3545;
+        }
+
+        .texto-ayuda {
+            color: #64748b;
+            font-size: .9rem;
+        }
+
+        .seccion-oculta {
+            display: none !important;
+        }
+
+        .pie-pagina {
+            color: #6c7885;
+            text-align: center;
+            padding: 25px 0;
+            font-size: .9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="barra-superior">
+    <div class="container py-3">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+
+            <a th:href="@{/admin/catalogos}"
+               class="marca-hospital">
+
+                <i class="bi bi-hospital-fill me-2"
+                   style="color:#0c969d;"></i>
+
+                Hospital Jboror
+            </a>
+
+            <a th:href="@{/admin/inventario}"
+               class="btn btn-outline-secondary btn-sm">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Volver al inventario
+            </a>
+
+        </div>
+    </div>
+</header>
+
+<section class="encabezado">
+    <div class="container">
+
+        <p class="mb-2">
+            <i class="bi bi-grid me-1"></i>
+            Administración / Inventario
+        </p>
+
+        <h1>
+            <i class="bi bi-arrow-left-right me-2"></i>
+            Registrar movimiento de inventario
+        </h1>
+
+        <p class="mb-0">
+            Control de entradas, salidas, transferencias
+            y ajustes de medicamentos por sucursal.
+        </p>
+
+    </div>
+</section>
+
+<main class="container py-4">
+
+    <!-- =================================================
+         MENSAJES
+         ================================================= -->
+
+    <div th:if="${error != null}"
+         class="alert alert-danger">
+
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${error}"></span>
+
+    </div>
+
+    <div th:if="${exito != null}"
+         class="alert alert-success">
+
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${exito}"></span>
+
+    </div>
+
+    <!-- =================================================
+         FORMULARIO
+         ================================================= -->
+
+    <section class="tarjeta p-4 p-md-5">
+
+        <h2 class="h5 fw-bold mb-4">
+            <i class="bi bi-clipboard-plus me-2"></i>
+            Datos del movimiento
+        </h2>
+
+        <form method="post"
+              th:action="@{/admin/inventario/movimiento/guardar}"
+              id="formularioMovimiento">
+
+            <div class="row g-4">
+
+                <!-- TIPO DE MOVIMIENTO -->
+
+                <div class="col-md-6">
+
+                    <label for="tipoMovimiento"
+                           class="form-label">
+
+                        Tipo de movimiento
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <select id="tipoMovimiento"
+                            name="tipoMovimiento"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Seleccione una opción
+                        </option>
+
+                        <option value="ENTRADA_COMPRA"
+                                th:selected="${tipoAnterior != null and tipoAnterior.name() == 'ENTRADA_COMPRA'}">
+                            Entrada por compra
+                        </option>
+
+                        <option value="SALIDA_AJUSTE"
+                                th:selected="${tipoAnterior != null and tipoAnterior.name() == 'SALIDA_AJUSTE'}">
+                            Salida por ajuste
+                        </option>
+
+                        <option value="TRANSFERENCIA"
+                                th:selected="${tipoAnterior != null and tipoAnterior.name() == 'TRANSFERENCIA'}">
+                            Transferencia entre sucursales
+                        </option>
+
+                        <option value="AJUSTE_INVENTARIO_FISICO"
+                                th:selected="${tipoAnterior != null and tipoAnterior.name() == 'AJUSTE_INVENTARIO_FISICO'}">
+                            Ajuste por inventario físico
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- MEDICAMENTO -->
+
+                <div class="col-md-6">
+
+                    <label for="idMedicamento"
+                           class="form-label">
+
+                        Medicamento
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <select id="idMedicamento"
+                            name="idMedicamento"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Seleccione un medicamento
+                        </option>
+
+                        <option th:each="medicamento : ${medicamentos}"
+                                th:value="${medicamento.idMedicamento}"
+                                th:text="${medicamento.nombreMedicamento}"
+                                th:selected="${medicamentoAnterior != null and medicamentoAnterior == medicamento.idMedicamento}">
+                            Medicamento
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- SUCURSAL ORIGEN / AFECTADA -->
+
+                <div class="col-md-6">
+
+                    <label for="idSucursalOrigen"
+                           class="form-label"
+                           id="etiquetaOrigen">
+
+                        Sucursal
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <select id="idSucursalOrigen"
+                            name="idSucursalOrigen"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            Seleccione una sucursal
+                        </option>
+
+                        <option th:each="sucursal : ${sucursales}"
+                                th:value="${sucursal.idSucursal}"
+                                th:text="${sucursal.nombreSucursal}"
+                                th:selected="${origenAnterior != null and origenAnterior == sucursal.idSucursal}">
+                            Sucursal
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- SUCURSAL DESTINO -->
+
+                <div class="col-md-6 seccion-oculta"
+                     id="contenedorDestino">
+
+                    <label for="idSucursalDestino"
+                           class="form-label">
+
+                        Sucursal destino
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <select id="idSucursalDestino"
+                            name="idSucursalDestino"
+                            class="form-select">
+
+                        <option value="">
+                            Seleccione la sucursal destino
+                        </option>
+
+                        <option th:each="sucursal : ${sucursales}"
+                                th:value="${sucursal.idSucursal}"
+                                th:text="${sucursal.nombreSucursal}"
+                                th:selected="${destinoAnterior != null and destinoAnterior == sucursal.idSucursal}">
+                            Sucursal
+                        </option>
+
+                    </select>
+
+                    <div class="texto-ayuda mt-1">
+                        Debe ser diferente de la sucursal origen.
+                    </div>
+
+                </div>
+
+                <!-- CANTIDAD -->
+
+                <div class="col-md-6 seccion-oculta"
+                     id="contenedorCantidad">
+
+                    <label for="cantidad"
+                           class="form-label">
+
+                        Cantidad de unidades
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <input type="number"
+                           id="cantidad"
+                           name="cantidad"
+                           class="form-control"
+                           min="1"
+                           max="2147483647"
+                           step="1"
+                           placeholder="Ejemplo: 50"
+                           th:value="${cantidadAnterior}">
+
+                    <div class="texto-ayuda mt-1">
+                        Ingrese una cantidad entera mayor a cero.
+                    </div>
+
+                </div>
+
+                <!-- NUEVO STOCK FÍSICO -->
+
+                <div class="col-md-6 seccion-oculta"
+                     id="contenedorNuevoStock">
+
+                    <label for="nuevoStock"
+                           class="form-label">
+
+                        Existencias contadas físicamente
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <input type="number"
+                           id="nuevoStock"
+                           name="nuevoStock"
+                           class="form-control"
+                           min="0"
+                           max="2147483647"
+                           step="1"
+                           placeholder="Ejemplo: 120"
+                           th:value="${nuevoStockAnterior}">
+
+                    <div class="texto-ayuda mt-1">
+                        Indique la cantidad real encontrada,
+                        no la diferencia.
+                    </div>
+
+                </div>
+
+                <!-- MOTIVO -->
+
+                <div class="col-12">
+
+                    <label for="motivo"
+                           class="form-label">
+
+                        Motivo del movimiento
+                        <span class="obligatorio">*</span>
+                    </label>
+
+                    <textarea id="motivo"
+                              name="motivo"
+                              class="form-control"
+                              rows="4"
+                              minlength="10"
+                              maxlength="1000"
+                              required
+                              placeholder="Explique por qué se realiza este movimiento..."
+                              th:text="${motivoAnterior}"></textarea>
+
+                    <div class="texto-ayuda mt-1">
+                        Entre 10 y 1000 caracteres.
+                        El motivo quedará registrado en el historial.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- AVISO -->
+
+            <div class="alert alert-info mt-4">
+
+                <i class="bi bi-info-circle-fill me-2"></i>
+
+                Las existencias se actualizarán en PostgreSQL
+                y el movimiento quedará registrado
+                en la bitácora del inventario.
+
+            </div>
+
+            <!-- BOTONES -->
+
+            <div class="d-flex justify-content-end
+                        flex-wrap gap-2 mt-4">
+
+                <a th:href="@{/admin/inventario}"
+                   class="btn btn-outline-secondary">
+
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancelar
+                </a>
+
+                <button type="submit"
+                        class="btn btn-principal"
+                        id="botonGuardar">
+
+                    <i class="bi bi-floppy me-1"></i>
+                    Registrar movimiento
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer class="pie-pagina">
+    Hospital Jboror · CU-14 · Inventario de Medicamentos
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // =====================================================
+    // MOSTRAR LOS CAMPOS SEGÚN EL MOVIMIENTO
+    // =====================================================
+
+    const tipo = document.getElementById("tipoMovimiento");
+    const origen = document.getElementById("idSucursalOrigen");
+    const destino = document.getElementById("idSucursalDestino");
+    const cantidad = document.getElementById("cantidad");
+    const nuevoStock = document.getElementById("nuevoStock");
+
+    const contenedorDestino =
+        document.getElementById("contenedorDestino");
+
+    const contenedorCantidad =
+        document.getElementById("contenedorCantidad");
+
+    const contenedorNuevoStock =
+        document.getElementById("contenedorNuevoStock");
+
+    const etiquetaOrigen =
+        document.getElementById("etiquetaOrigen");
+
+    function actualizarFormulario() {
+
+        const transferencia =
+            tipo.value === "TRANSFERENCIA";
+
+        const ajusteFisico =
+            tipo.value === "AJUSTE_INVENTARIO_FISICO";
+
+        const mostrarCantidad =
+            tipo.value !== "" && !ajusteFisico;
+
+        contenedorDestino.classList.toggle(
+            "seccion-oculta",
+            !transferencia
+        );
+
+        contenedorCantidad.classList.toggle(
+            "seccion-oculta",
+            !mostrarCantidad
+        );
+
+        contenedorNuevoStock.classList.toggle(
+            "seccion-oculta",
+            !ajusteFisico
+        );
+
+        destino.required = transferencia;
+        destino.disabled = !transferencia;
+
+        cantidad.required = mostrarCantidad;
+        cantidad.disabled = !mostrarCantidad;
+
+        nuevoStock.required = ajusteFisico;
+        nuevoStock.disabled = !ajusteFisico;
+
+        etiquetaOrigen.innerHTML = transferencia
+            ? 'Sucursal origen <span class="obligatorio">*</span>'
+            : 'Sucursal <span class="obligatorio">*</span>';
+    }
+
+    tipo.addEventListener(
+        "change",
+        actualizarFormulario
+    );
+
+    actualizarFormulario();
+
+    // =====================================================
+    // VALIDAR TRANSFERENCIA Y EVITAR DOBLE ENVÍO
+    // =====================================================
+
+    const formulario =
+        document.getElementById("formularioMovimiento");
+
+    formulario.addEventListener("submit", function (evento) {
+
+        if (tipo.value === "TRANSFERENCIA"
+            && origen.value === destino.value) {
+
+            evento.preventDefault();
+
+            alert(
+                "La sucursal origen y destino deben ser diferentes."
+            );
+
+            return;
+        }
+
+        if (!formulario.checkValidity()) {
+            return;
+        }
+
+        const boton =
+            document.getElementById("botonGuardar");
+
+        boton.disabled = true;
+        boton.innerHTML =
+            '<i class="bi bi-hourglass-split me-1"></i> Registrando...';
+    });
+</script>
+
+</body>
+</html>

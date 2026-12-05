@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión | Sistema Hospitalario Jboror</title>
+
+    <!-- Mismo CSS utilizado por el portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        /* =================================================
+           CONTENIDO DEL LOGIN
+           ================================================= */
+
+        body {
+            background: #f4f8fa;
+        }
+
+        .seccion-login {
+            min-height: calc(100vh - 190px);
+            padding: 70px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background:
+                    radial-gradient(
+                            circle at top right,
+                            rgba(18, 160, 169, 0.18),
+                            transparent 35%
+                    ),
+                    #f4f8fa;
+        }
+
+        .contenedor-login {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 18px 45px rgba(23, 50, 77, 0.15);
+            border: 1px solid #dce8ee;
+        }
+
+        /* =================================================
+           LADO INFORMATIVO
+           ================================================= */
+
+        .informacion-login {
+            background:
+                    linear-gradient(
+                            145deg,
+                            #17324d,
+                            #215b78
+                    );
+            color: #ffffff;
+            padding: 60px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .logo-login {
+            width: 76px;
+            height: 76px;
+            border-radius: 22px;
+            background: #119ca6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            font-weight: bold;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .etiqueta-login {
+            color: #66d4db;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .informacion-login h1 {
+            font-size: 38px;
+            line-height: 1.15;
+            margin: 0 0 18px;
+        }
+
+        .informacion-login p {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 16px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .ventajas-login {
+            margin-top: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .ventaja-login {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .icono-ventaja {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(102, 212, 219, 0.18);
+            color: #66d4db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* =================================================
+           FORMULARIO
+           ================================================= */
+
+        .formulario-login {
+            padding: 55px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .encabezado-formulario-login {
+            margin-bottom: 30px;
+        }
+
+        .encabezado-formulario-login span {
+            color: #119ca6;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+        }
+
+        .encabezado-formulario-login h2 {
+            color: #17324d;
+            font-size: 30px;
+            margin: 8px 0 10px;
+        }
+
+        .encabezado-formulario-login p {
+            color: #617587;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .mensaje-login {
+            border-radius: 12px;
+            padding: 13px 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .mensaje-error-login {
+            color: #9b2525;
+            background: #fff0f0;
+            border: 1px solid #efb9b9;
+        }
+
+        .mensaje-exito-login {
+            color: #25623b;
+            background: #edf9f1;
+            border: 1px solid #b9dfc5;
+        }
+
+        .mensaje-dpi-login {
+            color: #18586d;
+            background: #ebf8fa;
+            border: 1px solid #b8dfe3;
+        }
+
+        .grupo-login {
+            margin-bottom: 22px;
+        }
+
+        .grupo-login label {
+            display: block;
+            color: #17324d;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .contenedor-campo-login {
+            position: relative;
+        }
+
+        .icono-campo-login {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #119ca6;
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .campo-login {
+            width: 100%;
+            min-height: 51px;
+            padding: 12px 48px 12px 48px;
+            border: 1px solid #cbdbe3;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #17324d;
+            font-size: 15px;
+            outline: none;
+            box-sizing: border-box;
+            transition:
+                    border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+        }
+
+        .campo-login:focus {
+            border-color: #119ca6;
+            box-shadow: 0 0 0 4px rgba(17, 156, 166, 0.12);
+        }
+
+        .campo-login::placeholder {
+            color: #91a2ae;
+        }
+
+        .campo-con-error .campo-login {
+            border-color: #cf4d4d;
+        }
+
+        .error-campo-login {
+            display: block;
+            color: #b53131;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .boton-mostrar-contrasena {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #48677b;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .boton-mostrar-contrasena:hover {
+            background: #edf5f7;
+            color: #119ca6;
+        }
+
+        .boton-iniciar-sesion {
+            width: 100%;
+            min-height: 51px;
+            border: none;
+            border-radius: 12px;
+            background: #119ca6;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(17, 156, 166, 0.22);
+            transition:
+                    transform 0.2s ease,
+                    background 0.2s ease;
+        }
+
+        .boton-iniciar-sesion:hover {
+            background: #0d8992;
+            transform: translateY(-1px);
+        }
+
+        .separador-login {
+            height: 1px;
+            background: #dce8ee;
+            margin: 28px 0 22px;
+        }
+
+        .acciones-secundarias-login {
+            text-align: center;
+            color: #617587;
+            font-size: 14px;
+        }
+
+        .acciones-secundarias-login p {
+            margin: 0 0 15px;
+        }
+
+        .enlace-login {
+            color: #119ca6;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .enlace-login:hover {
+            text-decoration: underline;
+        }
+
+        .volver-login {
+            color: #17324d;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .volver-login:hover {
+            color: #119ca6;
+        }
+
+        /* =================================================
+           DISEÑO RESPONSIVO
+           ================================================= */
+
+        @media (max-width: 850px) {
+
+            .seccion-login {
+                padding: 45px 16px;
+            }
+
+            .contenedor-login {
+                max-width: 560px;
+                grid-template-columns: 1fr;
+            }
+
+            .informacion-login {
+                padding: 40px 35px;
+            }
+
+            .informacion-login h1 {
+                font-size: 30px;
+            }
+
+            .ventajas-login {
+                display: none;
+            }
+
+            .formulario-login {
+                padding: 40px 35px;
+            }
+        }
+
+        @media (max-width: 560px) {
+
+            .menu-principal {
+                display: none;
+            }
+
+            .barra-navegacion {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .boton-cita {
+                display: none;
+            }
+
+            .seccion-login {
+                padding: 25px 12px;
+            }
+
+            .informacion-login {
+                padding: 32px 25px;
+            }
+
+            .formulario-login {
+                padding: 35px 24px;
+            }
+
+            .encabezado-formulario-login h2 {
+                font-size: 26px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     MISMO ENCABEZADO DEL PORTAL
+     ===================================================== -->
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+        <nav class="menu-principal"
+             aria-label="Navegación principal">
+
+            <a th:href="@{/#inicio}">
+                Inicio
+            </a>
+
+            <a th:href="@{/#servicios}">
+                Servicios
+            </a>
+
+            <a th:href="@{/#especialidades}">
+                Especialidades
+            </a>
+
+            <a th:href="@{/#ubicaciones}">
+                Ubicaciones
+            </a>
+
+            <a th:href="@{/#horarios}">
+                Horarios
+            </a>
+
+        </nav>
+
+        <a th:href="@{/}"
+           class="boton-cita">
+
+            Volver al portal
+
+        </a>
+
+    </div>
+
+</header>
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+     ===================================================== -->
+<main>
+
+    <section class="seccion-login">
+
+        <div class="contenedor-login">
+
+            <!-- =========================================
+                 INFORMACIÓN DEL SISTEMA
+                 ========================================= -->
+            <div class="informacion-login">
+
+                <div class="logo-login">
+                    ✚
+                </div>
+
+                <span class="etiqueta-login">
+                    Sistema Hospitalario Jboror
+                </span>
+
+                <h1>
+                    Bienvenido nuevamente
+                </h1>
+
+                <p>
+                    Inicia sesión con tu cuenta de paciente
+                    para agendar y administrar tus citas médicas.
+                </p>
+
+                <div class="ventajas-login">
+
+                    <div class="ventaja-login">
+
+                        <span class="icono-ventaja">
+                            ✓
+                        </span>
+
+                        <span>
+                            Agenda citas médicas
+                        </span>
+
+                    </div>
+
+                    <div class="ventaja-login">
+
+                        <span class="icono-ventaja">
+                            ✓
+                        </span>
+
+                        <span>
+                            Consulta fechas y horarios
+                        </span>
+
+                    </div>
+
+                    <div class="ventaja-login">
+
+                        <span class="icono-ventaja">
+                            ✓
+                        </span>
+
+                        <span>
+                            Acceso seguro para pacientes
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =========================================
+                 FORMULARIO DE INICIO DE SESIÓN
+                 ========================================= -->
+            <div class="formulario-login">
+
+                <div class="encabezado-formulario-login">
+
+                    <span>
+                        Acceso de pacientes
+                    </span>
+
+                    <h2>
+                        Iniciar sesión
+                    </h2>
+
+                    <p>
+                        Ingresa tu nombre de usuario
+                        y contraseña para continuar.
+                    </p>
+
+                </div>
+
+                <!-- Mensaje de éxito -->
+                <div th:if="${mensaje}"
+                     class="mensaje-login mensaje-exito-login">
+
+                    <span th:text="${mensaje}">
+                        Operación realizada correctamente.
+                    </span>
+
+                </div>
+
+                <!-- =================================================
+                     RN-GLOBAL-007 - SESIÓN EXPIRADA
+                     ================================================= -->
+                <div th:if="${param.sesionExpirada != null}"
+                     class="mensaje-login mensaje-error-login"
+                     role="alert">
+
+                    <strong>
+                        Sesión expirada.
+                    </strong>
+
+                    <br>
+
+                    <span>
+                        Su sesión ha expirado por inactividad.
+                        Por favor, inicie sesión nuevamente.
+                    </span>
+
+                </div>
+
+                <!-- =================================================
+                     ERROR GENERAL DE AUTENTICACIÓN
+                     ================================================= -->
+                <div th:if="${error != null
+                             and param.sesionExpirada == null}"
+                     class="mensaje-login mensaje-error-login"
+                     role="alert">
+
+                    <strong>
+                        No fue posible iniciar sesión.
+                    </strong>
+
+                    <br>
+
+                    <span th:text="${error}">
+                        Usuario o contraseña incorrectos.
+                    </span>
+
+                </div>
+
+                <!-- DPI enviado desde el portal -->
+                <div th:if="${dpiVerificado != null
+                             and !#strings.isEmpty(dpiVerificado)}"
+                     class="mensaje-login mensaje-dpi-login">
+
+                    Cuenta localizada para el DPI terminado en
+
+                    <strong th:text="${#strings.substring(
+                            dpiVerificado,
+                            dpiVerificado.length() - 4
+                    )}">
+                        0000
+                    </strong>
+
+                </div>
+
+                <form th:action="@{/login}"
+                      th:object="${loginDTO}"
+                      method="post"
+                      novalidate>
+
+                    <!-- Nombre de usuario -->
+                    <div class="grupo-login"
+                         th:classappend="${#fields.hasErrors('nombreUsuario')}
+                             ? ' campo-con-error' : ''">
+
+                        <label for="nombreUsuario">
+                            Nombre de usuario
+                        </label>
+
+                        <div class="contenedor-campo-login">
+
+                            <span class="icono-campo-login">
+                                ●
+                            </span>
+
+                            <input type="text"
+                                   id="nombreUsuario"
+                                   th:field="*{nombreUsuario}"
+                                   class="campo-login"
+                                   placeholder="Escribe tu nombre de usuario"
+                                   maxlength="50"
+                                   autocomplete="username"
+                                   autofocus>
+
+                        </div>
+
+                        <span class="error-campo-login"
+                              th:if="${#fields.hasErrors('nombreUsuario')}"
+                              th:errors="*{nombreUsuario}">
+
+                            El nombre de usuario es obligatorio.
+
+                        </span>
+
+                    </div>
+
+                    <!-- Contraseña -->
+                    <div class="grupo-login"
+                         th:classappend="${#fields.hasErrors('contrasena')}
+                             ? ' campo-con-error' : ''">
+
+                        <label for="contrasena">
+                            Contraseña
+                        </label>
+
+                        <div class="contenedor-campo-login">
+
+                            <span class="icono-campo-login">
+                                ◆
+                            </span>
+
+                            <input type="password"
+                                   id="contrasena"
+                                   th:field="*{contrasena}"
+                                   class="campo-login"
+                                   placeholder="Escribe tu contraseña"
+                                   maxlength="100"
+                                   autocomplete="current-password">
+
+                            <button type="button"
+                                    class="boton-mostrar-contrasena"
+                                    id="botonMostrarContrasena"
+                                    aria-label="Mostrar contraseña">
+
+                                <span id="iconoMostrarContrasena">
+                                    ◉
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                        <span class="error-campo-login"
+                              th:if="${#fields.hasErrors('contrasena')}"
+                              th:errors="*{contrasena}">
+
+                            La contraseña es obligatoria.
+
+                        </span>
+
+                    </div>
+
+                    <button type="submit"
+                            class="boton-iniciar-sesion">
+
+                        Iniciar sesión →
+
+                    </button>
+
+                </form>
+
+                <div class="separador-login"></div>
+
+                <div class="acciones-secundarias-login">
+
+                    <p>
+                        ¿Todavía no tienes una cuenta?
+
+                        <a th:href="@{/registro}"
+                           class="enlace-login">
+
+                            Regístrate aquí
+
+                        </a>
+                    </p>
+
+                    <a th:href="@{/}"
+                       class="volver-login">
+
+                        ← Volver al portal
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- =====================================================
+     MISMO PIE DE PÁGINA DEL PORTAL
+     ===================================================== -->
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="informacion-pie">
+
+            <p>
+                Teléfono: 2222-2222
+            </p>
+
+            <p>
+                Correo: informacion@jboror.com
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="derechos-reservados">
+
+        <p>
+            © 2026 Sistema Hospitalario Jboror.
+            Todos los derechos reservados.
+        </p>
+
+    </div>
+
+</footer>
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const campoContrasena =
+                document.getElementById(
+                    "contrasena"
+                );
+
+            const botonMostrar =
+                document.getElementById(
+                    "botonMostrarContrasena"
+                );
+
+            const icono =
+                document.getElementById(
+                    "iconoMostrarContrasena"
+                );
+
+            botonMostrar.addEventListener(
+                "click",
+                function () {
+
+                    const estaOculta =
+                        campoContrasena.type ===
+                        "password";
+
+                    campoContrasena.type =
+                        estaOculta
+                            ? "text"
+                            : "password";
+
+                    icono.textContent =
+                        estaOculta
+                            ? "◌"
+                            : "◉";
+                }
+            );
+        }
+    );
+
+</script>
+
+</body>
+</html>

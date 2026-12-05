@@ -1,0 +1,550 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sucursales | Sistema Hospitalario Jboror</title>
+
+    <!-- Diseño principal del portal -->
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --azul: #17324d;
+            --turquesa: #0c969d;
+            --fondo: #f3f8fa;
+            --borde: #e0eaed;
+        }
+
+        body {
+            background: var(--fondo);
+            color: var(--azul);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* =========================================
+           ENCABEZADO INSTITUCIONAL
+           ========================================= */
+
+        .encabezado-admin {
+            background: white;
+            border-bottom: 1px solid var(--borde);
+            box-shadow: 0 3px 15px rgba(23, 50, 77, 0.05);
+        }
+
+        .barra-admin {
+            max-width: 950px;
+            min-height: 85px;
+            margin: auto;
+            padding: 15px 20px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .marca-admin {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--azul);
+            text-decoration: none;
+        }
+
+        .marca-admin:hover {
+            color: var(--azul);
+        }
+
+        .logo-admin {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--turquesa);
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .nombre-admin span {
+            display: block;
+            color: #607689;
+            font-size: 12px;
+        }
+
+        .nombre-admin strong {
+            display: block;
+            font-size: 21px;
+        }
+
+        /* =========================================
+           CONTENIDO
+           ========================================= */
+
+        .contenido-admin {
+            max-width: 950px;
+            margin: 38px auto 75px;
+            padding: 0 20px;
+        }
+
+        .etiqueta {
+            font-size: 12px;
+            color: var(--turquesa);
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .titulo-pagina {
+            color: var(--azul);
+            font-size: clamp(26px, 4vw, 34px);
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .descripcion-pagina {
+            color: #607689;
+            margin-bottom: 28px;
+        }
+
+        /* =========================================
+           TARJETA
+           ========================================= */
+
+        .tarjeta-admin {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 17px;
+            box-shadow: 0 8px 24px rgba(20, 84, 105, 0.06);
+            overflow: hidden;
+        }
+
+        .tarjeta-cabecera {
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .tarjeta-cabecera h2 {
+            font-size: 20px;
+            color: var(--azul);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .tarjeta-cuerpo {
+            padding: 28px;
+        }
+
+        .form-label {
+            color: var(--azul);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .form-control {
+            border-color: #cbdde2;
+            border-radius: 9px;
+            padding: 12px 14px;
+        }
+
+        .form-control:focus {
+            border-color: var(--turquesa);
+            box-shadow: 0 0 0 3px rgba(12, 150, 157, .12);
+        }
+
+        .texto-ayuda {
+            color: #718498;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        /* =========================================
+           BOTONES
+           ========================================= */
+
+        .boton-principal,
+        .boton-secundario {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .boton-principal {
+            background: var(--turquesa);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .boton-principal:hover {
+            background: #087f85;
+            color: white;
+        }
+
+        .boton-secundario {
+            background: white;
+            color: var(--azul);
+            border: 1px solid #cbdde2;
+        }
+
+        .boton-secundario:hover {
+            background: #edf8fa;
+            color: var(--azul);
+        }
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        /* =========================================
+           PIE DE PÁGINA
+           ========================================= */
+
+        .pie-admin {
+            background: white;
+            border-top: 1px solid var(--borde);
+            padding: 25px 15px;
+            text-align: center;
+            color: #718498;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .contenido-admin {
+                padding: 0 14px;
+                margin-top: 25px;
+            }
+
+            .tarjeta-cabecera,
+            .tarjeta-cuerpo {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO - SISTEMA HOSPITALARIO JBOROR
+     ===================================================== -->
+
+<header class="encabezado-admin">
+
+    <div class="barra-admin">
+
+        <a th:href="@{/usuarios}"
+           class="marca-admin">
+
+            <div class="logo-admin">✚</div>
+
+            <div class="nombre-admin">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <a th:href="@{/admin/sucursales}"
+           class="boton-secundario">
+
+            <i class="bi bi-arrow-left"></i>
+            Regresar a Sucursales
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CU-14 - FORMULARIO DE SUCURSALES
+     ===================================================== -->
+
+<main class="contenido-admin">
+
+    <span class="etiqueta">
+        CU-14 · Mantenimiento de Catálogos
+    </span>
+
+    <h1 class="titulo-pagina"
+        th:text="${tituloFormulario}">
+        Nueva sucursal
+    </h1>
+
+    <p class="descripcion-pagina"
+       th:text="${modoEdicion}
+                ? 'Actualiza los datos administrativos de la sucursal.'
+                : 'Registra una nueva sucursal del Sistema Hospitalario.'">
+        Registra o actualiza una sucursal.
+    </p>
+
+
+    <!-- MENSAJES DE ERROR -->
+
+    <div th:if="${mensajeError}"
+         class="alert alert-danger"
+         role="alert">
+
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+        <span th:text="${mensajeError}"></span>
+
+    </div>
+
+
+    <!-- TARJETA PRINCIPAL -->
+
+    <section class="tarjeta-admin">
+
+        <div class="tarjeta-cabecera">
+
+            <h2 th:text="${modoEdicion}
+                         ? 'Editar información'
+                         : 'Información de la sucursal'">
+                Información de la sucursal
+            </h2>
+
+        </div>
+
+        <div class="tarjeta-cuerpo">
+
+            <!--
+                El controlador decide si se registra
+                o se actualiza la sucursal.
+            -->
+
+            <form method="post"
+                  th:action="${modoEdicion}
+                      ? @{/admin/sucursales/actualizar/{id}(id=${sucursal.idSucursal})}
+                      : @{/admin/sucursales/crear}">
+
+                <!-- CSRF, si Spring Security está habilitado -->
+                <input th:if="${_csrf != null}"
+                       type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <!-- ID de referencia durante la edición -->
+                <input th:if="${modoEdicion}"
+                       type="hidden"
+                       name="idSucursal"
+                       th:value="${sucursal.idSucursal}">
+
+
+                <!-- =====================================
+                     NOMBRE
+                     ===================================== -->
+
+                <div class="mb-4">
+
+                    <label for="nombreSucursal"
+                           class="form-label">
+                        Nombre de la sucursal
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="nombreSucursal"
+                           name="nombreSucursal"
+                           class="form-control"
+                           th:value="${sucursal.nombreSucursal}"
+                           placeholder="Ejemplo: Sucursal Central"
+                           maxlength="100"
+                           required
+                           autocomplete="off">
+
+                    <div class="texto-ayuda">
+                        Obligatorio. Máximo 100 caracteres.
+                        No se permiten nombres duplicados.
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================
+                     DIRECCIÓN
+                     ===================================== -->
+
+                <div class="mb-4">
+
+                    <label for="direccion"
+                           class="form-label">
+                        Dirección
+                    </label>
+
+                    <textarea id="direccion"
+                              name="direccion"
+                              class="form-control"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="Dirección física de la sucursal"
+                              th:text="${sucursal.direccion}"></textarea>
+
+                    <div class="texto-ayuda">
+                        Máximo 500 caracteres.
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================
+                     TELÉFONO
+                     ===================================== -->
+
+                <div class="mb-4">
+
+                    <label for="telefono"
+                           class="form-label">
+                        Teléfono
+                    </label>
+
+                    <input type="text"
+                           id="telefono"
+                           name="telefono"
+                           class="form-control"
+                           th:value="${sucursal.telefono}"
+                           placeholder="Ejemplo: 22334455"
+                           maxlength="8"
+                           minlength="8"
+                           pattern="[0-9]{8}"
+                           inputmode="numeric"
+                           autocomplete="off">
+
+                    <div class="texto-ayuda">
+                        Opcional. Si se registra, debe tener
+                        exactamente 8 dígitos.
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================
+                     DESCRIPCIÓN
+                     ===================================== -->
+
+                <div class="mb-4">
+
+                    <label for="descripcion"
+                           class="form-label">
+                        Descripción
+                    </label>
+
+                    <textarea id="descripcion"
+                              name="descripcion"
+                              class="form-control"
+                              rows="4"
+                              maxlength="250"
+                              placeholder="Información adicional de la sucursal"
+                              th:text="${sucursal.descripcion}"></textarea>
+
+                    <div class="texto-ayuda">
+                        Máximo 250 caracteres.
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================
+                     ESTADO ACTUAL
+                     ===================================== -->
+
+                <div th:if="${modoEdicion}"
+                     class="alert alert-light border">
+
+                    <strong>Estado actual:</strong>
+
+                    <span th:if="${sucursal.estado == true}"
+                          class="badge text-bg-success ms-2">
+                        Activa
+                    </span>
+
+                    <span th:if="${sucursal.estado != true}"
+                          class="badge text-bg-secondary ms-2">
+                        Inactiva
+                    </span>
+
+                    <p class="text-secondary small mt-2 mb-0">
+                        La activación y desactivación se administran
+                        desde el listado de sucursales.
+                    </p>
+
+                </div>
+
+
+                <!-- =====================================
+                     BOTONES
+                     ===================================== -->
+
+                <div class="acciones-formulario">
+
+                    <a th:href="@{/admin/sucursales}"
+                       class="boton-secundario">
+
+                        <i class="bi bi-x-circle"></i>
+                        Cancelar
+
+                    </a>
+
+                    <button type="submit"
+                            class="boton-principal">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <span th:text="${modoEdicion}
+                                       ? 'Guardar cambios'
+                                       : 'Registrar sucursal'">
+                            Registrar sucursal
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+
+<footer class="pie-admin">
+    © 2026 Sistema Hospitalario Jboror.
+    Todos los derechos reservados.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Caja | Sistema Hospitalario Jboror</title>
+
+    <!-- Bootstrap -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!--
+        Conservamos el estilo general del portal.
+        Si ya existe /css/portal.css en tu proyecto,
+        esta vista reutiliza la misma identidad visual.
+    -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+        :root {
+            --caja-azul: #17324d;
+            --caja-turquesa: #1496a8;
+            --caja-turquesa-hover: #0f7f90;
+            --caja-fondo: #f4f8fa;
+            --caja-borde: #dce7ec;
+            --caja-texto-suave: #687d8e;
+            --caja-blanco: #ffffff;
+        }
+
+        body {
+            background: var(--caja-fondo);
+            color: var(--caja-azul);
+        }
+
+        /* =====================================================
+           ENCABEZADO TIPO PORTAL
+           ===================================================== */
+
+        .encabezado-caja {
+            background: #ffffff;
+            border-bottom: 1px solid #e0e8ec;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .barra-caja {
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+            min-height: 86px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .marca-caja {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .logo-caja {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #ffffff;
+            background: var(--caja-turquesa);
+
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .nombre-sistema-caja span {
+            display: block;
+            color: var(--caja-azul);
+            font-size: 12px;
+            line-height: 1;
+        }
+
+        .nombre-sistema-caja strong {
+            display: block;
+            color: var(--caja-turquesa);
+            font-size: 22px;
+            line-height: 1.1;
+            margin-top: 3px;
+        }
+
+        .menu-caja {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-left: auto;
+        }
+
+        .menu-caja a {
+            color: var(--caja-azul);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            transition: color .2s ease;
+        }
+
+        .menu-caja a:hover,
+        .menu-caja a.activo {
+            color: var(--caja-turquesa);
+        }
+
+        .acciones-cajero {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .datos-cajero {
+            text-align: right;
+            color: var(--caja-azul);
+            font-size: 12px;
+            line-height: 1.25;
+        }
+
+        .datos-cajero strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .btn-salir-caja {
+            padding: 11px 17px;
+            border: 1px solid var(--caja-azul);
+            border-radius: 9px;
+
+            color: var(--caja-azul);
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+
+            transition:
+                    background .2s ease,
+                    color .2s ease;
+        }
+
+        .btn-salir-caja:hover {
+            color: #ffffff;
+            background: var(--caja-azul);
+        }
+
+        /* =====================================================
+           HERO TIPO PORTAL
+           ===================================================== */
+
+        .caja-main {
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 34px 0 55px;
+        }
+
+        .hero-caja {
+            position: relative;
+            overflow: hidden;
+
+            min-height: 260px;
+            padding: 45px 48px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+
+            background:
+                    linear-gradient(
+                            135deg,
+                            #ffffff 0%,
+                            #f4fbfc 100%
+                    );
+
+            border: 1px solid var(--caja-borde);
+            border-radius: 22px;
+            box-shadow: 0 10px 30px rgba(23, 50, 77, .06);
+        }
+
+        .hero-contenido {
+            max-width: 650px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-etiqueta {
+            display: inline-block;
+            margin-bottom: 12px;
+
+            color: var(--caja-turquesa);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .hero-caja h1 {
+            margin: 0 0 12px;
+
+            color: var(--caja-azul);
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 850;
+            line-height: 1.08;
+        }
+
+        .hero-caja p {
+            margin: 0;
+            max-width: 600px;
+
+            color: var(--caja-texto-suave);
+            font-size: 17px;
+            line-height: 1.65;
+        }
+
+        .hero-acciones {
+            margin-top: 25px;
+
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-portal-principal,
+        .btn-portal-secundario {
+            min-height: 46px;
+            padding: 11px 19px;
+            border-radius: 10px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            font-size: 14px;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .btn-portal-principal {
+            border: 1px solid var(--caja-turquesa);
+            color: #ffffff;
+            background: var(--caja-turquesa);
+        }
+
+        .btn-portal-principal:hover {
+            color: #ffffff;
+            background: var(--caja-turquesa-hover);
+        }
+
+        .btn-portal-secundario {
+            border: 1px solid var(--caja-azul);
+            color: var(--caja-azul);
+            background: #ffffff;
+        }
+
+        .btn-portal-secundario:hover {
+            color: #ffffff;
+            background: var(--caja-azul);
+        }
+
+        .hero-decoracion {
+            width: 220px;
+            height: 220px;
+            flex: 0 0 220px;
+
+            border-radius: 50%;
+            background:
+                    linear-gradient(
+                            135deg,
+                            rgba(20, 150, 168, .14),
+                            rgba(23, 50, 77, .06)
+                    );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-decoracion i {
+            color: var(--caja-turquesa);
+            font-size: 84px;
+        }
+
+        .hero-decoracion::before,
+        .hero-decoracion::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(20, 150, 168, .18);
+        }
+
+        .hero-decoracion::before {
+            inset: -25px;
+        }
+
+        .hero-decoracion::after {
+            inset: -50px;
+        }
+
+        /* =====================================================
+           SECCIONES
+           ===================================================== */
+
+        .seccion-caja {
+            margin-top: 34px;
+        }
+
+        .encabezado-seccion-caja {
+            margin-bottom: 20px;
+        }
+
+        .encabezado-seccion-caja span {
+            color: var(--caja-turquesa);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.15px;
+            text-transform: uppercase;
+        }
+
+        .encabezado-seccion-caja h2 {
+            margin: 5px 0 5px;
+
+            color: var(--caja-azul);
+            font-size: 27px;
+            font-weight: 850;
+        }
+
+        .encabezado-seccion-caja p {
+            margin: 0;
+            color: var(--caja-texto-suave);
+        }
+
+        .tarjeta-caja {
+            background: #ffffff;
+            border: 1px solid var(--caja-borde);
+            border-radius: 18px;
+            box-shadow: 0 7px 22px rgba(23, 50, 77, .045);
+        }
+
+        .contenido-tarjeta {
+            padding: 27px;
+        }
+
+        /* =====================================================
+           ALERTAS
+           ===================================================== */
+
+        .alerta-caja {
+            margin-top: 24px;
+            border: none;
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+
+        /* =====================================================
+           BÚSQUEDA
+           ===================================================== */
+
+        .opciones-busqueda {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .opcion-busqueda {
+            padding: 24px;
+            background: #fbfdfe;
+            border: 1px solid var(--caja-borde);
+            border-radius: 16px;
+        }
+
+        .icono-opcion {
+            width: 45px;
+            height: 45px;
+            margin-bottom: 16px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            color: var(--caja-turquesa);
+            background: rgba(20, 150, 168, .10);
+
+            font-size: 21px;
+        }
+
+        .opcion-busqueda h3 {
+            margin: 0 0 15px;
+
+            color: var(--caja-azul);
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .form-label {
+            color: var(--caja-azul);
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 50px;
+            border: 1px solid #cfdde4;
+            border-radius: 10px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--caja-turquesa);
+            box-shadow: 0 0 0 .18rem rgba(20, 150, 168, .13);
+        }
+
+        .input-group-text {
+            color: var(--caja-turquesa);
+            background: #f5fafb;
+            border-color: #cfdde4;
+        }
+
+        .btn-buscar-caja {
+            border: none;
+            color: #ffffff;
+            background: var(--caja-turquesa);
+
+            padding: 0 19px;
+            font-weight: 750;
+        }
+
+        .btn-buscar-caja:hover {
+            color: #ffffff;
+            background: var(--caja-turquesa-hover);
+        }
+
+        .texto-ayuda {
+            margin-top: 8px;
+            color: var(--caja-texto-suave);
+            font-size: 12px;
+        }
+
+        /* =====================================================
+           TABLA
+           ===================================================== */
+
+        .tabla-caja {
+            overflow: hidden;
+            border: 1px solid var(--caja-borde);
+            border-radius: 14px;
+        }
+
+        .tabla-caja .table {
+            margin-bottom: 0;
+        }
+
+        .tabla-caja thead th {
+            color: var(--caja-azul);
+            background: #f5f9fa;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .tabla-caja tbody td {
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+        .btn-seleccionar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+
+            padding: 9px 14px;
+            border: none;
+            border-radius: 9px;
+
+            color: #ffffff;
+            background: var(--caja-turquesa);
+
+            font-size: 12px;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .btn-seleccionar:hover {
+            color: #ffffff;
+            background: var(--caja-turquesa-hover);
+        }
+
+        /* =====================================================
+           DETALLE DE CITA
+           ===================================================== */
+
+        .grid-detalle-caja {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .dato-caja {
+            padding: 15px;
+            min-height: 84px;
+
+            background: #fbfdfe;
+            border: 1px solid var(--caja-borde);
+            border-radius: 13px;
+        }
+
+        .dato-caja .label {
+            margin-bottom: 5px;
+            color: var(--caja-texto-suave);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .65px;
+            text-transform: uppercase;
+        }
+
+        .dato-caja .valor {
+            margin: 0;
+            color: var(--caja-azul);
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .total-caja {
+            margin-top: 16px;
+            padding: 18px;
+
+            background: rgba(20, 150, 168, .08);
+            border: 1px solid rgba(20, 150, 168, .20);
+            border-radius: 14px;
+        }
+
+        .total-caja span {
+            color: var(--caja-texto-suave);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .65px;
+            text-transform: uppercase;
+        }
+
+        .total-caja strong {
+            display: block;
+            margin-top: 3px;
+
+            color: var(--caja-turquesa);
+            font-size: 30px;
+            font-weight: 850;
+        }
+
+        /* =====================================================
+           PAGO
+           ===================================================== */
+
+        .bloque-pago {
+            padding: 20px;
+            margin-bottom: 18px;
+
+            background: #fbfdfe;
+            border: 1px solid var(--caja-borde);
+            border-radius: 14px;
+        }
+
+        .btn-registrar-pago {
+            width: 100%;
+            min-height: 54px;
+
+            border: none;
+            border-radius: 11px;
+
+            color: #ffffff;
+            background: var(--caja-turquesa);
+
+            font-weight: 800;
+        }
+
+        .btn-registrar-pago:hover {
+            color: #ffffff;
+            background: var(--caja-turquesa-hover);
+        }
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (max-width: 1050px) {
+            .menu-caja {
+                display: none;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .hero-decoracion {
+                display: none;
+            }
+
+            .hero-caja {
+                min-height: auto;
+                padding: 36px 30px;
+            }
+
+            .opciones-busqueda {
+                grid-template-columns: 1fr;
+            }
+
+            .datos-cajero {
+                display: none;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .barra-caja {
+                width: min(100% - 24px, 1180px);
+            }
+
+            .caja-main {
+                width: min(100% - 24px, 1180px);
+            }
+
+            .nombre-sistema-caja strong {
+                font-size: 18px;
+            }
+
+            .hero-caja {
+                padding: 29px 22px;
+            }
+
+            .hero-caja h1 {
+                font-size: 31px;
+            }
+
+            .grid-detalle-caja {
+                grid-template-columns: 1fr;
+            }
+
+            .contenido-tarjeta {
+                padding: 21px;
+            }
+
+            .btn-salir-caja {
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     ENCABEZADO TIPO PORTAL
+     ========================================================= -->
+
+<header class="encabezado-caja">
+
+    <div class="barra-caja">
+
+        <!-- MARCA -->
+
+        <a class="marca-caja"
+           th:href="@{/caja/cobro-consulta}">
+
+            <div class="logo-caja">
+                ✚
+            </div>
+
+            <div class="nombre-sistema-caja">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+        <!-- MENÚ INTERNO -->
+
+        <nav class="menu-caja"
+             aria-label="Navegación de caja">
+
+            <a class="activo"
+               th:href="@{/caja/cobro-consulta}">
+                Cobro Consulta
+            </a>
+
+            <a th:href="@{/caja/cobro-laboratorio}">
+                Cobro Lab
+            </a>
+
+        </nav>
+
+        <!-- USUARIO -->
+
+        <div class="acciones-cajero">
+
+            <div class="datos-cajero">
+
+                <strong th:text="${session.nombreCompleto}">
+                    Cajero
+                </strong>
+
+                <span th:text="${session.rolUsuario}">
+                    Cajero
+                </span>
+
+                <span>
+                    ·
+                </span>
+
+                <span th:text="${session.nombreSucursalUsuario}">
+                    Sucursal
+                </span>
+
+            </div>
+
+            <a th:href="@{/logout}"
+               class="btn-salir-caja">
+
+                <i class="bi bi-box-arrow-right me-1"></i>
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- =========================================================
+     CONTENIDO
+     ========================================================= -->
+
+<main class="caja-main">
+
+    <!-- =====================================================
+         HERO
+         ===================================================== -->
+
+    <section class="hero-caja">
+
+        <div class="hero-contenido">
+
+            <span class="hero-etiqueta">
+                CU-06 · Módulo de Caja
+            </span>
+
+            <h1>
+                Cobro de Consulta
+            </h1>
+
+            <p>
+                Localice la cita pendiente del paciente,
+                verifique la información y registre el pago
+                desde una sola pantalla.
+            </p>
+
+            <div class="hero-acciones">
+
+                <a th:href="@{/caja/cobro-laboratorio}"
+                   class="btn-portal-principal">
+
+                    <i class="bi bi-flask"></i>
+                    Cobro Lab
+
+                </a>
+
+                <a th:href="@{/caja/nuevo-cobro}"
+                   class="btn-portal-secundario">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Nuevo Cobro
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-decoracion"
+             aria-hidden="true">
+
+            <i class="bi bi-cash-coin"></i>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         MENSAJES
+         ===================================================== -->
+
+    <div th:if="${error != null}"
+         class="alert
+                alert-danger
+                alerta-caja">
+
+        <div class="d-flex
+                    align-items-start
+                    gap-3">
+
+            <i class="bi
+                      bi-exclamation-triangle-fill
+                      fs-4">
+            </i>
+
+            <div>
+
+                <strong>
+                    No fue posible completar la operación
+                </strong>
+
+                <div th:text="${error}">
+                    Error
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div th:if="${mensaje != null}"
+         class="alert
+                alert-success
+                alerta-caja">
+
+        <div class="d-flex
+                    align-items-start
+                    gap-3">
+
+            <i class="bi
+                      bi-check-circle-fill
+                      fs-4">
+            </i>
+
+            <div>
+
+                <strong>
+                    Operación realizada correctamente
+                </strong>
+
+                <div th:text="${mensaje}">
+                    Operación realizada.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         BUSCAR CITA
+         ===================================================== -->
+
+    <section class="seccion-caja">
+
+        <div class="encabezado-seccion-caja">
+
+            <span>
+                Buscar paciente
+            </span>
+
+            <h2>
+                Localizar cita pendiente
+            </h2>
+
+            <p>
+                Busque por número de cita o por DPI del paciente.
+            </p>
+
+        </div>
+
+        <div class="opciones-busqueda">
+
+            <!-- NÚMERO DE CITA -->
+
+            <article class="opcion-busqueda">
+
+                <div class="icono-opcion">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+
+                <h3>
+                    Buscar por número de cita
+                </h3>
+
+                <form th:action="@{/caja/cobro-consulta/buscar-cita}"
+                      method="get">
+
+                    <label for="numeroCita"
+                           class="form-label">
+
+                        Número de cita
+
+                    </label>
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-hash"></i>
+                        </span>
+
+                        <input type="number"
+                               class="form-control"
+                               id="numeroCita"
+                               name="numeroCita"
+                               min="1"
+                               placeholder="Ejemplo: 15">
+
+                        <button type="submit"
+                                class="btn-buscar-caja">
+
+                            <i class="bi bi-search me-1"></i>
+                            Buscar
+
+                        </button>
+
+                    </div>
+
+                    <div class="texto-ayuda">
+                        Ingrese el número asignado a la cita.
+                    </div>
+
+                </form>
+
+            </article>
+
+            <!-- DPI -->
+
+            <article class="opcion-busqueda">
+
+                <div class="icono-opcion">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+
+                <h3>
+                    Buscar por DPI
+                </h3>
+
+                <form th:action="@{/caja/cobro-consulta/buscar-dpi}"
+                      method="get">
+
+                    <label for="dpi"
+                           class="form-label">
+
+                        DPI del paciente
+
+                    </label>
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-person"></i>
+                        </span>
+
+                        <input type="text"
+                               class="form-control"
+                               id="dpi"
+                               name="dpi"
+                               maxlength="13"
+                               inputmode="numeric"
+                               autocomplete="off"
+                               placeholder="13 dígitos">
+
+                        <button type="submit"
+                                class="btn-buscar-caja">
+
+                            <i class="bi bi-search me-1"></i>
+                            Buscar
+
+                        </button>
+
+                    </div>
+
+                    <div class="texto-ayuda">
+                        Ingrese los 13 dígitos del DPI del paciente.
+                    </div>
+
+                </form>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         VARIAS CITAS
+         ===================================================== -->
+
+    <section th:if="${citasPendientes != null
+                     and !citasPendientes.isEmpty()}"
+             class="seccion-caja">
+
+        <div class="encabezado-seccion-caja">
+
+            <span>
+                Resultados
+            </span>
+
+            <h2>
+                Citas pendientes encontradas
+            </h2>
+
+            <p>
+                Seleccione la cita correspondiente al paciente.
+            </p>
+
+        </div>
+
+        <div class="tarjeta-caja">
+
+            <div class="contenido-tarjeta">
+
+                <div class="table-responsive
+                            tabla-caja">
+
+                    <table class="table
+                                  table-hover
+                                  align-middle">
+
+                        <thead>
+
+                        <tr>
+
+                            <th>Cita</th>
+                            <th>Paciente</th>
+                            <th>Especialidad</th>
+                            <th>Médico</th>
+                            <th>Monto</th>
+                            <th class="text-end">Acción</th>
+
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="resultado : ${citasPendientes}">
+
+                            <td>
+
+                                <strong th:text="${resultado.idCita}">
+                                    1
+                                </strong>
+
+                            </td>
+
+                            <td th:text="${resultado.paciente.nombreCompleto}">
+                                Paciente
+                            </td>
+
+                            <td th:text="${resultado.especialidad.nombreEspecialidad}">
+                                Especialidad
+                            </td>
+
+                            <td th:text="${resultado.medico.nombreCompleto}">
+                                Médico
+                            </td>
+
+                            <td>
+
+                                <strong>
+
+                                    Q<span th:text="${#numbers.formatDecimal(
+                                            resultado.montoConsulta,
+                                            1,
+                                            2
+                                    )}">
+                                        0.00
+                                    </span>
+
+                                </strong>
+
+                            </td>
+
+                            <td class="text-end">
+
+                                <a th:href="@{
+                                    /caja/cobro-consulta/seleccionar/{idCita}
+                                    (idCita=${resultado.idCita})
+                                   }"
+                                   class="btn-seleccionar">
+
+                                    <i class="bi bi-check2-circle"></i>
+                                    Seleccionar
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         CITA SELECCIONADA
+         ===================================================== -->
+
+    <section th:if="${cita != null}"
+             class="seccion-caja">
+
+        <div class="encabezado-seccion-caja">
+
+            <span>
+                Cobro
+            </span>
+
+            <h2>
+                Verificar información y registrar pago
+            </h2>
+
+            <p>
+                Confirme los datos antes de procesar el cobro.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- INFORMACIÓN -->
+
+            <div class="col-lg-5">
+
+                <article class="tarjeta-caja h-100">
+
+                    <div class="contenido-tarjeta">
+
+                        <h3 class="mb-4"
+                            style="font-size: 19px; font-weight: 850;">
+
+                            Detalle de la cita
+
+                        </h3>
+
+                        <div class="grid-detalle-caja">
+
+                            <div class="dato-caja">
+
+                                <div class="label">
+                                    Número de cita
+                                </div>
+
+                                <p class="valor"
+                                   th:text="${cita.idCita}">
+                                    1
+                                </p>
+
+                            </div>
+
+                            <div class="dato-caja">
+
+                                <div class="label">
+                                    Paciente
+                                </div>
+
+                                <p class="valor"
+                                   th:text="${cita.paciente.nombreCompleto}">
+                                    Paciente
+                                </p>
+
+                            </div>
+
+                            <div class="dato-caja">
+
+                                <div class="label">
+                                    Especialidad
+                                </div>
+
+                                <p class="valor"
+                                   th:text="${cita.especialidad.nombreEspecialidad}">
+                                    Especialidad
+                                </p>
+
+                            </div>
+
+                            <div class="dato-caja">
+
+                                <div class="label">
+                                    Médico
+                                </div>
+
+                                <p class="valor"
+                                   th:text="${cita.medico.nombreCompleto}">
+                                    Médico
+                                </p>
+
+                            </div>
+
+                            <div class="dato-caja">
+
+                                <div class="label">
+                                    Fecha
+                                </div>
+
+                                <p class="valor"
+                                   th:text="${#temporals.format(
+                                           cita.disponibilidad.fecha,
+                                           'dd/MM/yyyy'
+                                   )}">
+                                    01/01/2026
+                                </p>
+
+                            </div>
+
+                            <div class="dato-caja">
+
+                                <div class="label">
+                                    Horario
+                                </div>
+
+                                <p class="valor">
+
+                                    <span th:text="${#temporals.format(
+                                            cita.disponibilidad.horaInicio,
+                                            'HH:mm'
+                                    )}">
+                                        08:00
+                                    </span>
+
+                                    -
+
+                                    <span th:text="${#temporals.format(
+                                            cita.disponibilidad.horaFin,
+                                            'HH:mm'
+                                    )}">
+                                        09:00
+                                    </span>
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="dato-caja mt-3">
+
+                            <div class="label">
+                                Sucursal
+                            </div>
+
+                            <p class="valor"
+                               th:text="${cita.sucursal.nombreSucursal}">
+                                Sucursal
+                            </p>
+
+                        </div>
+
+                        <div class="total-caja">
+
+                            <span>
+                                Total a cobrar
+                            </span>
+
+                            <strong>
+
+                                Q<span th:text="${#numbers.formatDecimal(
+                                        cita.montoConsulta,
+                                        1,
+                                        2
+                                )}">
+                                    0.00
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- FORMULARIO DE PAGO -->
+
+            <div class="col-lg-7">
+
+                <article class="tarjeta-caja">
+
+                    <div class="contenido-tarjeta">
+
+                        <h3 class="mb-2"
+                            style="font-size: 19px; font-weight: 850;">
+
+                            Registrar pago
+
+                        </h3>
+
+                        <p class="mb-4"
+                           style="color: var(--caja-texto-suave);">
+
+                            Seleccione el método utilizado por
+                            el paciente para realizar el cobro.
+
+                        </p>
+
+                        <form th:action="@{/caja/cobro-consulta/registrar}"
+                              th:object="${cobroConsultaDTO}"
+                              method="post"
+                              id="formCobro">
+
+                            <!-- OCULTOS -->
+
+                            <input type="hidden"
+                                   th:field="*{idCita}">
+
+                            <input type="hidden"
+                                   th:field="*{uuidIdempotencia}">
+
+                            <!-- MÉTODO -->
+
+                            <div class="bloque-pago">
+
+                                <label for="metodoPago"
+                                       class="form-label">
+
+                                    Método de pago
+
+                                </label>
+
+                                <select class="form-select"
+                                        id="metodoPago"
+                                        th:field="*{metodoPago}"
+                                        required>
+
+                                    <option value="">
+                                        Seleccione una opción
+                                    </option>
+
+                                    <option value="EFECTIVO">
+                                        Efectivo
+                                    </option>
+
+                                    <option value="VISA">
+                                        Visa
+                                    </option>
+
+                                    <option value="MASTERCARD">
+                                        Mastercard
+                                    </option>
+
+                                    <option value="DEBITO">
+                                        Débito
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- EFECTIVO -->
+
+                            <div id="seccionEfectivo"
+                                 class="bloque-pago d-none">
+
+                                <div class="d-flex
+                                            align-items-center
+                                            gap-2
+                                            mb-3">
+
+                                    <i class="bi
+                                              bi-cash-stack
+                                              fs-4"
+                                       style="color: var(--caja-turquesa);">
+                                    </i>
+
+                                    <strong>
+                                        Pago en efectivo
+                                    </strong>
+
+                                </div>
+
+                                <label for="montoRecibido"
+                                       class="form-label">
+
+                                    Monto recibido
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        Q
+                                    </span>
+
+                                    <input type="number"
+                                           class="form-control"
+                                           id="montoRecibido"
+                                           th:field="*{montoRecibido}"
+                                           min="0.01"
+                                           step="0.01"
+                                           placeholder="0.00">
+
+                                </div>
+
+                                <div class="texto-ayuda">
+
+                                    Ingrese el monto entregado por el paciente.
+
+                                </div>
+
+                            </div>
+
+                            <!-- TARJETA -->
+
+                            <div id="seccionTarjeta"
+                                 class="bloque-pago d-none">
+
+                                <div class="d-flex
+                                            align-items-center
+                                            gap-2
+                                            mb-3">
+
+                                    <i class="bi
+                                              bi-credit-card
+                                              fs-4"
+                                       style="color: var(--caja-turquesa);">
+                                    </i>
+
+                                    <strong>
+                                        Referencia de tarjeta
+                                    </strong>
+
+                                </div>
+
+                                <label for="ultimos4Tarjeta"
+                                       class="form-label">
+
+                                    Últimos 4 dígitos
+
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="ultimos4Tarjeta"
+                                       th:field="*{ultimos4Tarjeta}"
+                                       maxlength="4"
+                                       inputmode="numeric"
+                                       autocomplete="off"
+                                       placeholder="1234">
+
+                                <div class="texto-ayuda">
+
+                                    Solo se guardan los últimos
+                                    cuatro dígitos como referencia.
+
+                                </div>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn-registrar-pago">
+
+                                <i class="bi
+                                          bi-check-circle
+                                          me-2">
+                                </i>
+
+                                Registrar Pago
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const metodoPago =
+                document.getElementById(
+                    "metodoPago"
+                );
+
+            const seccionEfectivo =
+                document.getElementById(
+                    "seccionEfectivo"
+                );
+
+            const seccionTarjeta =
+                document.getElementById(
+                    "seccionTarjeta"
+                );
+
+            const montoRecibido =
+                document.getElementById(
+                    "montoRecibido"
+                );
+
+            const ultimos4Tarjeta =
+                document.getElementById(
+                    "ultimos4Tarjeta"
+                );
+
+            const dpi =
+                document.getElementById(
+                    "dpi"
+                );
+
+            // =================================================
+            // DPI SOLO NUMÉRICO
+            // =================================================
+
+            if (dpi) {
+
+                dpi.addEventListener(
+                    "input",
+                    function () {
+
+                        this.value =
+                            this.value.replace(
+                                /\D/g,
+                                ""
+                            );
+
+                        if (
+                            this.value.length
+                            > 13
+                        ) {
+
+                            this.value =
+                                this.value.substring(
+                                    0,
+                                    13
+                                );
+                        }
+                    }
+                );
+            }
+
+            // =================================================
+            // SI NO HAY FORMULARIO DE PAGO
+            // =================================================
+
+            if (!metodoPago) {
+                return;
+            }
+
+            // =================================================
+            // TARJETA SOLO 4 DÍGITOS
+            // =================================================
+
+            if (ultimos4Tarjeta) {
+
+                ultimos4Tarjeta.addEventListener(
+                    "input",
+                    function () {
+
+                        this.value =
+                            this.value.replace(
+                                /\D/g,
+                                ""
+                            );
+
+                        if (
+                            this.value.length
+                            > 4
+                        ) {
+
+                            this.value =
+                                this.value.substring(
+                                    0,
+                                    4
+                                );
+                        }
+                    }
+                );
+            }
+
+            // =================================================
+            // MOSTRAR CAMPOS SEGÚN MÉTODO
+            // =================================================
+
+            function actualizarCampos() {
+
+                const metodo =
+                    metodoPago.value;
+
+                if (
+                    metodo
+                    === "EFECTIVO"
+                ) {
+
+                    seccionEfectivo
+                        .classList
+                        .remove(
+                            "d-none"
+                        );
+
+                    seccionTarjeta
+                        .classList
+                        .add(
+                            "d-none"
+                        );
+
+                    montoRecibido.required =
+                        true;
+
+                    ultimos4Tarjeta.required =
+                        false;
+
+                    ultimos4Tarjeta.value =
+                        "";
+
+                    return;
+                }
+
+                if (
+                    metodo === "VISA"
+                    ||
+                    metodo === "MASTERCARD"
+                    ||
+                    metodo === "DEBITO"
+                ) {
+
+                    seccionTarjeta
+                        .classList
+                        .remove(
+                            "d-none"
+                        );
+
+                    seccionEfectivo
+                        .classList
+                        .add(
+                            "d-none"
+                        );
+
+                    ultimos4Tarjeta.required =
+                        true;
+
+                    montoRecibido.required =
+                        false;
+
+                    montoRecibido.value =
+                        "";
+
+                    return;
+                }
+
+                seccionEfectivo
+                    .classList
+                    .add(
+                        "d-none"
+                    );
+
+                seccionTarjeta
+                    .classList
+                    .add(
+                        "d-none"
+                    );
+
+                montoRecibido.required =
+                    false;
+
+                ultimos4Tarjeta.required =
+                    false;
+            }
+
+            metodoPago.addEventListener(
+                "change",
+                actualizarCampos
+            );
+
+            actualizarCampos();
+        }
+    );
+
+</script>
+
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

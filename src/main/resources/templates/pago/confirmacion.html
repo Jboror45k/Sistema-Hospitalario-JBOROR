@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Pago Exitoso | Sistema Hospitalario Jboror
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f8fa;
+            color: #17324d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e3ebf0;
+            padding: 18px 30px;
+        }
+
+        .header-contenido {
+            max-width: 1050px;
+            margin: 0 auto;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 20px;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .marca-icono {
+            width: 44px;
+            height: 44px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 12px;
+
+            background: #e7f5f6;
+            color: #119ca5;
+
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .contenedor {
+            width: min(
+                    760px,
+                    calc(100% - 32px)
+            );
+
+            margin: 45px auto 70px;
+        }
+
+        .resultado {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .resultado-icono {
+            width: 78px;
+            height: 78px;
+
+            margin: 0 auto 18px;
+
+            border-radius: 50%;
+
+            background: #e7f7ef;
+            color: #168653;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-size: 42px;
+            font-weight: bold;
+        }
+
+        .resultado h1 {
+            margin: 0 0 9px;
+
+            color: #17324d;
+            font-size: 31px;
+        }
+
+        .resultado p {
+            margin: 0 auto;
+
+            max-width: 590px;
+
+            color: #687c8d;
+            line-height: 1.6;
+        }
+
+        /* =================================================
+           MENSAJE DE PAGO EXITOSO
+           ================================================= */
+        .mensaje-exito {
+            margin-bottom: 22px;
+
+            padding: 15px 18px;
+
+            border: 1px solid #a9dbc1;
+            border-radius: 11px;
+
+            background: #edf9f2;
+            color: #16754a;
+
+            text-align: center;
+
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        /* =================================================
+           COMPROBANTE
+           ================================================= */
+        .comprobante {
+            background: white;
+
+            border: 1px solid #e0e9ee;
+            border-radius: 17px;
+
+            box-shadow:
+                    0 8px 28px
+                    rgba(24, 54, 79, 0.08);
+
+            overflow: hidden;
+        }
+
+        .comprobante-header {
+            padding: 22px 25px;
+
+            border-bottom: 1px solid #e9eff3;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 18px;
+        }
+
+        .comprobante-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .estado {
+            padding: 7px 12px;
+
+            border-radius: 100px;
+
+            background: #e6f7ee;
+            color: #168653;
+
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .comprobante-body {
+            padding: 25px;
+        }
+
+        /* =================================================
+           TRANSACCIÓN
+           ================================================= */
+        .transaccion {
+            margin-bottom: 23px;
+
+            padding: 17px;
+
+            border-radius: 12px;
+
+            background: #f1f7f9;
+        }
+
+        .transaccion span {
+            display: block;
+
+            margin-bottom: 7px;
+
+            color: #6b7e8d;
+
+            font-size: 12px;
+
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .transaccion strong {
+            color: #17324d;
+
+            font-size: 17px;
+
+            word-break: break-all;
+        }
+
+        /* =================================================
+           FILAS
+           ================================================= */
+        .fila {
+            display: flex;
+            justify-content: space-between;
+
+            gap: 20px;
+
+            padding: 13px 0;
+
+            border-bottom: 1px solid #edf2f4;
+        }
+
+        .fila:last-of-type {
+            border-bottom: none;
+        }
+
+        .etiqueta {
+            color: #748593;
+            font-size: 14px;
+        }
+
+        .valor {
+            color: #17324d;
+
+            font-weight: 700;
+
+            text-align: right;
+        }
+
+        /* =================================================
+           TOTAL
+           ================================================= */
+        .total {
+            margin-top: 20px;
+
+            padding: 18px;
+
+            border-radius: 12px;
+
+            background: #eaf7f7;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total span {
+            color: #55717d;
+            font-weight: 600;
+        }
+
+        .total strong {
+            color: #087e87;
+
+            font-size: 26px;
+        }
+
+        /* =================================================
+           CORREO ENVIADO
+           ================================================= */
+        .correo {
+            margin-top: 23px;
+
+            padding: 17px 19px;
+
+            border-radius: 12px;
+
+            border: 1px solid #b7dfc8;
+
+            background: #edf9f2;
+            color: #317052;
+
+            line-height: 1.55;
+            font-size: 14px;
+        }
+
+        .correo strong {
+            color: #176b45;
+        }
+
+        /* =================================================
+           ERROR DE CORREO
+           ================================================= */
+        .correo-error {
+            margin-top: 23px;
+
+            padding: 17px 19px;
+
+            border-radius: 12px;
+
+            border: 1px solid #e9c57b;
+
+            background: #fff8e7;
+            color: #7b5a18;
+
+            line-height: 1.55;
+            font-size: 14px;
+        }
+
+        .correo-error strong {
+            color: #694a0d;
+        }
+
+        /* =================================================
+           INFORMACIÓN HISTÓRICA
+           ================================================= */
+        .correo-informacion {
+            margin-top: 23px;
+
+            padding: 17px 19px;
+
+            border-radius: 12px;
+
+            border: 1px solid #cfe1e9;
+
+            background: #f5fafc;
+            color: #55717e;
+
+            line-height: 1.55;
+            font-size: 14px;
+        }
+
+        .correo-informacion strong {
+            color: #17324d;
+        }
+
+        /* =================================================
+           BOTONES
+           ================================================= */
+        .acciones {
+            margin-top: 25px;
+
+            display: grid;
+
+            grid-template-columns:
+                    1fr 1fr;
+
+            gap: 13px;
+        }
+
+        .boton {
+            min-height: 48px;
+
+            padding: 12px 18px;
+
+            border-radius: 10px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            text-decoration: none;
+            font-weight: 700;
+
+            transition: 0.2s;
+        }
+
+        .boton-portal {
+            border: 1px solid #c9d7df;
+
+            background: white;
+            color: #17324d;
+        }
+
+        .boton-portal:hover {
+            background: #f4f7f9;
+        }
+
+        .boton-citas {
+            background: #119ca5;
+            color: white;
+        }
+
+        .boton-citas:hover {
+            background: #0b838b;
+        }
+
+        .nota {
+            margin-top: 20px;
+
+            text-align: center;
+
+            color: #87949e;
+
+            font-size: 12px;
+        }
+
+        /* =================================================
+           RESPONSIVE
+           ================================================= */
+        @media (max-width: 600px) {
+
+            .header {
+                padding: 14px 17px;
+            }
+
+            .marca {
+                font-size: 16px;
+            }
+
+            .fila {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .valor {
+                text-align: left;
+            }
+
+            .acciones {
+                grid-template-columns: 1fr;
+            }
+
+            .comprobante-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+<header class="header">
+
+    <div class="header-contenido">
+
+        <div class="marca">
+
+            <div class="marca-icono">
+                ✚
+            </div>
+
+            Sistema Hospitalario Jboror
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<main class="contenedor">
+
+
+    <!-- =================================================
+         RESULTADO
+         ================================================= -->
+    <section class="resultado">
+
+        <div class="resultado-icono">
+            ✓
+        </div>
+
+        <h1>
+            ¡Pago Exitoso!
+        </h1>
+
+        <p>
+
+            Su pago fue procesado correctamente y su
+            cita médica quedó registrada con estado
+
+            <strong>
+                PAGADA
+            </strong>.
+
+        </p>
+
+    </section>
+
+
+    <!-- =================================================
+         MENSAJE DEL CONTROLADOR
+         ================================================= -->
+    <div class="mensaje-exito"
+         th:if="${mensajeExito != null}"
+         th:text="${mensajeExito}">
+
+        Pago realizado exitosamente.
+
+    </div>
+
+
+    <!-- =================================================
+         COMPROBANTE
+         ================================================= -->
+    <section class="comprobante">
+
+        <div class="comprobante-header">
+
+            <h2>
+                Comprobante de Pago
+            </h2>
+
+            <span class="estado">
+                PAGO APROBADO
+            </span>
+
+        </div>
+
+
+        <div class="comprobante-body">
+
+
+            <!-- =========================================
+                 TRANSACCIÓN
+                 ========================================= -->
+            <div class="transaccion">
+
+                <span>
+                    Número de transacción
+                </span>
+
+                <strong th:text="${pago.numeroTransaccion}">
+                    TXN-123456789
+                </strong>
+
+            </div>
+
+
+            <!-- =========================================
+                 PACIENTE
+                 ========================================= -->
+            <div class="fila">
+
+                <span class="etiqueta">
+                    Paciente
+                </span>
+
+                <span class="valor"
+                      th:text="${cita.paciente.nombreCompleto}">
+
+                    Paciente
+
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 NÚMERO DE CITA
+                 ========================================= -->
+            <div class="fila">
+
+                <span class="etiqueta">
+                    Número de cita
+                </span>
+
+                <span class="valor"
+                      th:text="${'#' + cita.idCita}">
+
+                    #1
+
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 MÉDICO
+                 ========================================= -->
+            <div class="fila">
+
+                <span class="etiqueta">
+                    Médico
+                </span>
+
+                <span class="valor"
+                      th:text="${cita.medico.nombreCompleto}">
+
+                    Médico
+
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 ESPECIALIDAD
+                 ========================================= -->
+            <div class="fila">
+
+                <span class="etiqueta">
+                    Especialidad
+                </span>
+
+                <span class="valor"
+                      th:text="${cita.especialidad.nombreEspecialidad}">
+
+                    Especialidad
+
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 SUCURSAL
+                 ========================================= -->
+            <div class="fila">
+
+                <span class="etiqueta">
+                    Sucursal
+                </span>
+
+                <span class="valor"
+                      th:text="${cita.sucursal.nombreSucursal}">
+
+                    Sucursal
+
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 FECHA DE LA CITA
+                 ========================================= -->
+            <div class="fila">
+
+                <span class="etiqueta">
+                    Fecha de la cita
+                </span>
+
+                <span class="valor"
+                      th:text="${#temporals.format(
+                          cita.disponibilidad.fecha,
+                          'dd/MM/yyyy'
+                      )}">
+
+                    10/08/2026
+
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 HORA
+                 ========================================= -->
+            <div class="fila">
+
+                <span class="etiqueta">
+                    Hora
+                </span>
+
+                <span class="valor"
+                      th:text="${#temporals.format(
+                          cita.disponibilidad.horaInicio,
+                          'HH:mm'
+                      )}">
+
+                    10:00
+
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 FORMA DE PAGO
+                 ========================================= -->
+            <div class="fila">
+
+                <span class="etiqueta">
+                    Forma de pago
+                </span>
+
+                <span class="valor">
+
+                    Tarjeta terminada en
+
+                    <span th:text="${pago.ultimos4Tarjeta}">
+                        0012
+                    </span>
+
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 FECHA DEL PAGO
+                 ========================================= -->
+            <div class="fila">
+
+                <span class="etiqueta">
+                    Fecha y hora del pago
+                </span>
+
+                <span class="valor"
+                      th:text="${#temporals.format(
+                          pago.fechaProcesamiento,
+                          'dd/MM/yyyy HH:mm:ss'
+                      )}">
+
+                    10/08/2026 20:20:00
+
+                </span>
+
+            </div>
+
+
+            <!-- =========================================
+                 TOTAL
+                 ========================================= -->
+            <div class="total">
+
+                <span>
+                    Monto pagado
+                </span>
+
+                <strong>
+
+                    Q<span th:text="${#numbers.formatDecimal(
+                        pago.monto,
+                        1,
+                        2
+                    )}">
+
+                        150.00
+
+                    </span>
+
+                </strong>
+
+            </div>
+
+
+            <!-- =================================================
+                 CORREO ENVIADO CORRECTAMENTE
+                 ================================================= -->
+            <div class="correo"
+                 th:if="${correoEnviado == true}">
+
+                ✉️
+
+                <strong>
+                    Comprobante enviado correctamente
+                </strong>
+
+                <br><br>
+
+                El comprobante de pago fue enviado al correo:
+
+                <strong th:text="${cita.paciente.correoElectronico}">
+                    paciente@correo.com
+                </strong>
+
+                .
+
+            </div>
+
+
+            <!-- =================================================
+                 ERROR AL ENVIAR CORREO
+                 ================================================= -->
+            <div class="correo-error"
+                 th:if="${correoEnviado == false}">
+
+                ⚠️
+
+                <strong>
+                    El pago fue aprobado, pero hubo un problema
+                    con el correo electrónico
+                </strong>
+
+                <br><br>
+
+                <span th:if="${errorCorreo != null}"
+                      th:text="${errorCorreo}">
+
+                    No fue posible enviar el comprobante
+                    por correo electrónico.
+
+                </span>
+
+                <span th:if="${errorCorreo == null}">
+
+                    No fue posible enviar el comprobante
+                    por correo electrónico.
+
+                </span>
+
+                <br><br>
+
+                Su cita
+
+                <strong>
+                    continúa PAGADA
+                </strong>
+
+                y el número de transacción mostrado en este
+                comprobante continúa siendo válido.
+
+            </div>
+
+
+            <!-- =================================================
+                 CONSULTA POSTERIOR DEL COMPROBANTE
+                 =================================================
+
+                 Este bloque aparece cuando el paciente entra
+                 posteriormente desde "Mis Citas".
+
+                 En ese momento ya no existen los atributos flash
+                 correoEnviado=true/false, por lo que NO afirmamos
+                 que se acaba de enviar otro correo.
+                 ================================================= -->
+            <div class="correo-informacion"
+                 th:if="${correoEnviado == null}">
+
+                ✉️
+
+                <strong>
+                    Comprobante de pago
+                </strong>
+
+                <br><br>
+
+                Este es el comprobante correspondiente al pago
+                registrado para esta cita.
+
+                El correo asociado a la cuenta es:
+
+                <strong th:text="${cita.paciente.correoElectronico}">
+                    paciente@correo.com
+                </strong>
+
+                .
+
+            </div>
+
+
+            <!-- =================================================
+                 BOTONES
+                 ================================================= -->
+            <div class="acciones">
+
+                <a th:href="@{/}"
+                   class="boton boton-portal">
+
+                    Volver al Portal
+
+                </a>
+
+                <a th:href="@{/citas/mis-citas}"
+                   class="boton boton-citas">
+
+                    Ver Mis Citas
+
+                </a>
+
+            </div>
+
+
+            <!-- =================================================
+                 NOTA
+                 ================================================= -->
+            <div class="nota">
+
+                Conserve el número de transacción como
+                referencia de su pago.
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+
+</html>

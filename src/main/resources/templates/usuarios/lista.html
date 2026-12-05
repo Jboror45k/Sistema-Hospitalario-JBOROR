@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0">
+
+    <title>Mantenimiento de Usuarios</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+            rel="stylesheet">
+
+    <!-- Diseño principal del portal -->
+    <link
+            rel="stylesheet"
+            th:href="@{/css/portal.css}">
+
+    <style>
+
+        /* =====================================================
+           PÁGINA ADMINISTRATIVA
+           ===================================================== */
+
+        body {
+            background-color: #f3f8fa;
+        }
+
+        .contenido-administracion {
+            width: min(1120px, calc(100% - 40px));
+            margin: 34px auto 0;
+        }
+
+        /* =====================================================
+           ACCIONES DEL ENCABEZADO
+           ===================================================== */
+
+        .menu-administracion {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .administrador-conectado {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            margin-right: 4px;
+            padding: 9px 13px;
+
+            background-color: #edf8fa;
+            color: #17324d;
+
+            border: 1px solid #d5eaed;
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .administrador-conectado i {
+            color: #0c969d;
+            font-size: 18px;
+        }
+
+        .boton-portal,
+        .boton-validacion,
+        .boton-nuevo,
+        .boton-salir {
+            min-height: 41px;
+            padding: 10px 16px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+
+            transition:
+                    transform 0.2s ease,
+                    box-shadow 0.2s ease,
+                    background-color 0.2s ease;
+        }
+
+        /* Portal */
+        .boton-portal {
+            background-color: #ffffff;
+            color: #29475e;
+
+            border: 1px solid #cbdde2;
+        }
+
+        .boton-portal:hover {
+            background-color: #f1f7f8;
+            color: #17324d;
+        }
+
+        /* =====================================================
+           VALIDACIÓN DE LABORATORIO
+           ===================================================== */
+
+        .boton-validacion {
+            background-color: #edf8fa;
+            color: #0b7f85;
+
+            border: 1px solid #9ed8dc;
+        }
+
+        .boton-validacion:hover {
+            transform: translateY(-1px);
+
+            background-color: #dff4f5;
+            color: #086d72;
+
+            box-shadow: 0 7px 17px rgba(12, 150, 157, 0.14);
+        }
+
+        .boton-validacion i {
+            font-size: 15px;
+        }
+
+        /* Nuevo usuario */
+        .boton-nuevo {
+            background: linear-gradient(135deg, #0c969d, #129aa0);
+            color: #ffffff;
+
+            border: none;
+
+            box-shadow: 0 7px 17px rgba(12, 150, 157, 0.2);
+        }
+
+        .boton-nuevo:hover {
+            transform: translateY(-1px);
+
+            color: #ffffff;
+
+            box-shadow: 0 10px 22px rgba(12, 150, 157, 0.28);
+        }
+
+        /* Salir */
+        .boton-salir {
+            background-color: #ffffff;
+            color: #b33a3a;
+
+            border: 1px solid #e4b9b9;
+        }
+
+        .boton-salir:hover {
+            background-color: #fff2f2;
+            color: #962d2d;
+        }
+
+        /* =====================================================
+           PRESENTACIÓN DEL MÓDULO
+           ===================================================== */
+
+        .presentacion-modulo {
+            min-height: 190px;
+            padding: 40px 45px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 35px;
+
+            background:
+                    radial-gradient(
+                            circle at 88% 20%,
+                            rgba(12, 150, 157, 0.18),
+                            transparent 34%
+                    ),
+                    linear-gradient(135deg, #ffffff, #edf8fa);
+
+            border: 1px solid #e0edef;
+            border-radius: 22px;
+
+            box-shadow: 0 16px 35px rgba(20, 84, 105, 0.08);
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+            margin-bottom: 9px;
+
+            color: #0c969d;
+
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+
+        .presentacion-modulo h1 {
+            margin: 0;
+
+            color: #17324d;
+
+            font-size: clamp(30px, 4vw, 42px);
+            font-weight: bold;
+        }
+
+        .presentacion-modulo p {
+            max-width: 680px;
+            margin: 13px 0 0;
+
+            color: #607689;
+
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        .icono-modulo {
+            min-width: 105px;
+            width: 105px;
+            height: 105px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: linear-gradient(135deg, #0c969d, #137f9b);
+            color: #ffffff;
+
+            border: 8px solid rgba(255, 255, 255, 0.72);
+            border-radius: 50%;
+
+            font-size: 47px;
+
+            box-shadow: 0 18px 35px rgba(12, 150, 157, 0.22);
+        }
+
+        /* =====================================================
+           TARJETAS
+           ===================================================== */
+
+        .tarjeta-administrativa {
+            margin-top: 27px;
+            padding: 25px;
+
+            background-color: #ffffff;
+
+            border: 1px solid #e0eaed;
+            border-radius: 18px;
+
+            box-shadow: 0 12px 28px rgba(20, 84, 105, 0.08);
+        }
+
+        .titulo-tarjeta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            margin-bottom: 5px;
+
+            color: #17324d;
+        }
+
+        .titulo-tarjeta i {
+            color: #0c969d;
+        }
+
+        .titulo-tarjeta h2 {
+            margin: 0;
+
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .descripcion-tarjeta {
+            margin: 0;
+
+            color: #607689;
+            font-size: 14px;
+        }
+
+        /* =====================================================
+           BÚSQUEDA
+           ===================================================== */
+
+        .etiqueta-busqueda {
+            margin-bottom: 7px;
+
+            color: #17324d;
+
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .input-group-text {
+            background-color: #edf8fa;
+            color: #0c969d;
+
+            border-color: #cbdde2;
+        }
+
+        .form-control {
+            border-color: #cbdde2;
+        }
+
+        .form-control:focus {
+            border-color: #0c969d;
+
+            box-shadow: 0 0 0 3px rgba(12, 150, 157, 0.12);
+        }
+
+        .boton-buscar {
+            background-color: #0c969d;
+            color: #ffffff;
+
+            border: none;
+        }
+
+        .boton-buscar:hover {
+            background-color: #0a858b;
+            color: #ffffff;
+        }
+
+        .boton-limpiar {
+            background-color: #ffffff;
+            color: #607689;
+
+            border: 1px solid #c9dce0;
+        }
+
+        .boton-limpiar:hover {
+            background-color: #f4f8f9;
+            color: #17324d;
+        }
+
+        /* =====================================================
+           MENSAJES
+           ===================================================== */
+
+        .alert {
+            margin-top: 25px;
+
+            border-radius: 12px;
+        }
+
+        /* =====================================================
+           TABLA
+           ===================================================== */
+
+        .encabezado-tabla {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+
+            margin-bottom: 18px;
+        }
+
+        .contador-usuarios {
+            padding: 9px 13px;
+
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            background-color: #edf8fa;
+            color: #17666a;
+
+            border: 1px solid #c7e8ea;
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .table-responsive {
+            border: 1px solid #dce8eb;
+            border-radius: 13px;
+
+            overflow: auto;
+        }
+
+        .tabla-usuarios {
+            min-width: 1050px;
+            margin-bottom: 0;
+        }
+
+        .tabla-usuarios thead th {
+            padding: 14px 11px;
+
+            background-color: #17324d;
+            color: #ffffff;
+
+            border-color: #29475e;
+
+            font-size: 13px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .tabla-usuarios tbody td {
+            padding: 12px 10px;
+
+            color: #29475e;
+
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .tabla-usuarios tbody tr:hover {
+            background-color: #f2fafb;
+        }
+
+        .especialidad-vacia {
+            color: #7a8c9b;
+            font-style: italic;
+        }
+
+        .estado-activo,
+        .estado-inactivo {
+            padding: 5px 9px;
+
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+
+            border-radius: 7px;
+
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .estado-activo {
+            background-color: #dff4e8;
+            color: #167342;
+        }
+
+        .estado-inactivo {
+            background-color: #e9ecef;
+            color: #5f6d79;
+        }
+
+        .acciones-usuario {
+            white-space: nowrap;
+        }
+
+        .boton-editar,
+        .boton-desactivar,
+        .boton-reactivar {
+            padding: 7px 10px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+
+            border: none;
+            border-radius: 8px;
+
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+
+            transition:
+                    transform 0.2s ease,
+                    opacity 0.2s ease;
+        }
+
+        .boton-editar:hover,
+        .boton-desactivar:hover,
+        .boton-reactivar:hover {
+            transform: translateY(-1px);
+        }
+
+        .boton-editar {
+            background-color: #fff1c7;
+            color: #785900;
+        }
+
+        .boton-editar:hover {
+            color: #604700;
+        }
+
+        .boton-desactivar {
+            background-color: #f9dada;
+            color: #a52e2e;
+        }
+
+        .boton-reactivar {
+            background-color: #dff4e8;
+            color: #167342;
+        }
+
+        /* =====================================================
+           PAGINACIÓN
+           ===================================================== */
+
+        .page-link {
+            color: #0c969d;
+        }
+
+        .page-link:hover {
+            color: #087c82;
+            background-color: #edf8fa;
+        }
+
+        .page-item.active .page-link {
+            background-color: #0c969d;
+            border-color: #0c969d;
+        }
+
+        /* =====================================================
+           DISEÑO ADAPTABLE
+           ===================================================== */
+
+        @media (max-width: 1150px) {
+
+            .menu-administracion {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 980px) {
+
+            .barra-navegacion {
+                align-items: flex-start;
+                padding: 12px 0;
+            }
+
+            .menu-administracion {
+                flex-wrap: wrap;
+            }
+
+            .administrador-conectado {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 780px) {
+
+            .barra-navegacion {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .marca {
+                justify-content: center;
+            }
+
+            .menu-administracion {
+                justify-content: center;
+            }
+
+            .presentacion-modulo {
+                padding: 35px 25px;
+            }
+
+            .icono-modulo {
+                display: none;
+            }
+
+            .encabezado-tabla {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 570px) {
+
+            .contenido-administracion {
+                width: min(100% - 24px, 1120px);
+                margin-top: 20px;
+            }
+
+            .menu-administracion {
+                flex-direction: column;
+            }
+
+            .administrador-conectado,
+            .boton-portal,
+            .boton-validacion,
+            .boton-nuevo,
+            .boton-salir {
+                width: 100%;
+            }
+
+            .tarjeta-administrativa {
+                padding: 18px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO DEL PORTAL
+     ===================================================== -->
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <!-- Identidad del sistema -->
+        <a
+                class="marca"
+                th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <!-- Acciones administrativas -->
+        <div class="menu-administracion">
+
+            <div
+                    class="administrador-conectado"
+                    th:if="${nombreAdministrador != null}">
+
+                <i class="bi bi-person-circle"></i>
+
+                <span th:text="${nombreAdministrador}">
+                    Administrador
+                </span>
+
+            </div>
+
+            <!-- Portal -->
+            <a
+                    th:href="@{/}"
+                    class="boton-portal">
+
+                <i class="bi bi-house-door"></i>
+                Portal
+
+            </a>
+
+            <!-- =================================================
+                 CU-09 - VALIDACIÓN DE LABORATORIO
+                 El Administrador actúa como autoridad supervisora.
+                 ================================================= -->
+            <a
+                    th:href="@{/usuarios/laboratorio-validacion}"
+                    class="boton-validacion"
+                    title="Revisar resultados de laboratorio pendientes de validación">
+
+                <i class="bi bi-clipboard2-check-fill"></i>
+                Validación de Laboratorio
+
+            </a>
+
+            <!-- =================================================
+     CU-13 - ESPECIALIDADES POR SEDE
+     ================================================= -->
+            <a
+                    th:href="@{/branch-specialty}"
+                    class="boton-validacion"
+                    title="Configurar especialidades disponibles por sede">
+
+                <i class="bi bi-diagram-3-fill"></i>
+                Especialidades por Sede
+
+            </a>
+
+
+            <!-- =================================================
+                 CU-14 - MANTENIMIENTO DE CATÁLOGOS
+                 Acceso al menú principal de los 9 catálogos.
+                 ================================================= -->
+            <a
+                    th:href="@{/admin/catalogos}"
+                    class="boton-validacion"
+                    title="Administrar los catálogos del Sistema Hospitalario">
+
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+                Mantenimiento de Catálogos
+
+            </a>
+
+
+            <!-- =================================================
+                 CU-15 - BITÁCORA DE MOVIMIENTOS DE INVENTARIO
+                 =================================================
+                 Acceso del Administrador al historial de
+                 compras, ventas, ajustes y despachos.
+
+                 No modifica los catálogos ni la gestión de usuarios.
+                 ================================================= -->
+
+            <a th:href="@{/movimientos-inventario}"
+               class="boton-validacion"
+               title="Consultar la bitácora de movimientos de inventario">
+
+                <i class="bi bi-clock-history"></i>
+                Bitácora de Inventario
+
+            </a>
+
+
+            <!-- DASHBOARD ESTADÍSTICO -->
+            <a th:href="@{/admin/dashboard}"
+               class="boton-validacion"
+               title="Consultar estadísticas generales y por sede">
+
+                <i class="bi bi-bar-chart-line-fill"></i>
+                Dashboard Estadístico
+
+            </a>
+
+
+
+
+            <!-- Nuevo usuario -->
+            <a
+                    th:href="@{/usuarios/nuevo}"
+                    class="boton-nuevo">
+
+                <i class="bi bi-person-plus-fill"></i>
+                Nuevo usuario
+
+            </a>
+
+            <!-- Cerrar sesión -->
+            <a
+                    th:href="@{/logout}"
+                    class="boton-salir"
+                    onclick="return confirm(
+                    '¿Desea cerrar la sesión administrativa?'
+                    );">
+
+                <i class="bi bi-box-arrow-right"></i>
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+     ===================================================== -->
+<main class="contenido-administracion">
+
+    <!-- Presentación -->
+    <section class="presentacion-modulo">
+
+        <div>
+
+            <span class="etiqueta-modulo">
+                Administración del sistema
+            </span>
+
+            <h1>
+                Mantenimiento de Usuarios
+            </h1>
+
+            <p>
+                Registre, consulte, edite, desactive y reactive
+                los usuarios internos del Sistema Hospitalario
+                Jboror.
+            </p>
+
+        </div>
+
+        <div class="icono-modulo">
+            <i class="bi bi-people-fill"></i>
+        </div>
+
+    </section>
+
+    <!-- Mensaje de éxito -->
+    <div
+            th:if="${mensajeExito}"
+            class="alert alert-success alert-dismissible fade show"
+            role="alert">
+
+        <i class="bi bi-check-circle-fill me-1"></i>
+
+        <span th:text="${mensajeExito}"></span>
+
+        <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Cerrar">
+        </button>
+
+    </div>
+
+    <!-- Mensaje de error -->
+    <div
+            th:if="${mensajeError}"
+            class="alert alert-danger alert-dismissible fade show"
+            role="alert">
+
+        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+
+        <span th:text="${mensajeError}"></span>
+
+        <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Cerrar">
+        </button>
+
+    </div>
+
+    <!-- =================================================
+         BÚSQUEDA
+         ================================================= -->
+    <section class="tarjeta-administrativa">
+
+        <div class="titulo-tarjeta">
+
+            <i class="bi bi-search"></i>
+
+            <h2>
+                Buscar usuario
+            </h2>
+
+        </div>
+
+        <p class="descripcion-tarjeta">
+            Seleccione el campo por el cual desea filtrar e ingrese el criterio de búsqueda.
+        </p>
+
+        <form
+                th:action="@{/usuarios}"
+                method="get"
+                class="row g-3 align-items-end mt-1">
+
+            <!-- =============================================
+                 RN-CU01-01 - SELECTOR DE CAMPO
+                 ============================================= -->
+            <div class="col-12 col-lg-3">
+
+                <label
+                        for="campo"
+                        class="etiqueta-busqueda">
+
+                    Filtrar por campo
+
+                </label>
+
+                <select
+                        id="campo"
+                        name="campo"
+                        class="form-select">
+
+                    <option
+                            value="id"
+                            th:selected="${campo == 'id'}">
+                        ID
+                    </option>
+
+                    <option
+                            value="nombre"
+                            th:selected="${campo == null or campo == 'nombre'}">
+                        Nombre
+                    </option>
+
+                    <option
+                            value="correo"
+                            th:selected="${campo == 'correo'}">
+                        Correo electrónico
+                    </option>
+
+                    <option
+                            value="rol"
+                            th:selected="${campo == 'rol'}">
+                        Rol
+                    </option>
+
+                    <option
+                            value="usuario"
+                            th:selected="${campo == 'usuario'}">
+                        Nombre de usuario
+                    </option>
+
+                    <option
+                            value="dpi"
+                            th:selected="${campo == 'dpi'}">
+                        DPI
+                    </option>
+
+                    <option
+                            value="nit"
+                            th:selected="${campo == 'nit'}">
+                        NIT
+                    </option>
+
+                    <option
+                            value="sucursal"
+                            th:selected="${campo == 'sucursal'}">
+                        Sucursal
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- =============================================
+                 RN-CU01-01 - CRITERIO DE BÚSQUEDA
+                 ============================================= -->
+            <div class="col-12 col-lg-5">
+
+                <label
+                        for="busqueda"
+                        class="etiqueta-busqueda">
+
+                    Buscar
+
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input
+                            type="text"
+                            id="busqueda"
+                            name="busqueda"
+                            class="form-control"
+                            th:value="${busqueda}"
+                            placeholder="Buscar..."
+                            maxlength="25"
+                            autocomplete="off">
+
+                </div>
+
+                <div class="form-text">
+                    Máximo 25 caracteres. Puede ingresar una coincidencia completa o parcial.
+                </div>
+
+            </div>
+
+            <!-- =============================================
+                 ACCIONES
+                 ============================================= -->
+            <div class="col-12 col-lg-4">
+
+                <div class="d-flex flex-column flex-sm-row gap-2">
+
+                    <button
+                            type="submit"
+                            class="btn boton-buscar flex-fill">
+
+                        <i class="bi bi-search"></i>
+                        Buscar
+
+                    </button>
+
+                    <a
+                            th:href="@{/usuarios}"
+                            class="btn boton-limpiar flex-fill">
+
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Limpiar
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- =================================================
+         TABLA DE USUARIOS
+         ================================================= -->
+    <section class="tarjeta-administrativa">
+
+        <div class="encabezado-tabla">
+
+            <div>
+
+                <div class="titulo-tarjeta">
+
+                    <i class="bi bi-list-ul"></i>
+
+                    <h2>
+                        Usuarios registrados
+                    </h2>
+
+                </div>
+
+                <p
+                        class="descripcion-tarjeta"
+                        th:if="${busqueda != null and !busqueda.isEmpty()}">
+
+                    Resultados encontrados por
+
+                    <strong th:text="${campo}">
+                        campo
+                    </strong>
+
+                    para:
+
+                    <strong th:text="|“${busqueda}”|">
+                    </strong>
+
+                </p>
+
+                <p
+                        class="descripcion-tarjeta"
+                        th:if="${busqueda == null or busqueda.isEmpty()}">
+
+                    Se muestran todos los usuarios registrados.
+
+                </p>
+
+            </div>
+
+            <div class="contador-usuarios">
+
+                <i class="bi bi-people"></i>
+
+                <span th:text="${paginaUsuarios.totalElements}">
+                    0
+                </span>
+
+                <span
+                        th:text="${paginaUsuarios.totalElements == 1
+                        ? 'usuario'
+                        : 'usuarios'}">
+
+                    usuarios
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover tabla-usuarios">
+
+                <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre completo</th>
+                    <th>Usuario</th>
+                    <th>Correo electrónico</th>
+                    <th>Rol</th>
+                    <th>Sucursal</th>
+                    <th>Especialidad</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <!-- Usuarios registrados -->
+                <tr th:each="usuario : ${paginaUsuarios.content}">
+
+                    <td th:text="${usuario.idUsuario}">
+                    </td>
+
+                    <td th:text="${usuario.nombreCompleto}">
+                    </td>
+
+                    <td th:text="${usuario.nombreUsuario}">
+                    </td>
+
+                    <td th:text="${usuario.correoElectronico}">
+                    </td>
+
+                    <td
+                            th:text="${usuario.rol != null
+                            ? usuario.rol.nombreRol
+                            : 'Sin rol'}">
+                    </td>
+
+                    <td
+                            th:text="${usuario.sucursal != null
+                            ? usuario.sucursal.nombreSucursal
+                            : 'Sin sucursal'}">
+                    </td>
+
+                    <td>
+
+                        <span
+                                th:if="${usuario.especialidad != null}"
+                                th:text="${usuario.especialidad.nombreEspecialidad}">
+                        </span>
+
+                        <span
+                                th:unless="${usuario.especialidad != null}"
+                                class="especialidad-vacia">
+
+                            No aplica
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <span
+                                th:if="${usuario.estado == true}"
+                                class="estado-activo">
+
+                            <i class="bi bi-check-circle-fill"></i>
+                            Activo
+
+                        </span>
+
+                        <span
+                                th:if="${usuario.estado == false}"
+                                class="estado-inactivo">
+
+                            <i class="bi bi-dash-circle-fill"></i>
+                            Inactivo
+
+                        </span>
+
+                    </td>
+
+                    <td class="text-center acciones-usuario">
+
+                        <!-- Editar -->
+                        <a
+                                th:href="@{/usuarios/editar/{id}
+                                (id=${usuario.idUsuario})}"
+                                class="boton-editar"
+                                title="Editar usuario">
+
+                            <i class="bi bi-pencil-square"></i>
+                            Editar
+
+                        </a>
+
+                        <!-- Desactivar -->
+                        <form
+                                th:if="${usuario.estado == true}"
+                                th:action="@{/usuarios/desactivar/{id}
+                                (id=${usuario.idUsuario})}"
+                                method="post"
+                                class="d-inline"
+                                onsubmit="return confirm(
+                                '¿Está seguro de desactivar este usuario?'
+                                );">
+
+                            <button
+                                    type="submit"
+                                    class="boton-desactivar"
+                                    title="Desactivar usuario">
+
+                                <i class="bi bi-person-x-fill"></i>
+                                Desactivar
+
+                            </button>
+
+                        </form>
+
+                        <!-- Reactivar -->
+                        <form
+                                th:if="${usuario.estado == false}"
+                                th:action="@{/usuarios/reactivar/{id}
+                                (id=${usuario.idUsuario})}"
+                                method="post"
+                                class="d-inline"
+                                onsubmit="return confirm(
+                                '¿Está seguro de reactivar este usuario?'
+                                );">
+
+                            <button
+                                    type="submit"
+                                    class="boton-reactivar"
+                                    title="Reactivar usuario">
+
+                                <i class="bi bi-person-check-fill"></i>
+                                Reactivar
+
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                <!-- Sin resultados de búsqueda -->
+                <tr
+                        th:if="${paginaUsuarios.content.isEmpty()
+                        and busqueda != null
+                        and !busqueda.isEmpty()}">
+
+                    <td
+                            colspan="9"
+                            class="text-center py-5 text-muted">
+
+                        <i class="bi bi-search fs-2 d-block mb-2"></i>
+
+                        <strong class="text-danger">
+                            No se encontraron resultados para los criterios de búsqueda ingresados.
+                        </strong>
+
+                        <div class="mt-1 text-danger">
+                            Por favor, modifique los filtros e intente nuevamente.
+                        </div>
+
+                        <a
+                                th:href="@{/usuarios}"
+                                class="btn boton-limpiar btn-sm mt-3">
+
+                            <i class="bi bi-arrow-left"></i>
+                            Mostrar todos
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                <!-- Sin usuarios registrados -->
+                <tr
+                        th:if="${paginaUsuarios.content.isEmpty()
+                        and (busqueda == null or busqueda.isEmpty())}">
+
+                    <td
+                            colspan="9"
+                            class="text-center py-5 text-muted">
+
+                        <i class="bi bi-info-circle fs-2 d-block mb-2"></i>
+
+                        <strong>
+                            No hay usuarios registrados.
+                        </strong>
+
+                        <div class="mt-1">
+                            Registre el primer usuario del sistema.
+                        </div>
+
+                        <a
+                                th:href="@{/usuarios/nuevo}"
+                                class="boton-nuevo mt-3">
+
+                            <i class="bi bi-person-plus-fill"></i>
+                            Nuevo usuario
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Paginación -->
+        <nav
+                class="mt-4"
+                th:if="${paginaUsuarios.totalPages > 1}"
+                aria-label="Paginación de usuarios">
+
+            <ul class="pagination justify-content-center mb-0">
+
+                <!-- Página anterior -->
+                <li
+                        class="page-item"
+                        th:classappend="${paginaUsuarios.first}
+                        ? 'disabled'
+                        : ''">
+
+                    <a
+                            class="page-link"
+                            th:href="${paginaUsuarios.first}
+                            ? '#'
+                            : @{/usuarios(
+                                pagina=${paginaUsuarios.number - 1},
+                                campo=${campo},
+                                busqueda=${busqueda}
+                              )}">
+
+                        <i class="bi bi-chevron-left"></i>
+                        Anterior
+
+                    </a>
+
+                </li>
+
+                <!-- Números de página -->
+                <li
+                        class="page-item"
+                        th:each="numeroPagina :
+                        ${#numbers.sequence(
+                            0,
+                            paginaUsuarios.totalPages - 1
+                        )}"
+                        th:classappend="${numeroPagina
+                        == paginaUsuarios.number}
+                        ? 'active'
+                        : ''">
+
+                    <a
+                            class="page-link"
+                            th:href="@{/usuarios(
+                                pagina=${numeroPagina},
+                                campo=${campo},
+                                busqueda=${busqueda}
+                            )}"
+                            th:text="${numeroPagina + 1}">
+                    </a>
+
+                </li>
+
+                <!-- Página siguiente -->
+                <li
+                        class="page-item"
+                        th:classappend="${paginaUsuarios.last}
+                        ? 'disabled'
+                        : ''">
+
+                    <a
+                            class="page-link"
+                            th:href="${paginaUsuarios.last}
+                            ? '#'
+                            : @{/usuarios(
+                                pagina=${paginaUsuarios.number + 1},
+                                campo=${campo},
+                                busqueda=${busqueda}
+                              )}">
+
+                        Siguiente
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </nav>
+
+        <!-- Página actual -->
+        <div
+                class="text-center text-muted mt-3"
+                th:if="${paginaUsuarios.totalPages > 0}">
+
+            Página
+
+            <strong th:text="${paginaUsuarios.number + 1}">
+                1
+            </strong>
+
+            de
+
+            <strong th:text="${paginaUsuarios.totalPages}">
+                1
+            </strong>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Administración segura de usuarios internos.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="informacion-pie">
+
+            <strong>
+                Módulo administrativo
+            </strong>
+
+            <p>
+                Mantenimiento de usuarios del sistema.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="derechos-reservados">
+        © 2026 Sistema Hospitalario Jboror.
+        Todos los derechos reservados.
+    </div>
+
+</footer>
+
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

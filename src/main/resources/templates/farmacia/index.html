@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Farmacia | Sistema Hospitalario Jboror
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f8fb;
+            color: #17324d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .acciones-farmacia {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .datos-farmaceutico {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+            font-size: 13px;
+            line-height: 1.35;
+            color: #52697f;
+        }
+
+        .datos-farmaceutico strong {
+            color: #17324d;
+            font-size: 14px;
+        }
+
+        .boton-salir-farmacia {
+            padding: 11px 17px;
+            border: 1px solid #17324d;
+            border-radius: 9px;
+            color: #17324d;
+            background: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .boton-salir-farmacia:hover {
+            background: #17324d;
+            color: #ffffff;
+        }
+
+        .contenido-farmacia {
+            width: calc(100% - 40px);
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 38px 0 60px;
+        }
+
+        .cabecera-farmacia {
+            position: relative;
+            overflow: hidden;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+
+            min-height: 210px;
+            padding: 38px 42px;
+            margin-bottom: 28px;
+
+            border-radius: 20px;
+
+            background:
+                    linear-gradient(
+                            135deg,
+                            #17324d 0%,
+                            #24577e 100%
+                    );
+
+            color: #ffffff;
+
+            box-shadow:
+                    0 12px 35px rgba(23, 50, 77, 0.16);
+        }
+
+        .cabecera-farmacia::before {
+            content: "";
+
+            position: absolute;
+
+            width: 280px;
+            height: 280px;
+
+            right: -90px;
+            top: -110px;
+
+            border-radius: 50%;
+
+            background:
+                    rgba(255, 255, 255, 0.05);
+        }
+
+        .contenido-cabecera {
+            position: relative;
+            z-index: 2;
+            max-width: 670px;
+        }
+
+        .etiqueta-farmacia {
+            display: inline-block;
+
+            margin-bottom: 13px;
+            padding: 7px 13px;
+
+            border-radius: 30px;
+
+            background:
+                    rgba(255, 255, 255, 0.13);
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .cabecera-farmacia h1 {
+            margin: 0 0 12px;
+            font-size: 34px;
+        }
+
+        .cabecera-farmacia p {
+            max-width: 630px;
+            margin: 0;
+
+            color: #dce9f2;
+
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+        .icono-farmacia-grande {
+            position: relative;
+            z-index: 2;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 125px;
+            height: 125px;
+            min-width: 125px;
+
+            border-radius: 50%;
+
+            background:
+                    rgba(255, 255, 255, 0.10);
+
+            border:
+                    1px solid rgba(255, 255, 255, 0.16);
+
+            font-size: 61px;
+        }
+
+        .mensaje {
+            margin-bottom: 24px;
+            padding: 15px 18px;
+
+            border-radius: 12px;
+
+            font-size: 14px;
+        }
+
+        .mensaje-exito {
+            color: #21613d;
+            background: #eaf8ef;
+            border: 1px solid #b7dfc8;
+        }
+
+        .mensaje-error {
+            color: #8b2e35;
+            background: #fff0f1;
+            border: 1px solid #ecc0c3;
+        }
+
+        /* =====================================================
+   CU-15 - BOTÓN DE BITÁCORA DE INVENTARIO
+   ===================================================== */
+
+        .acceso-bitacora {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 28px;
+            padding: 22px 26px;
+            background: #ffffff;
+            border: 1px solid #dce9ed;
+            border-left: 5px solid #0c969d;
+            border-radius: 15px;
+        }
+
+        .acceso-bitacora h2 {
+            margin: 0 0 7px;
+            color: #17324d;
+            font-size: 20px;
+        }
+
+        .acceso-bitacora p {
+            margin: 0;
+            color: #6b7f91;
+            font-size: 13px;
+        }
+
+        .boton-bitacora {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 9px;
+            background: #0c969d;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .boton-bitacora:hover {
+            background: #087d84;
+            color: #ffffff;
+        }
+
+        .resumen-farmacia {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+
+            gap: 15px;
+
+            margin-bottom: 28px;
+        }
+
+        .resumen-item {
+            padding: 18px 20px;
+
+            border: 1px solid #e0e9ef;
+            border-radius: 14px;
+
+            background: #ffffff;
+        }
+
+        .resumen-item span {
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #798c9c;
+
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .resumen-item strong {
+            color: #17324d;
+            font-size: 17px;
+        }
+
+        .tarjeta-farmacia {
+            margin-bottom: 28px;
+            padding: 28px;
+
+            border: 1px solid #e2eaf0;
+            border-radius: 18px;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 8px 25px rgba(23, 50, 77, 0.06);
+        }
+
+        .titulo-seccion {
+            margin-bottom: 20px;
+        }
+
+        .titulo-seccion span {
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #2d789f;
+
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+
+        .titulo-seccion h2 {
+            margin: 0;
+
+            color: #17324d;
+
+            font-size: 25px;
+        }
+
+        .titulo-seccion p {
+            margin: 8px 0 0;
+
+            color: #6b7f91;
+
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .contenedor-buscadores {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 20px;
+        }
+
+        .tarjeta-buscador {
+            padding: 22px;
+
+            border: 1px solid #e1eaf1;
+            border-radius: 15px;
+
+            background: #f9fbfd;
+        }
+
+        .icono-buscador {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 43px;
+            height: 43px;
+
+            margin-bottom: 14px;
+
+            border-radius: 11px;
+
+            background: #eaf3f8;
+            color: #24577e;
+
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .tarjeta-buscador h3 {
+            margin: 0 0 7px;
+
+            color: #17324d;
+
+            font-size: 17px;
+        }
+
+        .tarjeta-buscador p {
+            margin: 0 0 18px;
+
+            color: #72879a;
+
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .grupo-busqueda {
+            display: flex;
+            gap: 9px;
+        }
+
+        .campo-busqueda {
+            flex: 1;
+            min-width: 0;
+
+            padding: 12px 13px;
+
+            border: 1px solid #cfdce6;
+            border-radius: 9px;
+
+            background: #ffffff;
+            color: #17324d;
+
+            font-size: 14px;
+            outline: none;
+        }
+
+        .campo-busqueda:focus {
+            border-color: #2d789f;
+
+            box-shadow:
+                    0 0 0 3px rgba(45, 120, 159, 0.10);
+        }
+
+        .boton-buscar {
+            padding: 12px 18px;
+
+            border: none;
+            border-radius: 9px;
+
+            background: #17324d;
+            color: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        .boton-buscar:hover {
+            background: #24577e;
+        }
+
+        .boton-buscar-secundario {
+            background: #2d789f;
+        }
+
+        .contenedor-tabla {
+            overflow-x: auto;
+
+            border: 1px solid #e1e9ef;
+            border-radius: 13px;
+        }
+
+        .tabla-farmacia {
+            width: 100%;
+            border-collapse: collapse;
+
+            background: #ffffff;
+
+            font-size: 13px;
+        }
+
+        .tabla-farmacia th {
+            padding: 14px 16px;
+
+            background: #f1f6f9;
+            color: #425e74;
+
+            text-align: left;
+
+            font-size: 12px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+
+            border-bottom: 1px solid #dfe8ee;
+        }
+
+        .tabla-farmacia td {
+            padding: 15px 16px;
+
+            color: #334e63;
+
+            border-bottom: 1px solid #edf1f4;
+        }
+
+        .nombre-medicamento {
+            display: block;
+
+            color: #17324d;
+            font-weight: 700;
+        }
+
+        .texto-controlado {
+            display: block;
+
+            margin-top: 4px;
+
+            color: #925d20;
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .estado {
+            display: inline-flex;
+
+            padding: 6px 10px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .estado-disponible {
+            color: #1e673e;
+            background: #e7f7ed;
+        }
+
+        .estado-bajo {
+            color: #8b6516;
+            background: #fff4cf;
+        }
+
+        .estado-agotado {
+            color: #96353c;
+            background: #ffe6e8;
+        }
+
+        .estado-pendiente {
+            color: #875f16;
+            background: #fff0c2;
+        }
+
+        .fila-stock-bajo {
+            background: #fffdf4;
+        }
+
+        .fila-stock-agotado {
+            background: #fff7f7;
+        }
+
+        .boton-abrir {
+            display: inline-block;
+
+            padding: 8px 14px;
+
+            border-radius: 8px;
+
+            background: #17324d;
+            color: #ffffff;
+
+            text-decoration: none;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .estado-vacio {
+            padding: 28px;
+
+            border: 1px dashed #c8d6e0;
+            border-radius: 13px;
+
+            background: #f9fbfc;
+
+            color: #718698;
+
+            text-align: center;
+        }
+
+        .pie-farmacia {
+            margin-top: 25px;
+            padding: 24px 20px;
+
+            background: #17324d;
+
+            color: #d6e2ea;
+
+            text-align: center;
+
+            font-size: 12px;
+        }
+
+        .pie-farmacia strong {
+            color: #ffffff;
+        }
+
+        @media (max-width: 900px) {
+
+            .contenedor-buscadores,
+            .resumen-farmacia {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 750px) {
+
+            .datos-farmaceutico {
+                display: none;
+            }
+
+            .contenido-farmacia {
+                width: calc(100% - 24px);
+            }
+
+            .icono-farmacia-grande {
+                display: none;
+            }
+
+            .grupo-busqueda {
+                flex-direction: column;
+            }
+
+            .boton-buscar {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/farmacia}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <nav class="menu-principal">
+
+            <a th:href="@{/farmacia}">
+                Farmacia
+            </a>
+
+        </nav>
+
+
+        <div class="acciones-farmacia">
+
+            <div class="datos-farmaceutico">
+
+                <span>
+                    Farmacéutico
+                </span>
+
+                <strong
+                        th:text="${nombreUsuario != null
+                        ? nombreUsuario
+                        : 'Usuario'}">
+                    Usuario
+                </strong>
+
+                <span
+                        th:text="${nombreSucursal != null
+                        ? nombreSucursal
+                        : 'Sucursal'}">
+                    Sucursal
+                </span>
+
+            </div>
+
+
+            <a th:href="@{/logout}"
+               class="boton-salir-farmacia">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<main class="contenido-farmacia">
+
+
+    <!-- =================================================
+         CABECERA
+         ================================================= -->
+
+    <section class="cabecera-farmacia">
+
+        <div class="contenido-cabecera">
+
+            <span class="etiqueta-farmacia">
+                CU-11 · Farmacia Hospitalaria
+            </span>
+
+
+            <h1>
+                Despacho de Medicamentos
+            </h1>
+
+
+            <p>
+                Consulta recetas médicas, verifica la disponibilidad
+                de medicamentos y registra de forma segura los
+                productos entregados al paciente.
+            </p>
+
+        </div>
+
+
+        <div class="icono-farmacia-grande"
+             aria-hidden="true">
+
+            ⚕
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         MENSAJES
+         ================================================= -->
+
+    <div th:if="${mensaje}"
+         class="mensaje mensaje-exito"
+         role="alert">
+
+        ✓
+
+        <span th:text="${mensaje}">
+            Operación realizada correctamente.
+        </span>
+
+    </div>
+
+
+    <div th:if="${error}"
+         class="mensaje mensaje-error"
+         role="alert">
+
+        !
+
+        <span th:text="${error}">
+            Ocurrió un error.
+        </span>
+
+    </div>
+
+    <!-- =================================================
+     CU-15 - ACCESO A BITÁCORA DE INVENTARIO
+     ================================================= -->
+
+    <section class="acceso-bitacora">
+
+        <div>
+            <h2>Bitácora de Movimientos de Inventario</h2>
+
+            <p>
+                Consulta las entradas, salidas y despachos
+                de medicamentos de tu sucursal.
+            </p>
+        </div>
+
+        <a th:href="@{/movimientos-inventario}"
+           class="boton-bitacora">
+            &#128203; Abrir bitácora
+        </a>
+
+    </section>
+
+
+    <!-- =================================================
+         RESUMEN
+         ================================================= -->
+
+    <section class="resumen-farmacia">
+
+        <article class="resumen-item">
+
+            <span>
+                Usuario
+            </span>
+
+            <strong
+                    th:text="${nombreUsuario != null
+                    ? nombreUsuario
+                    : 'No disponible'}">
+
+                Farmacéutico
+
+            </strong>
+
+        </article>
+
+
+        <article class="resumen-item">
+
+            <span>
+                Sucursal asignada
+            </span>
+
+            <strong
+                    th:text="${nombreSucursal != null
+                    ? nombreSucursal
+                    : 'No disponible'}">
+
+                Sucursal
+
+            </strong>
+
+        </article>
+
+
+        <article class="resumen-item">
+
+            <span>
+                Medicamentos en inventario
+            </span>
+
+            <strong
+                    th:text="${inventario != null
+                    ? inventario.size()
+                    : 0}">
+
+                0
+
+            </strong>
+
+        </article>
+
+    </section>
+
+
+    <!-- =================================================
+         BUSCADORES
+         ================================================= -->
+
+    <section class="tarjeta-farmacia">
+
+        <div class="titulo-seccion">
+
+            <span>
+                Buscar prescripción
+            </span>
+
+
+            <h2>
+                Localizar receta médica
+            </h2>
+
+
+            <p>
+                Puedes buscar utilizando el ID interno,
+                el número visible de receta RX o el
+                identificador de la consulta médica.
+            </p>
+
+        </div>
+
+
+        <div class="contenedor-buscadores">
+
+
+            <!-- =========================================
+                 BUSCAR RECETA
+                 ========================================= -->
+
+            <article class="tarjeta-buscador">
+
+                <div class="icono-buscador">
+                    R
+                </div>
+
+
+                <h3>
+                    Buscar receta
+                </h3>
+
+
+                <p>
+                    Ingresa el ID numérico o el número completo
+                    de la receta.
+                </p>
+
+
+                <form th:action="@{/farmacia/buscar-receta}"
+                      method="get">
+
+
+                    <div class="grupo-busqueda">
+
+
+                        <!--
+                            IMPORTANTE:
+
+                            type="text"
+
+                            porque ahora este mismo campo
+                            permite ingresar:
+
+                            4
+
+                            o
+
+                            RX-20260927-8EE2C224
+                        -->
+
+                        <input type="text"
+                               id="criterioReceta"
+                               name="criterioReceta"
+                               class="campo-busqueda"
+                               required
+                               maxlength="100"
+                               autocomplete="off"
+                               placeholder="4 o RX-20260927-8EE2C224">
+
+
+                        <button type="submit"
+                                class="boton-buscar">
+
+                            Buscar receta
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </article>
+
+
+            <!-- =========================================
+                 BUSCAR CONSULTA
+                 ========================================= -->
+
+            <article class="tarjeta-buscador">
+
+                <div class="icono-buscador">
+                    C
+                </div>
+
+
+                <h3>
+                    Buscar por consulta
+                </h3>
+
+
+                <p>
+                    Ingresa el identificador numérico
+                    de la consulta médica relacionada.
+                </p>
+
+
+                <form th:action="@{/farmacia/buscar-consulta}"
+                      method="get">
+
+
+                    <div class="grupo-busqueda">
+
+                        <input type="number"
+                               id="idConsulta"
+                               name="idConsulta"
+                               class="campo-busqueda"
+                               min="1"
+                               required
+                               autocomplete="off"
+                               placeholder="ID de consulta">
+
+
+                        <button type="submit"
+                                class="boton-buscar boton-buscar-secundario">
+
+                            Buscar consulta
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+     CU-11 - FILTROS DE RECETAS MEDICAS
+     ================================================= -->
+
+    <section class="tarjeta-farmacia">
+
+        <div class="titulo-seccion">
+
+            <span>CU-11 - CONSULTA DE RECETAS</span>
+
+            <h2>Filtrar recetas médicas</h2>
+
+            <p>
+                Consulte las recetas de su sucursal
+                según su estado y vigencia.
+            </p>
+
+        </div>
+
+        <form th:action="@{/farmacia/filtrar-recetas}"
+              method="get">
+
+            <div class="grupo-busqueda">
+
+                <select name="filtro"
+                        class="campo-busqueda">
+
+                    <option value="VIGENTES"
+                            th:selected="${filtroSeleccionado == 'VIGENTES'}">
+                        Pendientes y vigentes
+                    </option>
+
+                    <option value="VENCIDAS"
+                            th:selected="${filtroSeleccionado == 'VENCIDAS'}">
+                        Vencidas
+                    </option>
+
+                    <option value="SURTIDAS"
+                            th:selected="${filtroSeleccionado == 'SURTIDAS'}">
+                        Surtidas
+                    </option>
+
+                    <option value="TODAS"
+                            th:selected="${filtroSeleccionado == 'TODAS'}">
+                        Todas las recetas
+                    </option>
+
+                </select>
+
+                <button type="submit"
+                        class="boton-buscar">
+
+                    Aplicar filtro
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- =================================================
+         CU-11 - RESULTADOS DEL FILTRO
+         ================================================= -->
+
+    <section class="tarjeta-farmacia"
+             th:if="${recetasFiltradas != null}">
+
+        <div class="titulo-seccion">
+
+            <span>RESULTADOS</span>
+
+            <h2>Recetas médicas encontradas</h2>
+
+            <p>
+                Las recetas vencidas o ya surtidas
+                no pueden despacharse nuevamente.
+            </p>
+
+        </div>
+
+        <div class="estado-vacio"
+             th:if="${recetasFiltradas.isEmpty()}">
+
+            No se encontraron recetas para el filtro seleccionado.
+
+        </div>
+
+        <div class="contenedor-tabla"
+             th:if="${!recetasFiltradas.isEmpty()}">
+
+            <table class="tabla-farmacia">
+
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Número RX</th>
+                    <th>Consulta</th>
+                    <th>Emisión</th>
+                    <th>Estado</th>
+                    <th>Vigencia</th>
+                    <th>Acción</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="receta : ${recetasFiltradas}">
+
+                    <td th:text="${receta.idRecetaMedica}">
+                        0
+                    </td>
+
+                    <td th:text="${receta.numeroReceta}">
+                        RX
+                    </td>
+
+                    <td th:text="${receta.consultaMedica != null
+                        ? receta.consultaMedica.idConsultaMedica
+                        : '-'}">
+                        0
+                    </td>
+
+                    <td th:text="${receta.fechaHoraCreacion != null
+                        ? #temporals.format(
+                            receta.fechaHoraCreacion,
+                            'dd/MM/yyyy HH:mm'
+                          )
+                        : '-'}">
+                        -
+                    </td>
+
+                    <td>
+
+                    <span class="estado estado-pendiente"
+                          th:text="${receta.estado}">
+                        PENDIENTE
+                    </span>
+
+                    </td>
+
+                    <!-- =================================================
+     CU-11 - VIGENCIA DE RECETA
+     ================================================= -->
+
+                    <td>
+
+    <span class="estado estado-disponible"
+          th:if="${recetasDespachables[receta.idRecetaMedica] == true}">
+
+        Vigente
+
+    </span>
+
+                        <span class="estado estado-agotado"
+                              th:if="${receta.estado.name() == 'PENDIENTE'
+              and recetasDespachables[receta.idRecetaMedica] != true}">
+
+        Vencida o fecha inválida
+
+    </span>
+
+                        <span class="estado estado-pendiente"
+                              th:if="${receta.estado.name() == 'SURTIDA'}">
+
+        Ya surtida
+
+    </span>
+
+                        <span class="estado estado-agotado"
+                              th:if="${receta.estado.name() != 'PENDIENTE'
+              and receta.estado.name() != 'SURTIDA'}">
+
+        No vigente
+
+    </span>
+
+                    </td>
+
+                    <td>
+
+                        <!-- RECETA PENDIENTE Y VIGENTE -->
+
+                        <a class="boton-abrir"
+                           th:if="${recetasDespachables[receta.idRecetaMedica] == true}"
+                           th:href="@{/farmacia/buscar-receta(
+           criterioReceta=${receta.numeroReceta}
+       )}">
+
+                            Abrir receta
+
+                        </a>
+
+                        <!-- RECETA VENCIDA O SURTIDA -->
+
+                        <span class="estado estado-agotado"
+                              th:if="${recetasDespachables[receta.idRecetaMedica] != true}">
+
+        No despachable
+
+    </span>
+
+                    </td>
+
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         RECETAS ENCONTRADAS POR CONSULTA
+         ================================================= -->
+
+    <section class="tarjeta-farmacia"
+             th:if="${recetasEncontradas != null
+             and !recetasEncontradas.isEmpty()}">
+
+
+        <div class="titulo-seccion">
+
+            <span>
+                Resultados
+            </span>
+
+
+            <h2>
+                Recetas encontradas
+            </h2>
+
+
+            <p th:if="${idConsultaBuscada != null}">
+
+                Resultados correspondientes a la consulta
+
+                <strong th:text="${idConsultaBuscada}">
+                    0
+                </strong>.
+
+            </p>
+
+        </div>
+
+
+        <div class="contenedor-tabla">
+
+            <table class="tabla-farmacia">
+
+                <thead>
+
+                <tr>
+
+                    <th>
+                        ID
+                    </th>
+
+                    <th>
+                        Número de receta
+                    </th>
+
+                    <th>
+                        Fecha
+                    </th>
+
+                    <th>
+                        Estado
+                    </th>
+
+                    <th>
+                        Vigencia
+                    </th>
+
+                    <th>
+                        Acción
+                    </th>
+
+                </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                <tr th:each="receta : ${recetasEncontradas}">
+
+
+                    <td
+                            th:text="${receta.idRecetaMedica}">
+                        1
+                    </td>
+
+
+                    <td>
+
+                        <strong
+                                th:text="${receta.numeroReceta}">
+
+                            RX-000
+
+                        </strong>
+
+                    </td>
+
+
+                    <td
+                            th:text="${receta.fechaHoraCreacion != null
+                            ? #temporals.format(
+                                receta.fechaHoraCreacion,
+                                'dd/MM/yyyy HH:mm'
+                              )
+                            : '-'}">
+
+                        -
+
+                    </td>
+
+
+                    <td>
+
+                        <span class="estado estado-pendiente"
+                              th:text="${receta.estado}">
+
+                            PENDIENTE
+
+                        </span>
+
+                    </td>
+
+
+                    <!-- =================================================
+     CU-11 - VIGENCIA POR CONSULTA
+     ================================================= -->
+
+                    <td>
+
+    <span class="estado estado-disponible"
+          th:if="${recetasDespachables[receta.idRecetaMedica] == true}">
+        Vigente
+    </span>
+
+                        <span class="estado estado-agotado"
+                              th:if="${receta.estado.name() == 'PENDIENTE'
+               and recetasDespachables[receta.idRecetaMedica] != true}">
+        Vencida o fecha inválida
+    </span>
+
+                        <span class="estado estado-pendiente"
+                              th:if="${receta.estado.name() == 'SURTIDA'}">
+        Ya surtida
+    </span>
+
+                        <span class="estado estado-agotado"
+                              th:if="${receta.estado.name() != 'PENDIENTE'
+               and receta.estado.name() != 'SURTIDA'}">
+        No vigente
+    </span>
+
+                    </td>
+
+                    <td>
+
+                        <!--
+                            También utilizamos criterioReceta
+                            aquí para que la URL sea compatible
+                            con el nuevo Controller.
+                        -->
+
+                        <!-- =================================================
+     RECETA PENDIENTE Y VIGENTE
+     ================================================= -->
+
+                        <a class="boton-abrir"
+                           th:if="${recetasDespachables[receta.idRecetaMedica] == true}"
+                           th:href="@{/farmacia/buscar-receta(
+       criterioReceta=${receta.numeroReceta}
+   )}">
+
+                            Abrir receta
+
+                        </a>
+
+                        <!-- =================================================
+                             RECETA VENCIDA O SURTIDA
+                             ================================================= -->
+
+                        <span class="estado estado-agotado"
+                              th:if="${recetasDespachables[receta.idRecetaMedica] != true}">
+
+    No despachable
+
+</span>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         INVENTARIO
+         ================================================= -->
+
+    <section class="tarjeta-farmacia">
+
+        <div class="titulo-seccion">
+
+            <span>
+                Farmacia
+            </span>
+
+
+            <h2>
+                Inventario de la sucursal
+            </h2>
+
+
+            <p>
+                Medicamentos disponibles en la sede asignada.
+                Los productos que alcanzan o bajan del stock
+                mínimo se muestran como alerta.
+            </p>
+
+        </div>
+
+
+        <!-- =============================================
+             SIN INVENTARIO
+             ============================================= -->
+
+        <div class="estado-vacio"
+             th:if="${inventario == null
+             or inventario.isEmpty()}">
+
+            No hay medicamentos registrados en esta sucursal.
+
+        </div>
+
+
+        <!-- =============================================
+             TABLA
+             ============================================= -->
+
+        <div class="contenedor-tabla"
+             th:if="${inventario != null
+             and !inventario.isEmpty()}">
+
+
+            <table class="tabla-farmacia">
+
+                <thead>
+
+                <tr>
+
+                    <th>
+                        Medicamento
+                    </th>
+
+                    <th>
+                        Precio
+                    </th>
+
+                    <th>
+                        Stock actual
+                    </th>
+
+                    <th>
+                        Stock mínimo
+                    </th>
+
+                    <th>
+                        Estado
+                    </th>
+
+                </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                <tr th:each="item : ${inventario}"
+
+                    th:classappend="${item.stockActual == 0
+                    ? 'fila-stock-agotado'
+                    : (
+                        item.stockActual <= item.stockMinimo
+                        ? 'fila-stock-bajo'
+                        : ''
+                      )}">
+
+
+                    <td>
+
+                        <span class="nombre-medicamento"
+                              th:text="${item.medicamento.nombreMedicamento}">
+
+                            Medicamento
+
+                        </span>
+
+
+                        <span class="texto-controlado"
+                              th:if="${item.medicamento.controlado}">
+
+                            ⚠ Medicamento controlado
+
+                        </span>
+
+                    </td>
+
+
+                    <td
+                            th:text="${'Q '
+                            + #numbers.formatDecimal(
+                                item.medicamento.precio,
+                                1,
+                                2
+                              )}">
+
+                        Q 0.00
+
+                    </td>
+
+
+                    <td>
+
+                        <strong
+                                th:text="${item.stockActual}">
+
+                            0
+
+                        </strong>
+
+                    </td>
+
+
+                    <td
+                            th:text="${item.stockMinimo}">
+
+                        0
+
+                    </td>
+
+
+                    <td>
+
+                        <span th:if="${item.stockActual == 0}"
+                              class="estado estado-agotado">
+
+                            Agotado
+
+                        </span>
+
+
+                        <span th:if="${item.stockActual > 0
+                                and item.stockActual <= item.stockMinimo}"
+                              class="estado estado-bajo">
+
+                            Stock bajo
+
+                        </span>
+
+
+                        <span th:if="${item.stockActual > item.stockMinimo}"
+                              class="estado estado-disponible">
+
+                            Disponible
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="pie-farmacia">
+
+    <strong>
+        Sistema Hospitalario Jboror
+    </strong>
+
+    <br>
+
+    CU-11 · Despacho de Medicamentos · 2026
+
+</footer>
+
+
+</body>
+</html>

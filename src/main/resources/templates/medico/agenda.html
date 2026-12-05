@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Agenda Médica | Hospital Jboror</title>
+
+    <!-- =====================================================
+         ESTILOS DEL SISTEMA
+         ===================================================== -->
+
+    <link rel="stylesheet" th:href="@{/css/portal.css}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        /* =====================================================
+           CU-16 - AGENDA MÉDICA
+           ===================================================== */
+
+        :root {
+            --azul: #17324d;
+            --turquesa: #16758c;
+            --turquesa-claro: #eaf5f7;
+            --fondo: #f4f8fa;
+            --gris: #607487;
+            --borde: #d9e5eb;
+            --violeta: #7c3aed;
+            --violeta-claro: #ede9fe;
+        }
+
+        body {
+            background: var(--fondo);
+            color: var(--azul);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .contenedor-agenda {
+            max-width: 1500px;
+            margin: auto;
+            padding: 35px 22px 65px;
+        }
+
+        .encabezado-agenda {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+            padding: 7px 15px;
+            margin-bottom: 12px;
+            border-radius: 25px;
+            background: var(--turquesa-claro);
+            color: var(--turquesa);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .encabezado-agenda h1 {
+            font-size: clamp(26px, 4vw, 36px);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .encabezado-agenda p {
+            color: var(--gris);
+            margin-bottom: 0;
+        }
+
+        .boton-principal {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 17px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--turquesa);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .boton-principal:hover {
+            background: #105f72;
+            color: white;
+        }
+
+        .boton-principal:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .tarjeta-agenda {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(23, 50, 77, .08);
+            overflow: hidden;
+        }
+
+        .cabecera-tarjeta {
+            padding: 23px 25px;
+            background: linear-gradient(135deg, #17324d, #245879);
+            color: white;
+        }
+
+        .cabecera-tarjeta h2 {
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .cabecera-tarjeta p {
+            color: #dceaf1;
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+
+        .contenido-tarjeta {
+            padding: 24px;
+        }
+
+        /* =====================================================
+           BARRA DEL CALENDARIO
+           ===================================================== */
+
+        .barra-calendario {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .navegacion-fechas {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .boton-fecha {
+            background: white;
+            color: var(--azul);
+            border: 1px solid var(--borde);
+            border-radius: 9px;
+            padding: 9px 14px;
+            font-weight: 600;
+        }
+
+        .boton-fecha:hover {
+            background: var(--turquesa-claro);
+            border-color: var(--turquesa);
+        }
+
+        .titulo-periodo {
+            font-size: 21px;
+            font-weight: bold;
+            text-transform: capitalize;
+            margin: 0;
+        }
+
+        .selector-vista {
+            display: flex;
+            gap: 5px;
+            padding: 5px;
+            background: #edf3f6;
+            border-radius: 10px;
+        }
+
+        .selector-vista button {
+            border: 0;
+            background: transparent;
+            padding: 8px 13px;
+            border-radius: 7px;
+            color: var(--gris);
+            font-weight: 600;
+        }
+
+        .selector-vista button.activo {
+            background: var(--turquesa);
+            color: white;
+        }
+
+        /* =====================================================
+           VISTA MENSUAL
+           ===================================================== */
+
+        .cuadricula-mes {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .nombre-dia {
+            padding: 12px 3px;
+            text-align: center;
+            color: var(--gris);
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .celda-dia {
+            min-height: 112px;
+            padding: 8px;
+            background: #fff;
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .celda-dia.fuera-mes {
+            background: #f6f9fa;
+            opacity: .55;
+        }
+
+        .celda-dia.hoy {
+            border: 2px solid var(--turquesa);
+            background: #f0fafb;
+        }
+
+        .numero-dia {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        /* =====================================================
+           EVENTOS
+           ===================================================== */
+
+        .evento-agenda {
+            padding: 6px 8px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            background: var(--violeta-claro);
+            border-left: 3px solid var(--violeta);
+            color: #5b21b6;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .evento-agenda button {
+            border: 0;
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .evento-agenda button:hover { text-decoration: underline; }
+
+        .evento-agenda strong {
+            display: block;
+        }
+
+        .evento-hora {
+            display: block;
+            margin-top: 3px;
+            font-size: 11px;
+            opacity: .85;
+        }
+
+        .leyenda {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            color: var(--gris);
+            font-size: 13px;
+        }
+
+        .punto-violeta {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            background: var(--violeta);
+            border-radius: 4px;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        /* =====================================================
+           VISTAS SEMANAL Y DIARIA
+           ===================================================== */
+
+        .lista-eventos {
+            display: grid;
+            gap: 12px;
+        }
+
+        .grupo-fecha {
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            padding: 15px;
+        }
+
+        .grupo-fecha h3 {
+            font-size: 15px;
+            font-weight: bold;
+            text-transform: capitalize;
+            margin-bottom: 12px;
+        }
+
+        .mensaje-vacio {
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        /* =====================================================
+           TASKPANEL
+           ===================================================== */
+
+        .resumen-tareas {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .contador {
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .contador-pendiente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .contador-completado {
+            background: #d1e7dd;
+            color: #146c43;
+        }
+
+        .tarjeta-tarea {
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .acciones-tarea { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+        .acciones-tarea form { margin: 0; }
+        .acciones-tarea button { font-size: 12px; }
+
+        .tarjeta-tarea.completada {
+            background: #f5faf7;
+            opacity: .75;
+        }
+
+        .tarjeta-tarea.completada .titulo-tarea {
+            text-decoration: line-through;
+        }
+
+        .titulo-tarea {
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .descripcion-tarea {
+            color: var(--gris);
+            font-size: 13px;
+            margin-top: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .fecha-tarea {
+            font-size: 12px;
+            color: var(--gris);
+            margin-top: 8px;
+        }
+
+        .prioridad {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 9px;
+        }
+
+        .prioridad-ALTA {
+            color: #b42318;
+            background: #fee4e2;
+        }
+
+        .prioridad-NORMAL {
+            color: #175cd3;
+            background: #dbeafe;
+        }
+
+        .prioridad-BAJA {
+            color: #027a48;
+            background: #d1fadf;
+        }
+
+        @media (max-width: 768px) {
+            .contenido-tarjeta {
+                padding: 15px;
+            }
+
+            .cuadricula-mes {
+                gap: 3px;
+            }
+
+            .celda-dia {
+                min-height: 65px;
+                padding: 4px;
+            }
+
+            .evento-agenda {
+                font-size: 10px;
+                padding: 4px;
+            }
+
+            .evento-hora {
+                display: none;
+            }
+
+            .numero-dia {
+                font-size: 12px;
+            }
+
+            .titulo-periodo {
+                font-size: 17px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO DEL SISTEMA
+     ===================================================== -->
+
+<header class="encabezado">
+    <div class="barra-navegacion">
+
+        <a class="marca" th:href="@{/medico}">
+            <div class="logo">✚</div>
+
+            <div class="nombre-sistema">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+        </a>
+
+        <a class="boton-cita" th:href="@{/medico}">
+            Volver al panel médico
+        </a>
+
+    </div>
+</header>
+
+<main class="contenedor-agenda">
+
+    <!-- =====================================================
+         TÍTULO
+         ===================================================== -->
+
+    <section class="encabezado-agenda">
+
+        <div>
+            <span class="etiqueta-modulo">
+                CU-16 | Agenda Médica
+            </span>
+
+            <h1>Mi agenda médica</h1>
+
+            <p>
+                Organice sus eventos, compromisos y tareas personales.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <!-- Formularios conectados con AgendaMedicaController -->
+
+            <button type="button"
+                    class="boton-principal"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalNuevoEvento">
+                + Nuevo evento
+            </button>
+
+            <button type="button"
+                    class="boton-principal"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalNuevaTarea">
+                + Nueva tarea
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         MENSAJES DEL CONTROLADOR
+         ===================================================== -->
+    <div class="alert alert-success" role="status"
+         th:if="${mensajeExito != null}" th:text="${mensajeExito}"></div>
+    <div class="alert alert-danger" role="alert"
+         th:if="${mensajeError != null}" th:text="${mensajeError}"></div>
+
+    <div class="row g-4">
+
+        <!-- =================================================
+             CALENDARIO DEL MÉDICO
+             ================================================= -->
+
+        <div class="col-xl-9">
+
+            <section class="tarjeta-agenda">
+
+                <div class="cabecera-tarjeta">
+                    <h2>Calendario médico</h2>
+                    <p>
+                        Consulte sus actividades por mes, semana o día.
+                    </p>
+                </div>
+
+                <div class="contenido-tarjeta">
+
+                    <div class="barra-calendario">
+
+                        <div class="navegacion-fechas">
+
+                            <button type="button"
+                                    class="boton-fecha"
+                                    id="anterior"
+                                    aria-label="Periodo anterior">
+                                ‹
+                            </button>
+
+                            <button type="button"
+                                    class="boton-fecha"
+                                    id="siguiente"
+                                    aria-label="Periodo siguiente">
+                                ›
+                            </button>
+
+                            <button type="button"
+                                    class="boton-fecha"
+                                    id="hoy">
+                                Hoy
+                            </button>
+
+                        </div>
+
+                        <h2 class="titulo-periodo"
+                            id="tituloPeriodo">
+                        </h2>
+
+                        <div class="selector-vista">
+
+                            <button type="button"
+                                    class="activo"
+                                    data-vista="mes">
+                                Mes
+                            </button>
+
+                            <button type="button"
+                                    data-vista="semana">
+                                Semana
+                            </button>
+
+                            <button type="button"
+                                    data-vista="dia">
+                                Día
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div id="contenidoCalendario"></div>
+
+                    <div class="leyenda">
+
+                        <span>
+                            <span class="punto-violeta"></span>
+                            Eventos personales
+                        </span>
+
+                        <span>
+                            Los eventos se consultan al ofrecer y reservar horarios.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- =================================================
+             PANEL LATERAL DE TAREAS
+             ================================================= -->
+
+        <div class="col-xl-3">
+
+            <aside class="tarjeta-agenda">
+
+                <div class="cabecera-tarjeta">
+                    <h2>Mis tareas</h2>
+                    <p>Control de pendientes del médico</p>
+                </div>
+
+                <div class="contenido-tarjeta">
+
+                    <div class="resumen-tareas">
+
+                        <span class="contador contador-pendiente"
+                              th:text="|Pendientes: ${totalPendientes}|">
+                            Pendientes: 0
+                        </span>
+
+                        <span class="contador contador-completado"
+                              th:text="|Completadas: ${totalCompletadas}|">
+                            Completadas: 0
+                        </span>
+
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(tareas)}"
+                         class="mensaje-vacio">
+                        Todavía no hay tareas registradas.
+                    </div>
+
+                    <div th:each="tarea : ${tareas}"
+                         class="tarjeta-tarea"
+                         th:classappend="${tarea.completada} ? ' completada' : ''">
+
+                        <div class="titulo-tarea"
+                             th:text="${tarea.titulo}">
+                            Título de tarea
+                        </div>
+
+                        <div class="descripcion-tarea"
+                             th:if="${tarea.descripcion != null}"
+                             th:text="${tarea.descripcion}">
+                            Descripción
+                        </div>
+
+                        <span class="prioridad"
+                              th:classappend="| prioridad-${tarea.prioridad}|"
+                              th:text="${tarea.prioridad}">
+                            NORMAL
+                        </span>
+
+                        <div class="fecha-tarea"
+                             th:text="${#temporals.format(tarea.fechaLimite, 'dd/MM/yyyy HH:mm')}">
+                            Fecha límite
+                        </div>
+
+                        <div class="small mt-2"
+                             th:text="${tarea.completada} ? 'Completada' : 'Pendiente'">
+                            Pendiente
+                        </div>
+
+                        <!-- ACCIONES DE LA TAREA PROPIA -->
+                        <div class="acciones-tarea">
+                            <form th:if="${!tarea.completada}"
+                                  th:action="@{/medico/agenda/tareas/{id}/completar(id=${tarea.idTarea})}"
+                                  method="post">
+                                <button class="btn btn-sm btn-outline-success" type="submit">
+                                    ✓ Completar
+                                </button>
+                            </form>
+                            <form th:if="${tarea.completada}"
+                                  th:action="@{/medico/agenda/tareas/{id}/pendiente(id=${tarea.idTarea})}"
+                                  method="post">
+                                <button class="btn btn-sm btn-outline-primary" type="submit">
+                                    ↶ Pendiente
+                                </button>
+                            </form>
+                            <form th:action="@{/medico/agenda/tareas/{id}/eliminar(id=${tarea.idTarea})}"
+                                  method="post"
+                                  onsubmit="return confirm('¿Eliminar esta tarea?');">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">
+                                    Eliminar
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     CU-16 - FORMULARIO PARA CREAR TAREAS MÉDICAS
+     ===================================================== -->
+
+<div class="modal fade"
+     id="modalNuevaTarea"
+     tabindex="-1"
+     aria-labelledby="tituloModalTarea"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form th:action="@{/medico/agenda/tareas/crear}"
+                  method="post">
+
+                <!-- =========================================
+                     ENCABEZADO
+                     ========================================= -->
+
+                <div class="modal-header"
+                     style="background:#17324d;color:white;">
+
+                    <h5 class="modal-title"
+                        id="tituloModalTarea">
+                        Registrar nueva tarea
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <!-- =========================================
+                     CAMPOS
+                     ========================================= -->
+
+                <div class="modal-body p-4">
+
+                    <div class="mb-3">
+
+                        <label for="tituloTarea"
+                               class="form-label fw-bold">
+                            Título de la tarea
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="tituloTarea"
+                               name="titulo"
+                               minlength="5"
+                               maxlength="200"
+                               required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="descripcionTarea"
+                               class="form-label fw-bold">
+                            Descripción
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="descripcionTarea"
+                                  name="descripcion"
+                                  maxlength="1000"
+                                  rows="3"></textarea>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="prioridadTarea"
+                               class="form-label fw-bold">
+                            Prioridad
+                        </label>
+
+                        <select class="form-select"
+                                id="prioridadTarea"
+                                name="prioridad"
+                                required>
+
+                            <option value="">
+                                Seleccione una prioridad
+                            </option>
+
+                            <option value="BAJA">Baja</option>
+                            <option value="NORMAL">Normal</option>
+                            <option value="ALTA">Alta</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="fechaLimiteTarea"
+                               class="form-label fw-bold">
+                            Fecha y hora límite
+                        </label>
+
+                        <input type="datetime-local"
+                               class="form-control"
+                               id="fechaLimiteTarea"
+                               name="fechaLimite"
+                               required>
+
+                    </div>
+
+                    <p class="text-secondary small mb-0">
+                        La tarea se asociará automáticamente
+                        al médico y a su sucursal.
+                    </p>
+
+                </div>
+
+                <!-- =========================================
+                     BOTONES
+                     ========================================= -->
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="boton-principal">
+                        Guardar tarea
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     CU-16 - FORMULARIO PARA CREAR EVENTOS
+     ===================================================== -->
+
+<div class="modal fade"
+     id="modalNuevoEvento"
+     tabindex="-1"
+     aria-labelledby="tituloModalEvento"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content">
+
+            <form th:action="@{/medico/agenda/eventos/crear}"
+                  method="post">
+
+                <div class="modal-header"
+                     style="background:#17324d;color:white;">
+
+                    <h5 class="modal-title"
+                        id="tituloModalEvento">
+                        Registrar evento médico
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar">
+                    </button>
+                </div>
+
+                <div class="modal-body p-4">
+
+                    <div class="mb-3">
+                        <label for="tituloEvento"
+                               class="form-label fw-bold">
+                            Título
+                        </label>
+
+                        <input type="text"
+                               id="tituloEvento"
+                               name="titulo"
+                               class="form-control"
+                               minlength="5"
+                               maxlength="200"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcionEvento"
+                               class="form-label fw-bold">
+                            Descripción
+                        </label>
+
+                        <textarea id="descripcionEvento"
+                                  name="descripcion"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="500"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tipoEvento"
+                               class="form-label fw-bold">
+                            Tipo de evento
+                        </label>
+
+                        <select id="tipoEvento"
+                                name="tipoEvento"
+                                class="form-select"
+                                required>
+
+                            <option value="">Seleccione</option>
+                            <option value="REUNION">Reunión</option>
+                            <option value="DESCANSO">Descanso</option>
+                            <option value="CAPACITACION">Capacitación</option>
+                            <option value="PERSONAL">Personal</option>
+                            <option value="OTRO">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+
+                        <div class="col-md-6">
+                            <label for="fechaInicioEvento"
+                                   class="form-label fw-bold">
+                                Inicio
+                            </label>
+
+                            <input type="datetime-local"
+                                   id="fechaInicioEvento"
+                                   name="fechaInicio"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="fechaFinEvento"
+                                   class="form-label fw-bold">
+                                Finalización
+                            </label>
+
+                            <input type="datetime-local"
+                                   id="fechaFinEvento"
+                                   name="fechaFin"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="todoElDiaEvento"
+                               name="todoElDia"
+                               value="true">
+
+                        <label class="form-check-label"
+                               for="todoElDiaEvento">
+                            Evento de todo el día
+                        </label>
+                    </div>
+
+                    <p class="small text-secondary mt-3 mb-0">
+                        El evento no podrá coincidir con otros
+                        eventos, citas o reservas médicas existentes.
+                    </p>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="boton-principal">
+                        Guardar evento
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================
+     CU-16 - MODAL PARA EDITAR EVENTO EXISTENTE
+     ===================================================== -->
+<div class="modal fade" id="modalEditarEvento" tabindex="-1"
+     aria-labelledby="tituloEditarEvento" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form id="formEditarEvento" method="post">
+                <div class="modal-header" style="background:#17324d;color:white;">
+                    <h5 class="modal-title" id="tituloEditarEvento">Editar evento médico</h5>
+                    <button type="button" class="btn-close btn-close-white"
+                            data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="editarTitulo" class="form-label fw-bold">Título</label>
+                        <input class="form-control" id="editarTitulo" name="titulo"
+                               minlength="5" maxlength="200" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editarDescripcion" class="form-label fw-bold">Descripción</label>
+                        <textarea class="form-control" id="editarDescripcion"
+                                  name="descripcion" maxlength="500" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editarTipoEvento" class="form-label fw-bold">Tipo</label>
+                        <select class="form-select" id="editarTipoEvento" name="tipoEvento" required>
+                            <option value="REUNION">Reunión</option>
+                            <option value="DESCANSO">Descanso</option>
+                            <option value="CAPACITACION">Capacitación</option>
+                            <option value="PERSONAL">Personal</option>
+                            <option value="OTRO">Otro</option>
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="editarInicio">Inicio</label>
+                            <input type="datetime-local" class="form-control" id="editarInicio"
+                                   name="fechaInicio" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="editarFin">Finalización</label>
+                            <input type="datetime-local" class="form-control" id="editarFin"
+                                   name="fechaFin" required>
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="editarTodoDia"
+                               name="todoElDia" value="true">
+                        <label class="form-check-label" for="editarTodoDia">Evento de todo el día</label>
+                    </div>
+                    <p class="small text-secondary mt-3 mb-0">
+                        El horario no puede coincidir con citas, reservas ni otros eventos.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="boton-principal">Guardar cambios</button>
+                </div>
+            </form>
+            <div class="px-3 pb-3">
+                <form id="formEliminarEvento" method="post"
+                      onsubmit="return confirm('¿Eliminar este evento?');">
+                    <button class="btn btn-outline-danger btn-sm" type="submit">
+                        Eliminar evento
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================
+     DATOS DE EVENTOS PROVENIENTES DE SPRING BOOT
+     ===================================================== -->
+
+<div id="datosEventos" hidden>
+
+    <div th:each="evento : ${eventos}"
+         class="dato-evento"
+         th:attr="data-id=${evento.idEvento},
+                  data-descripcion=${evento.descripcion},
+                  data-titulo=${evento.titulo},
+                  data-inicio=${evento.fechaInicio},
+                  data-fin=${evento.fechaFin},
+                  data-tipo=${evento.tipoEvento},
+                  data-todo-dia=${evento.todoElDia}">
+    </div>
+
+</div>
+
+<!-- =====================================================
+     JAVASCRIPT DEL CALENDARIO
+     ===================================================== -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const contenido = document.getElementById(
+            "contenidoCalendario"
+        );
+
+        const tituloPeriodo = document.getElementById(
+            "tituloPeriodo"
+        );
+
+        const nombresDias = [
+            "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"
+        ];
+
+        const hoy = new Date();
+
+        let fechaVista = new Date(
+            hoy.getFullYear(),
+            hoy.getMonth(),
+            hoy.getDate()
+        );
+
+        let vista = "mes";
+
+        // =================================================
+        // CONVERTIR FECHAS DE SPRING A JAVASCRIPT
+        // =================================================
+
+        function convertirFecha(valor) {
+
+            if (!valor) {
+                return null;
+            }
+
+            const partes = valor.split("T");
+
+            if (partes.length !== 2) {
+                return null;
+            }
+
+            const fecha = partes[0].split("-").map(Number);
+            const hora = partes[1].split(":").map(Number);
+
+            if (fecha.length !== 3 || hora.length < 2) {
+                return null;
+            }
+
+            return new Date(
+                fecha[0],
+                fecha[1] - 1,
+                fecha[2],
+                hora[0],
+                hora[1],
+                hora[2] || 0
+            );
+        }
+
+        const eventos = Array.from(
+            document.querySelectorAll(".dato-evento")
+        ).map(elemento => ({
+            id: elemento.dataset.id,
+            titulo: elemento.dataset.titulo,
+            descripcion: elemento.dataset.descripcion || "",
+            inicioTexto: elemento.dataset.inicio,
+            finTexto: elemento.dataset.fin,
+            inicio: convertirFecha(elemento.dataset.inicio),
+            fin: convertirFecha(elemento.dataset.fin),
+            tipo: elemento.dataset.tipo,
+            todoDia: elemento.dataset.todoDia === "true"
+        })).filter(evento =>
+            evento.inicio &&
+            evento.fin &&
+            evento.fin > evento.inicio
+        );
+
+        // =================================================
+        // FUNCIONES DE FECHA
+        // =================================================
+
+        function inicioDelDia(fecha) {
+            return new Date(
+                fecha.getFullYear(),
+                fecha.getMonth(),
+                fecha.getDate()
+            );
+        }
+
+        function sumarDias(fecha, cantidad) {
+            const resultado = new Date(fecha);
+            resultado.setDate(resultado.getDate() + cantidad);
+            return resultado;
+        }
+
+        function inicioSemana(fecha) {
+            const resultado = inicioDelDia(fecha);
+            const diferencia = (resultado.getDay() + 6) % 7;
+            return sumarDias(resultado, -diferencia);
+        }
+
+        function formatearFecha(fecha, opciones) {
+            return fecha.toLocaleDateString("es-GT", opciones);
+        }
+
+        function esHoy(fecha) {
+            return fecha.toDateString() === hoy.toDateString();
+        }
+
+        // =================================================
+        // OBTENER EVENTOS DE UNA FECHA
+        // =================================================
+
+        function eventosDelDia(fecha) {
+
+            const inicio = inicioDelDia(fecha);
+            const fin = sumarDias(inicio, 1);
+
+            return eventos
+                .filter(evento =>
+                    evento.inicio < fin &&
+                    evento.fin > inicio
+                )
+                .sort((a, b) =>
+                    a.inicio - b.inicio
+                );
+        }
+
+        // =================================================
+        // CREAR ELEMENTOS DE FORMA SEGURA
+        // =================================================
+
+        function crearElemento(tipo, clase, texto) {
+
+            const elemento = document.createElement(tipo);
+
+            if (clase) {
+                elemento.className = clase;
+            }
+
+            if (texto !== undefined) {
+                elemento.textContent = texto;
+            }
+
+            return elemento;
+        }
+
+        function crearEvento(evento) {
+
+            const elemento = crearElemento(
+                "div",
+                "evento-agenda"
+            );
+
+            const botonEditar = crearElemento("button", "", "");
+            botonEditar.type = "button";
+            botonEditar.title = "Editar o eliminar evento";
+            botonEditar.appendChild(crearElemento("strong", "", evento.titulo));
+            botonEditar.addEventListener("click", () => abrirEditorEvento(evento));
+            elemento.appendChild(botonEditar);
+
+            const hora = evento.todoDia
+                ? "Todo el día"
+                : formatearFecha(evento.inicio, {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+
+            elemento.appendChild(
+                crearElemento(
+                    "span",
+                    "evento-hora",
+                    hora
+                )
+            );
+
+            return elemento;
+        }
+
+        // =================================================
+        // ABRIR MODAL DE EDICIÓN DE EVENTO
+        // =================================================
+        function abrirEditorEvento(evento) {
+            if (!evento.id || !/^\d+$/.test(evento.id)) return;
+
+            document.getElementById("editarTitulo").value = evento.titulo;
+            document.getElementById("editarDescripcion").value = evento.descripcion;
+            document.getElementById("editarTipoEvento").value = evento.tipo;
+            document.getElementById("editarInicio").value = evento.inicioTexto.slice(0, 16);
+            document.getElementById("editarFin").value = evento.finTexto.slice(0, 16);
+            document.getElementById("editarTodoDia").checked = evento.todoDia;
+
+            const base = "/medico/agenda/eventos/" + encodeURIComponent(evento.id);
+            document.getElementById("formEditarEvento").action = base + "/actualizar";
+            document.getElementById("formEliminarEvento").action = base + "/eliminar";
+
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById("modalEditarEvento")
+            ).show();
+        }
+
+        // =================================================
+        // VISTA MENSUAL
+        // =================================================
+
+        function mostrarMes() {
+
+            tituloPeriodo.textContent = formatearFecha(
+                fechaVista,
+                {
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+
+            const cuadricula = crearElemento(
+                "div",
+                "cuadricula-mes"
+            );
+
+            nombresDias.forEach(nombre => {
+                cuadricula.appendChild(
+                    crearElemento("div", "nombre-dia", nombre)
+                );
+            });
+
+            const primero = new Date(
+                fechaVista.getFullYear(),
+                fechaVista.getMonth(),
+                1
+            );
+
+            const inicio = inicioSemana(primero);
+
+            for (let i = 0; i < 42; i++) {
+
+                const fecha = sumarDias(inicio, i);
+
+                const celda = crearElemento(
+                    "div",
+                    "celda-dia"
+                );
+
+                if (
+                    fecha.getMonth() !== fechaVista.getMonth()
+                    || fecha.getFullYear() !== fechaVista.getFullYear()
+                ) {
+                    celda.classList.add("fuera-mes");
+                }
+
+                if (esHoy(fecha)) {
+                    celda.classList.add("hoy");
+                }
+
+                celda.appendChild(
+                    crearElemento(
+                        "div",
+                        "numero-dia",
+                        String(fecha.getDate())
+                    )
+                );
+
+                eventosDelDia(fecha).forEach(evento => {
+                    celda.appendChild(crearEvento(evento));
+                });
+
+                cuadricula.appendChild(celda);
+            }
+
+            contenido.appendChild(cuadricula);
+        }
+
+        // =================================================
+        // CREAR GRUPO DE EVENTOS POR DÍA
+        // =================================================
+
+        function crearGrupoDia(fecha) {
+
+            const grupo = crearElemento(
+                "section",
+                "grupo-fecha"
+            );
+
+            grupo.appendChild(
+                crearElemento(
+                    "h3",
+                    "",
+                    formatearFecha(fecha, {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric"
+                    })
+                )
+            );
+
+            const actividades = eventosDelDia(fecha);
+
+            if (actividades.length === 0) {
+
+                grupo.appendChild(
+                    crearElemento(
+                        "p",
+                        "mensaje-vacio mb-0",
+                        "Sin eventos registrados."
+                    )
+                );
+
+            } else {
+
+                actividades.forEach(evento => {
+                    grupo.appendChild(crearEvento(evento));
+                });
+            }
+
+            return grupo;
+        }
+
+        // =================================================
+        // VISTA SEMANAL
+        // =================================================
+
+        function mostrarSemana() {
+
+            const inicio = inicioSemana(fechaVista);
+            const fin = sumarDias(inicio, 6);
+
+            tituloPeriodo.textContent =
+                formatearFecha(inicio, {
+                    day: "numeric",
+                    month: "short"
+                })
+                + " - "
+                + formatearFecha(fin, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                });
+
+            const lista = crearElemento(
+                "div",
+                "lista-eventos"
+            );
+
+            for (let i = 0; i < 7; i++) {
+                lista.appendChild(
+                    crearGrupoDia(sumarDias(inicio, i))
+                );
+            }
+
+            contenido.appendChild(lista);
+        }
+
+        // =================================================
+        // VISTA DIARIA
+        // =================================================
+
+        function mostrarDia() {
+
+            tituloPeriodo.textContent = formatearFecha(
+                fechaVista,
+                {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+
+            contenido.appendChild(
+                crearGrupoDia(fechaVista)
+            );
+        }
+
+        // =================================================
+        // RENDERIZAR VISTA SELECCIONADA
+        // =================================================
+
+        function renderizar() {
+
+            contenido.replaceChildren();
+
+            if (vista === "semana") {
+                mostrarSemana();
+            } else if (vista === "dia") {
+                mostrarDia();
+            } else {
+                mostrarMes();
+            }
+        }
+
+        // =================================================
+        // NAVEGACIÓN ENTRE PERIODOS
+        // =================================================
+
+        function moverPeriodo(direccion) {
+
+            if (vista === "mes") {
+
+                fechaVista = new Date(
+                    fechaVista.getFullYear(),
+                    fechaVista.getMonth() + direccion,
+                    1
+                );
+
+            } else if (vista === "semana") {
+
+                fechaVista = sumarDias(
+                    fechaVista,
+                    direccion * 7
+                );
+
+            } else {
+
+                fechaVista = sumarDias(
+                    fechaVista,
+                    direccion
+                );
+            }
+
+            renderizar();
+        }
+
+        document.getElementById("anterior")
+            .addEventListener("click", () => {
+                moverPeriodo(-1);
+            });
+
+        document.getElementById("siguiente")
+            .addEventListener("click", () => {
+                moverPeriodo(1);
+            });
+
+        document.getElementById("hoy")
+            .addEventListener("click", () => {
+
+                fechaVista = inicioDelDia(hoy);
+
+                renderizar();
+            });
+
+        // =================================================
+        // CAMBIAR MES / SEMANA / DÍA
+        // =================================================
+
+        document.querySelectorAll("[data-vista]")
+            .forEach(boton => {
+
+                boton.addEventListener("click", () => {
+
+                    vista = boton.dataset.vista;
+
+                    document.querySelectorAll("[data-vista]")
+                        .forEach(item => {
+                            item.classList.remove("activo");
+                        });
+
+                    boton.classList.add("activo");
+
+                    renderizar();
+                });
+            });
+
+        // =================================================
+        // MOSTRAR CALENDARIO
+        // =================================================
+
+        renderizar();
+
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

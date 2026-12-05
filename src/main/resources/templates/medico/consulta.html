@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Consulta Médica | Sistema Hospitalario Jboror
+    </title>
+
+    <!-- =====================================================
+         ESTILOS GENERALES
+         ===================================================== -->
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <!-- =====================================================
+         ESTILOS CU-08
+         ===================================================== -->
+
+    <style>
+
+        /* =================================================
+           BASE
+           ================================================= */
+
+        body {
+            background: #f5f8fb;
+        }
+
+        .pagina-consulta {
+            min-height: calc(100vh - 90px);
+            padding: 38px 20px 60px;
+        }
+
+        .contenedor-consulta {
+            width: 100%;
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+
+        /* =================================================
+           CABECERA
+           ================================================= */
+
+        .cabecera-consulta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 25px;
+
+            margin-bottom: 26px;
+        }
+
+        .cabecera-consulta-texto {
+            max-width: 780px;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+
+            margin-bottom: 10px;
+            padding: 7px 13px;
+
+            border-radius: 999px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+
+            text-transform: uppercase;
+        }
+
+        .cabecera-consulta h1 {
+            margin: 0 0 7px;
+
+            color: #17324d;
+
+            font-size: 32px;
+        }
+
+        .cabecera-consulta p {
+            margin: 0;
+
+            color: #687b8d;
+
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .icono-cabecera {
+            width: 72px;
+            height: 72px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 20px;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 31px;
+
+            box-shadow:
+                    0 12px 26px
+                    rgba(23, 50, 77, 0.18);
+        }
+
+
+        /* =================================================
+           NAVEGACIÓN SUPERIOR
+           ================================================= */
+
+        .acciones-internas {
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+        }
+
+        .usuario-interno {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+
+            color: #17324d;
+
+            line-height: 1.25;
+        }
+
+        .usuario-interno strong {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .usuario-interno span {
+            margin-top: 2px;
+
+            color: #718294;
+
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .boton-salir {
+            padding: 10px 16px;
+
+            border: 1px solid #17324d;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .boton-salir:hover {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+
+        /* =================================================
+           MENSAJES
+           ================================================= */
+
+        .mensaje {
+            display: flex;
+            align-items: center;
+
+            gap: 11px;
+
+            margin-bottom: 22px;
+            padding: 15px 18px;
+
+            border-radius: 12px;
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .mensaje-exito {
+            border: 1px solid #b7dfc8;
+
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        .mensaje-error {
+            border: 1px solid #efb9b9;
+
+            color: #8a2828;
+            background: #fff0f0;
+        }
+
+
+        /* =================================================
+           REGRESAR
+           ================================================= */
+
+        .barra-regreso {
+            margin-bottom: 20px;
+        }
+
+        .boton-regresar {
+            display: inline-flex;
+            align-items: center;
+
+            gap: 7px;
+
+            padding: 10px 14px;
+
+            border: 1px solid #cfdbe5;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .boton-regresar:hover {
+            background: #eef4f8;
+        }
+
+
+        /* =================================================
+           DISTRIBUCIÓN
+           ================================================= */
+
+        .grid-superior {
+            display: grid;
+
+            grid-template-columns:
+                    minmax(0, 1fr)
+                    minmax(0, 1fr);
+
+            gap: 20px;
+
+            margin-bottom: 22px;
+        }
+
+        .tarjeta {
+            border: 1px solid #dce5ed;
+            border-radius: 17px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 8px 24px
+                    rgba(24, 50, 75, 0.06);
+        }
+
+        .tarjeta-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 15px;
+
+            padding: 19px 22px;
+
+            border-bottom: 1px solid #e6edf2;
+        }
+
+        .tarjeta-encabezado h2 {
+            margin: 0;
+
+            color: #17324d;
+
+            font-size: 18px;
+        }
+
+        .tarjeta-encabezado p {
+            margin: 4px 0 0;
+
+            color: #718294;
+
+            font-size: 12px;
+        }
+
+        .tarjeta-contenido {
+            padding: 22px;
+        }
+
+
+        /* =================================================
+           PACIENTE
+           ================================================= */
+
+        .paciente-principal {
+            display: flex;
+            align-items: center;
+
+            gap: 14px;
+
+            margin-bottom: 20px;
+        }
+
+        .paciente-icono {
+            width: 52px;
+            height: 52px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 14px;
+
+            color: #17324d;
+            background: #eef4f8;
+
+            font-size: 24px;
+        }
+
+        .paciente-principal h3 {
+            margin: 0 0 4px;
+
+            color: #17324d;
+
+            font-size: 19px;
+        }
+
+        .paciente-principal span {
+            color: #718294;
+
+            font-size: 12px;
+        }
+
+        .datos-lista {
+            display: grid;
+
+            gap: 11px;
+        }
+
+        .dato {
+            display: grid;
+
+            grid-template-columns: 125px 1fr;
+
+            gap: 12px;
+
+            padding-bottom: 10px;
+
+            border-bottom: 1px solid #edf1f4;
+
+            font-size: 13px;
+        }
+
+        .dato:last-child {
+            padding-bottom: 0;
+
+            border-bottom: none;
+        }
+
+        .dato-etiqueta {
+            color: #53697c;
+
+            font-weight: 700;
+        }
+
+        .dato-valor {
+            color: #283d50;
+
+            word-break: break-word;
+        }
+
+
+        /* =================================================
+           EMERGENCIA
+           ================================================= */
+
+        .alerta-emergencia {
+            display: flex;
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 18px;
+            padding: 13px 15px;
+
+            border: 1px solid #e2aaaa;
+            border-radius: 11px;
+
+            color: #8a2828;
+            background: #fff0f0;
+
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+
+        /* =================================================
+           SIGNOS VITALES
+           ================================================= */
+
+        .grid-signos {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+
+            gap: 12px;
+        }
+
+        .signo {
+            padding: 15px;
+
+            border: 1px solid #e0e8ee;
+            border-radius: 12px;
+
+            background: #f9fbfc;
+        }
+
+        .signo.alerta {
+            border-color: #ebb2b2;
+
+            background: #fff4f4;
+        }
+
+        .signo-etiqueta {
+            display: block;
+
+            margin-bottom: 7px;
+
+            color: #667b8e;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+        }
+
+        .signo-valor {
+            color: #17324d;
+
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .signo-unidad {
+            margin-left: 3px;
+
+            color: #718294;
+
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .alertas-clinicas {
+            margin-top: 17px;
+            padding-top: 16px;
+
+            border-top: 1px solid #edf1f4;
+        }
+
+        .alertas-clinicas h3 {
+            margin: 0 0 10px;
+
+            color: #17324d;
+
+            font-size: 14px;
+        }
+
+        .lista-alertas {
+            display: flex;
+            flex-wrap: wrap;
+
+            gap: 8px;
+        }
+
+        .alerta-item {
+            padding: 7px 10px;
+
+            border-radius: 999px;
+
+            color: #8a2828;
+            background: #fdecec;
+
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .sin-alertas {
+            padding: 7px 10px;
+
+            border-radius: 999px;
+
+            color: #21613d;
+            background: #eaf8ef;
+
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+
+        /* =================================================
+           FORMULARIO
+           ================================================= */
+
+        .formulario-consulta {
+            margin-top: 22px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 18px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 10px 30px
+                    rgba(24, 50, 75, 0.07);
+        }
+
+        .formulario-encabezado {
+            padding: 22px 25px;
+
+            border-bottom: 1px solid #e5ebf0;
+        }
+
+        .formulario-encabezado h2 {
+            margin: 0 0 5px;
+
+            color: #17324d;
+
+            font-size: 20px;
+        }
+
+        .formulario-encabezado p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 13px;
+        }
+
+        .formulario-contenido {
+            padding: 26px;
+        }
+
+        .campo {
+            margin-bottom: 22px;
+        }
+
+        .campo:last-child {
+            margin-bottom: 0;
+        }
+
+        .campo label {
+            display: block;
+
+            margin-bottom: 7px;
+
+            color: #28435b;
+
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .obligatorio {
+            color: #a93636;
+        }
+
+        .opcional {
+            margin-left: 5px;
+
+            color: #81909d;
+
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .campo textarea,
+        .campo input,
+        .campo select {
+            width: 100%;
+
+            box-sizing: border-box;
+
+            padding: 12px 13px;
+
+            border: 1px solid #cfdbe5;
+            border-radius: 10px;
+
+            color: #243b4f;
+            background: #ffffff;
+
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+
+            outline: none;
+
+            transition:
+                    border-color 0.18s ease,
+                    box-shadow 0.18s ease;
+        }
+
+        .campo textarea {
+            min-height: 115px;
+
+            resize: vertical;
+        }
+
+        .campo select {
+            min-height: 44px;
+            cursor: pointer;
+        }
+
+        .campo textarea:focus,
+        .campo input:focus,
+        .campo select:focus {
+            border-color: #4d86ae;
+
+            box-shadow:
+                    0 0 0 3px
+                    rgba(77, 134, 174, 0.12);
+        }
+
+        .campo-ayuda {
+            margin-top: 6px;
+
+            color: #7b8b98;
+
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .campo-error {
+            margin-top: 6px;
+
+            color: #9d2f2f;
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .input-error {
+            border-color: #c74b4b !important;
+
+            background: #fffafa !important;
+        }
+
+
+        /* =================================================
+           CIE-10
+           ================================================= */
+
+        .aviso-cie {
+            display: flex;
+            align-items: flex-start;
+
+            gap: 8px;
+
+            margin-top: 8px;
+            padding: 10px 12px;
+
+            border: 1px solid #b8d7eb;
+            border-radius: 9px;
+
+            color: #315d7a;
+            background: #edf7fd;
+
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .aviso-cie span {
+            display: block;
+        }
+
+
+        /* =================================================
+           ACCIONES
+           ================================================= */
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: flex-end;
+
+            gap: 11px;
+
+            margin-top: 28px;
+            padding-top: 22px;
+
+            border-top: 1px solid #e6edf2;
+        }
+
+        .boton {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            min-width: 160px;
+
+            padding: 12px 18px;
+
+            border: none;
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            cursor: pointer;
+
+            text-decoration: none;
+        }
+
+        .boton-guardar {
+            color: #ffffff;
+            background: #1f6b9b;
+        }
+
+        .boton-guardar:hover {
+            background: #18577e;
+        }
+
+        .boton-finalizar {
+            color: #ffffff;
+            background: #33865a;
+        }
+
+        .boton-finalizar:hover {
+            background: #286e49;
+        }
+
+
+        /* =================================================
+           ADVERTENCIA
+           ================================================= */
+
+        .advertencia-finalizar {
+            margin-top: 18px;
+            padding: 13px 15px;
+
+            border: 1px solid #ecd59c;
+            border-radius: 10px;
+
+            color: #725815;
+            background: #fff9e8;
+
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+
+        /* =================================================
+           RESPONSIVE
+           ================================================= */
+        /* =================================================
+           MODAL DE CONFIRMACIÓN
+           ================================================= */
+
+        .modal-fondo {
+            position: fixed;
+            inset: 0;
+
+            display: none;
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+
+            background: rgba(15, 35, 55, 0.55);
+
+            z-index: 9999;
+        }
+
+        .modal-fondo.activo {
+            display: flex;
+        }
+
+        .modal-contenido {
+            width: 100%;
+            max-width: 470px;
+
+            padding: 30px;
+
+            border-radius: 18px;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 25px 60px
+                    rgba(0, 0, 0, 0.25);
+
+            text-align: center;
+        }
+
+        .modal-icono {
+            width: 62px;
+            height: 62px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            margin: 0 auto 18px;
+
+            border-radius: 50%;
+
+            color: #725815;
+            background: #fff4cf;
+
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .modal-contenido h3 {
+            margin: 0 0 12px;
+
+            color: #17324d;
+
+            font-size: 21px;
+        }
+
+        .modal-contenido p {
+            margin: 0;
+
+            color: #65798b;
+
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .modal-advertencia {
+            margin-top: 18px;
+            padding: 12px 14px;
+
+            border: 1px solid #ecd59c;
+            border-radius: 10px;
+
+            color: #725815;
+            background: #fff9e8;
+
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .modal-acciones {
+            display: flex;
+            justify-content: center;
+
+            gap: 12px;
+
+            margin-top: 25px;
+        }
+
+        .modal-boton {
+            min-width: 130px;
+
+            padding: 11px 18px;
+
+            border: none;
+            border-radius: 9px;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            cursor: pointer;
+        }
+
+        .modal-cancelar {
+            color: #30485c;
+            background: #e9eff4;
+        }
+
+        .modal-cancelar:hover {
+            background: #dce5ec;
+        }
+
+        .modal-aceptar {
+            color: #ffffff;
+            background: #33865a;
+        }
+
+        .modal-aceptar:hover {
+            background: #286e49;
+        }
+
+        .modal-aceptar:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        @media (max-width: 900px) {
+
+            .grid-superior {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-signos {
+                grid-template-columns:
+                        repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 650px) {
+
+            .pagina-consulta {
+                padding: 25px 14px 45px;
+            }
+
+            .cabecera-consulta {
+                align-items: flex-start;
+            }
+
+            .cabecera-consulta h1 {
+                font-size: 27px;
+            }
+
+            .icono-cabecera {
+                width: 58px;
+                height: 58px;
+
+                font-size: 25px;
+            }
+
+            .grid-signos {
+                grid-template-columns: 1fr;
+            }
+
+            .formulario-contenido {
+                padding: 18px;
+            }
+
+            .dato {
+                grid-template-columns: 1fr;
+
+                gap: 3px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+
+                box-sizing: border-box;
+            }
+
+            .usuario-interno {
+                display: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <nav class="menu-principal"
+             aria-label="Navegación médica">
+
+            <a th:href="@{/medico}">
+                Panel Médico
+            </a>
+
+        </nav>
+
+
+        <div class="acciones-internas">
+
+            <div class="usuario-interno">
+
+                <strong th:text="${nombreMedico}">
+                    Nombre del médico
+                </strong>
+
+                <span th:if="${usuarioMedico != null
+                              and !usuarioMedico.isBlank()}"
+                      th:text="'@' + ${usuarioMedico}">
+                    @usuario
+                </span>
+
+            </div>
+
+            <a th:href="@{/logout}"
+               class="boton-salir">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO
+     ===================================================== -->
+
+<main class="pagina-consulta">
+
+    <div class="contenedor-consulta">
+
+
+        <!-- =================================================
+             REGRESAR
+             ================================================= -->
+
+        <div class="barra-regreso">
+
+            <a th:href="@{/medico}"
+               class="boton-regresar">
+
+                ← Regresar al panel
+
+            </a>
+
+        </div>
+
+
+        <!-- =================================================
+             CABECERA
+             ================================================= -->
+
+        <section class="cabecera-consulta">
+
+            <div class="cabecera-consulta-texto">
+
+                <span class="etiqueta-modulo">
+                    CU-08 · Consulta Médica
+                </span>
+
+                <h1>
+                    Ver / Completar Consulta
+                </h1>
+
+                <p>
+                    Registre la evaluación clínica del paciente.
+                    Puede guardar la consulta para continuar más
+                    tarde o finalizarla cuando la información esté
+                    completa.
+                </p>
+
+            </div>
+
+            <div class="icono-cabecera"
+                 aria-hidden="true">
+
+                ✚
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             MENSAJE ÉXITO
+             ================================================= -->
+
+        <div th:if="${mensajeExito}"
+             class="mensaje mensaje-exito">
+
+            <span>
+                ✓
+            </span>
+
+            <span th:text="${mensajeExito}">
+                Operación realizada correctamente.
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             MENSAJE ERROR
+             ================================================= -->
+
+        <div th:if="${mensajeError}"
+             class="mensaje mensaje-error">
+
+            <span>
+                !
+            </span>
+
+            <span th:text="${mensajeError}">
+                Ocurrió un error.
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             INFORMACIÓN SUPERIOR
+             ================================================= -->
+
+        <section class="grid-superior">
+
+
+            <!-- =================================================
+                 PACIENTE / CITA
+                 ================================================= -->
+
+            <article class="tarjeta">
+
+                <div class="tarjeta-encabezado">
+
+                    <div>
+
+                        <h2>
+                            Paciente
+                        </h2>
+
+                        <p>
+                            Información de la cita actual.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="tarjeta-contenido">
+
+                    <div class="paciente-principal">
+
+                        <div class="paciente-icono">
+                            ♡
+                        </div>
+
+                        <div>
+
+                            <h3 th:text="${cita.paciente.nombreCompleto}">
+                                Nombre del paciente
+                            </h3>
+
+                            <span>
+
+                                Cita #
+
+                                <strong th:text="${cita.idCita}">
+                                    0
+                                </strong>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         EMERGENCIA
+                         ========================================= -->
+
+                    <div th:if="${cita.prioridad != null
+                                  and cita.prioridad.name()
+                                  == 'EMERGENCIA'}"
+                         class="alerta-emergencia">
+
+                        ⚠ PACIENTE CON PRIORIDAD DE EMERGENCIA
+
+                    </div>
+
+
+                    <div class="datos-lista">
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Especialidad
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${cita.especialidad.nombreEspecialidad}">
+
+                                Especialidad
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Médico
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${cita.medico.nombreCompleto}">
+
+                                Médico
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Sucursal
+                            </span>
+
+                            <span class="dato-valor"
+                                  th:text="${cita.sucursal.nombreSucursal}">
+
+                                Sucursal
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Fecha
+                            </span>
+
+                            <span class="dato-valor fecha-guatemala"
+                                  th:attr="data-fecha=${cita.fechaHoraInicio}"
+                                  th:text="${cita.fechaHoraInicio != null
+                                  ? #temporals.format(
+                                        cita.fechaHoraInicio,
+                                        'dd/MM/yyyy HH:mm'
+                                    )
+                                  : 'Sin fecha'}">
+
+                                Fecha
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dato">
+
+                            <span class="dato-etiqueta">
+                                Estado
+                            </span>
+
+                            <span class="dato-valor">
+                                Consulta Médica
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =================================================
+                 SIGNOS VITALES
+                 ================================================= -->
+
+            <article class="tarjeta">
+
+                <div class="tarjeta-encabezado">
+
+                    <div>
+
+                        <h2>
+                            Signos Vitales
+                        </h2>
+
+                        <p>
+                            Datos registrados previamente
+                            por Enfermería.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="tarjeta-contenido">
+
+
+                    <!-- =========================================
+                         EMERGENCIA DE ENFERMERÍA
+                         ========================================= -->
+
+                    <div th:if="${signosVitales.esEmergencia == true}"
+                         class="alerta-emergencia">
+
+                        ⚠ Enfermería marcó al paciente
+                        como emergencia.
+
+                    </div>
+
+
+                    <div class="grid-signos">
+
+
+                        <!-- =====================================
+                             PRESIÓN
+                             ===================================== -->
+
+                        <div class="signo"
+                             th:classappend="${signosVitales.presionFueraRango == true}
+                                  ? ' alerta'
+                                  : ''">
+
+                            <span class="signo-etiqueta">
+                                Presión arterial
+                            </span>
+
+                            <span class="signo-valor">
+
+                                <span th:text="${signosVitales.presionSistolica}">
+                                    120
+                                </span>
+
+                                /
+
+                                <span th:text="${signosVitales.presionDiastolica}">
+                                    80
+                                </span>
+
+                            </span>
+
+                            <span class="signo-unidad">
+                                mmHg
+                            </span>
+
+                        </div>
+
+
+                        <!-- =====================================
+                             TEMPERATURA
+                             ===================================== -->
+
+                        <div class="signo"
+                             th:classappend="${signosVitales.temperaturaFueraRango == true}
+                                  ? ' alerta'
+                                  : ''">
+
+                            <span class="signo-etiqueta">
+                                Temperatura
+                            </span>
+
+                            <span class="signo-valor"
+                                  th:text="${signosVitales.temperatura}">
+                                36.5
+                            </span>
+
+                            <span class="signo-unidad">
+                                °C
+                            </span>
+
+                        </div>
+
+
+                        <!-- =====================================
+                             FRECUENCIA CARDÍACA
+                             ===================================== -->
+
+                        <div class="signo"
+                             th:classappend="${signosVitales.frecuenciaFueraRango == true}
+                                  ? ' alerta'
+                                  : ''">
+
+                            <span class="signo-etiqueta">
+                                Frecuencia cardíaca
+                            </span>
+
+                            <span class="signo-valor"
+                                  th:text="${signosVitales.frecuenciaCardiaca}">
+                                75
+                            </span>
+
+                            <span class="signo-unidad">
+                                lpm
+                            </span>
+
+                        </div>
+
+
+                        <!-- =====================================
+                             PESO
+                             ===================================== -->
+
+                        <div class="signo">
+
+                            <span class="signo-etiqueta">
+                                Peso
+                            </span>
+
+                            <span class="signo-valor"
+                                  th:text="${signosVitales.peso}">
+                                70
+                            </span>
+
+                            <span class="signo-unidad">
+                                kg
+                            </span>
+
+                        </div>
+
+
+                        <!-- =====================================
+                             TALLA
+                             ===================================== -->
+
+                        <div class="signo">
+
+                            <span class="signo-etiqueta">
+                                Talla
+                            </span>
+
+                            <span class="signo-valor"
+                                  th:text="${signosVitales.talla}">
+                                170
+                            </span>
+
+                            <span class="signo-unidad">
+                                cm
+                            </span>
+
+                        </div>
+
+
+                        <!-- =====================================
+                             REGISTRO
+                             ===================================== -->
+
+                        <div class="signo">
+
+                            <span class="signo-etiqueta">
+                                Registrados
+                            </span>
+
+                            <span class="signo-valor fecha-guatemala"
+                                  style="font-size: 14px;"
+                                  th:attr="data-fecha=${signosVitales.fechaHoraRegistro}"
+                                  th:text="${signosVitales.fechaHoraRegistro != null
+                                  ? #temporals.format(
+                                        signosVitales.fechaHoraRegistro,
+                                        'dd/MM/yyyy HH:mm'
+                                    )
+                                  : 'Sin registro'}">
+
+                                Fecha
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================================
+                         ALERTAS
+                         ========================================= -->
+
+                    <div class="alertas-clinicas">
+
+                        <h3>
+                            Alertas clínicas
+                        </h3>
+
+
+                        <div class="lista-alertas">
+
+                            <span th:if="${signosVitales.presionFueraRango == true}"
+                                  class="alerta-item">
+
+                                Presión fuera de rango
+
+                            </span>
+
+                            <span th:if="${signosVitales.temperaturaFueraRango == true}"
+                                  class="alerta-item">
+
+                                Temperatura fuera de rango
+
+                            </span>
+
+                            <span th:if="${signosVitales.frecuenciaFueraRango == true}"
+                                  class="alerta-item">
+
+                                Frecuencia cardíaca fuera de rango
+
+                            </span>
+
+
+                            <span th:if="${signosVitales.presionFueraRango != true
+                                          and signosVitales.temperaturaFueraRango != true
+                                          and signosVitales.frecuenciaFueraRango != true}"
+                                  class="sin-alertas">
+
+                                Sin alertas clínicas
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- =====================================================
+             FORMULARIO CLÍNICO
+             ===================================================== -->
+
+        <section class="formulario-consulta">
+
+            <div class="formulario-encabezado">
+
+                <h2>
+                    Evaluación Clínica
+                </h2>
+
+                <p>
+                    Los campos marcados con * son obligatorios.
+                </p>
+
+            </div>
+
+
+            <div class="formulario-contenido">
+
+                <form th:object="${consultaMedica}"
+                      th:action="@{/medico/citas/{idCita}/consulta/guardar(
+                            idCita=${cita.idCita}
+                      )}"
+                      th:attr="data-finalizar-url=@{/medico/citas/{idCita}/consulta/finalizar(
+                            idCita=${cita.idCita}
+                      )}"
+                      method="post"
+                      id="form-consulta">
+
+
+                    <!-- =================================================
+                         MOTIVO DE VISITA
+                         ================================================= -->
+
+                    <div class="campo">
+
+                        <label for="motivoVisita">
+
+                            Motivo de Visita
+
+                            <span class="obligatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        <textarea id="motivoVisita"
+                                  th:field="*{motivoVisita}"
+                                  maxlength="5000"
+                                  required
+                                  placeholder="Describa el motivo principal de la consulta..."
+                                  th:classappend="${#fields.hasErrors('motivoVisita')}
+                                       ? ' input-error'
+                                       : ''"></textarea>
+
+                        <div class="campo-error"
+                             th:if="${#fields.hasErrors('motivoVisita')}"
+                             th:errors="*{motivoVisita}">
+
+                            Error
+
+                        </div>
+
+                        <div class="campo-ayuda">
+                            Describa la razón principal por la que
+                            el paciente requiere atención médica.
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         HALLAZGOS CLÍNICOS
+                         ================================================= -->
+
+                    <div class="campo">
+
+                        <label for="hallazgosClinicos">
+
+                            Hallazgos Clínicos
+
+                            <span class="obligatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        <textarea id="hallazgosClinicos"
+                                  th:field="*{hallazgosClinicos}"
+                                  maxlength="5000"
+                                  required
+                                  placeholder="Registre los hallazgos obtenidos durante la evaluación..."
+                                  th:classappend="${#fields.hasErrors('hallazgosClinicos')}
+                                       ? ' input-error'
+                                       : ''"></textarea>
+
+                        <div class="campo-error"
+                             th:if="${#fields.hasErrors('hallazgosClinicos')}"
+                             th:errors="*{hallazgosClinicos}">
+
+                            Error
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         CIE-10
+                         ================================================= -->
+
+                    <div class="campo">
+
+                        <label for="codigoCie10">
+
+                            Código CIE-10
+
+                            <span class="opcional">
+                                Opcional
+                            </span>
+
+                        </label>
+
+                        <input id="codigoCie10"
+                               type="text"
+                               th:field="*{codigoCie10}"
+                               maxlength="20"
+                               autocomplete="off"
+                               list="listaCie10"
+                               placeholder="Escriba código o diagnóstico. Ejemplo: J00">
+
+                        <datalist id="listaCie10">
+                        </datalist>
+
+                        <div class="campo-error"
+                             th:if="${#fields.hasErrors('codigoCie10')}"
+                             th:errors="*{codigoCie10}">
+
+                            Error
+
+                        </div>
+
+                        <div class="aviso-cie">
+
+                            ℹ
+
+                            <span>
+                                Escriba un código o descripción.
+                                El sistema buscará automáticamente
+                                en el catálogo CIE-10.
+                                Este campo es opcional.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         DIAGNÓSTICO
+                         ================================================= -->
+
+                    <div class="campo">
+
+                        <label for="diagnostico">
+
+                            Diagnóstico
+
+                            <span class="opcional">
+                                Obligatorio al finalizar
+                            </span>
+
+                        </label>
+
+                        <textarea id="diagnostico"
+                                  th:field="*{diagnostico}"
+                                  maxlength="5000"
+                                  placeholder="Registre el diagnóstico clínico del paciente..."
+                                  th:classappend="${#fields.hasErrors('diagnostico')}
+                                       ? ' input-error'
+                                       : ''"></textarea>
+
+                        <div class="campo-error"
+                             th:if="${#fields.hasErrors('diagnostico')}"
+                             th:errors="*{diagnostico}">
+
+                            Error
+
+                        </div>
+
+                        <div class="campo-ayuda">
+                            Para finalizar la consulta debe contener
+                            al menos 10 caracteres y máximo 5000.
+                            Puede quedar pendiente mientras la consulta
+                            permanezca EN CURSO.
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         PLAN DE TRATAMIENTO
+                         ================================================= -->
+
+                    <div class="campo">
+
+                        <label for="planTratamiento">
+
+                            Plan de Tratamiento
+
+                            <span class="obligatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        <textarea id="planTratamiento"
+                                  th:field="*{planTratamiento}"
+                                  maxlength="5000"
+                                  required
+                                  placeholder="Indique el plan de tratamiento..."
+                                  th:classappend="${#fields.hasErrors('planTratamiento')}
+                                       ? ' input-error'
+                                       : ''"></textarea>
+
+                        <div class="campo-error"
+                             th:if="${#fields.hasErrors('planTratamiento')}"
+                             th:errors="*{planTratamiento}">
+
+                            Error
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         NOTAS
+                         ================================================= -->
+
+                    <div class="campo">
+
+                        <label for="notasAdicionales">
+
+                            Notas Adicionales
+
+                            <span class="opcional">
+                                Opcional
+                            </span>
+
+                        </label>
+
+                        <textarea id="notasAdicionales"
+                                  th:field="*{notasAdicionales}"
+                                  maxlength="5000"
+                                  placeholder="Agregue observaciones adicionales si son necesarias..."
+                                  th:classappend="${#fields.hasErrors('notasAdicionales')}
+                                       ? ' input-error'
+                                       : ''"></textarea>
+
+                        <div class="campo-error"
+                             th:if="${#fields.hasErrors('notasAdicionales')}"
+                             th:errors="*{notasAdicionales}">
+
+                            Error
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         ESTADO DE CONSULTA
+                         ================================================= -->
+
+                    <div class="campo">
+
+                        <label for="estadoConsultaSeleccionado">
+
+                            Estado de Consulta
+
+                            <span class="obligatorio">
+                                *
+                            </span>
+
+                        </label>
+
+                        <!--
+                            Este selector controla únicamente la acción
+                            visible del formulario. El backend sigue
+                            validando y asignando el estado real de la
+                            consulta y de la cita, por lo que no se confía
+                            en un estado enviado por el navegador.
+                        -->
+                        <select id="estadoConsultaSeleccionado"
+                                required>
+
+                            <option value="EN_CURSO" selected>
+                                En curso
+                            </option>
+
+                            <option value="FINALIZADA">
+                                Finalizada
+                            </option>
+
+                        </select>
+
+                        <div class="campo-ayuda">
+                            Seleccione <strong>En curso</strong> para guardar
+                            y continuar después, o <strong>Finalizada</strong>
+                            para cerrar la consulta clínica.
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         ADVERTENCIA
+                         ================================================= -->
+
+                    <div class="advertencia-finalizar">
+
+                        <strong>
+                            Importante:
+                        </strong>
+
+                        Si selecciona <strong>FINALIZADA</strong>, el sistema
+                        validará todos los campos obligatorios, incluido el
+                        diagnóstico, y la cita pasará a
+                        <strong>
+                            EVALUADA — PENDIENTE DE CIERRE
+                        </strong>.
+
+                    </div>
+
+
+                    <!-- =================================================
+                         GUARDAR CONSULTA
+                         ================================================= -->
+
+                    <div class="acciones-formulario">
+
+                        <button type="submit"
+                                class="boton boton-guardar"
+                                id="boton-guardar-consulta">
+
+                            💾 Guardar Consulta
+
+                        </button>
+
+
+                        <!-- =================================================
+                             CU-12
+                             AGENDAR CITA DE SEGUIMIENTO
+                             ================================================= -->
+
+                        <a th:if="${consultaMedica != null
+              and consultaMedica.idConsultaMedica != null}"
+                           th:href="@{/medico/seguimiento/nuevo/{idConsulta}(
+            idConsulta=${consultaMedica.idConsultaMedica}
+       )}"
+                           class="boton boton-finalizar">
+
+                            ↻ Agendar Seguimiento
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     PIE
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="informacion-pie">
+
+            <p>
+                Módulo Médico
+            </p>
+
+            <p>
+                CU-08 · Consulta Médica
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="derechos-reservados">
+
+        <p>
+            © 2026 Sistema Hospitalario Jboror.
+            Todos los derechos reservados.
+        </p>
+
+    </div>
+
+</footer>
+
+
+
+<!-- =====================================================
+     CU-08
+     ZONA HORARIA OFICIAL
+     America/Guatemala (UTC-06:00)
+     ===================================================== -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const elementosFecha =
+                document.querySelectorAll(
+                    ".fecha-guatemala[data-fecha]"
+                );
+
+            const formatoGuatemala =
+                new Intl.DateTimeFormat(
+                    "es-GT",
+                    {
+                        timeZone: "America/Guatemala",
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hourCycle: "h23"
+                    }
+                );
+
+            elementosFecha.forEach(
+                function (elemento) {
+
+                    const valor =
+                        elemento.dataset.fecha;
+
+                    if (valor == null
+                        || String(valor).trim() === "") {
+
+                        return;
+                    }
+
+                    const fecha =
+                        new Date(valor);
+
+                    if (Number.isNaN(
+                        fecha.getTime()
+                    )) {
+
+                        console.warn(
+                            "No fue posible convertir la fecha:",
+                            valor
+                        );
+
+                        return;
+                    }
+
+                    const partes = {};
+
+                    formatoGuatemala
+                        .formatToParts(fecha)
+                        .forEach(
+                            function (parte) {
+
+                                if (parte.type !== "literal") {
+
+                                    partes[parte.type] =
+                                        parte.value;
+                                }
+                            }
+                        );
+
+                    elemento.textContent =
+                        partes.day
+                        + "/"
+                        + partes.month
+                        + "/"
+                        + partes.year
+                        + " "
+                        + partes.hour
+                        + ":"
+                        + partes.minute;
+                }
+            );
+        }
+    );
+
+</script>
+
+
+<!-- =====================================================
+     MODAL FINALIZAR CONSULTA
+     ===================================================== -->
+
+<div id="modal-finalizar"
+     class="modal-fondo"
+     aria-hidden="true">
+
+    <div class="modal-contenido"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modal-finalizar-titulo">
+
+        <div class="modal-icono">
+            !
+        </div>
+
+        <h3 id="modal-finalizar-titulo">
+            Finalizar Consulta Médica
+        </h3>
+
+        <p>
+            ¿Está seguro de finalizar la consulta médica?
+        </p>
+
+        <div class="modal-advertencia">
+
+            Después de finalizarla, la evaluación clínica
+            quedará cerrada y la cita pasará a:
+
+            <br><br>
+
+            <strong>
+                Evaluados — Pendiente de cierre
+            </strong>
+
+        </div>
+
+        <div class="modal-acciones">
+
+            <button type="button"
+                    id="modal-cancelar"
+                    class="modal-boton modal-cancelar">
+
+                Cancelar
+
+            </button>
+
+            <button type="button"
+                    id="modal-aceptar"
+                    class="modal-boton modal-aceptar">
+
+                ✓ Sí, finalizar
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     CU-08
+     ESTADO DE CONSULTA / GUARDAR CONSULTA
+     ===================================================== -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const formulario =
+                document.getElementById(
+                    "form-consulta"
+                );
+
+            const estadoConsulta =
+                document.getElementById(
+                    "estadoConsultaSeleccionado"
+                );
+
+            const modal =
+                document.getElementById(
+                    "modal-finalizar"
+                );
+
+            const botonCancelar =
+                document.getElementById(
+                    "modal-cancelar"
+                );
+
+            const botonAceptar =
+                document.getElementById(
+                    "modal-aceptar"
+                );
+
+            if (!formulario
+                || !estadoConsulta
+                || !modal
+                || !botonCancelar
+                || !botonAceptar) {
+
+                return;
+            }
+
+            let enviandoFinalizacion = false;
+
+            // =============================================
+            // GUARDAR / FINALIZAR SEGÚN ESTADO SELECCIONADO
+            // =============================================
+
+            formulario.addEventListener(
+                "submit",
+                function (event) {
+
+                    if (enviandoFinalizacion) {
+
+                        return;
+                    }
+
+                    if (estadoConsulta.value !== "FINALIZADA") {
+
+                        return;
+                    }
+
+                    event.preventDefault();
+
+                    modal.classList.add(
+                        "activo"
+                    );
+
+                    modal.setAttribute(
+                        "aria-hidden",
+                        "false"
+                    );
+
+                    botonAceptar.focus();
+                }
+            );
+
+            // =============================================
+            // CANCELAR FINALIZACIÓN
+            // =============================================
+
+            botonCancelar.addEventListener(
+                "click",
+                function () {
+
+                    cerrarModal();
+                }
+            );
+
+            // =============================================
+            // CONFIRMAR FINALIZACIÓN
+            // =============================================
+
+            botonAceptar.addEventListener(
+                "click",
+                function () {
+
+                    if (enviandoFinalizacion) {
+
+                        return;
+                    }
+
+                    const urlFinalizar =
+                        formulario.dataset.finalizarUrl;
+
+                    if (urlFinalizar == null
+                        || String(urlFinalizar).trim() === "") {
+
+                        console.error(
+                            "No fue posible obtener la ruta para finalizar la consulta."
+                        );
+
+                        cerrarModal();
+
+                        return;
+                    }
+
+                    enviandoFinalizacion = true;
+                    botonAceptar.disabled = true;
+
+                    formulario.action =
+                        urlFinalizar;
+
+                    cerrarModal(false);
+
+                    /*
+                     * Se usa submit() después de que el navegador ya
+                     * validó el formulario en el primer intento de envío.
+                     * El backend vuelve a validar todos los datos y decide
+                     * la transición real de estados.
+                     */
+                    formulario.submit();
+                }
+            );
+
+            // =============================================
+            // CERRAR AL TOCAR EL FONDO
+            // =============================================
+
+            modal.addEventListener(
+                "click",
+                function (event) {
+
+                    if (event.target === modal) {
+
+                        cerrarModal();
+                    }
+                }
+            );
+
+            // =============================================
+            // CERRAR CON ESC
+            // =============================================
+
+            document.addEventListener(
+                "keydown",
+                function (event) {
+
+                    if (event.key === "Escape"
+                        && modal.classList.contains(
+                            "activo"
+                        )) {
+
+                        cerrarModal();
+                    }
+                }
+            );
+
+            // =============================================
+            // CERRAR MODAL
+            // =============================================
+
+            function cerrarModal(
+                devolverFoco = true
+            ) {
+
+                modal.classList.remove(
+                    "activo"
+                );
+
+                modal.setAttribute(
+                    "aria-hidden",
+                    "true"
+                );
+
+                if (devolverFoco) {
+
+                    estadoConsulta.focus();
+                }
+            }
+
+        }
+    );
+
+</script>
+
+
+<!-- =====================================================
+     AUTOCOMPLETADO CIE-10
+     ===================================================== -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const campo =
+                document.getElementById(
+                    "codigoCie10"
+                );
+
+            const lista =
+                document.getElementById(
+                    "listaCie10"
+                );
+
+            if (!campo || !lista) {
+
+                return;
+            }
+
+            let temporizador = null;
+
+            campo.addEventListener(
+                "input",
+                function () {
+
+                    clearTimeout(
+                        temporizador
+                    );
+
+                    const texto =
+                        campo.value.trim();
+
+                    lista.innerHTML = "";
+
+                    if (texto.length < 1) {
+
+                        return;
+                    }
+
+                    /*
+                     * Debounce de 250 ms para evitar
+                     * consultas innecesarias mientras
+                     * el médico escribe rápidamente.
+                     */
+                    temporizador =
+                        setTimeout(
+                            async function () {
+
+                                try {
+
+                                    const respuesta =
+                                        await fetch(
+                                            "/medico/cie10/buscar?q="
+                                            + encodeURIComponent(
+                                                texto
+                                            ),
+                                            {
+                                                method: "GET",
+                                                headers: {
+                                                    "Accept":
+                                                        "application/json"
+                                                }
+                                            }
+                                        );
+
+                                    if (!respuesta.ok) {
+
+                                        lista.innerHTML = "";
+
+                                        return;
+                                    }
+
+                                    const resultados =
+                                        await respuesta.json();
+
+                                    lista.innerHTML = "";
+
+                                    resultados.forEach(
+                                        function (cie10) {
+
+                                            const opcion =
+                                                document.createElement(
+                                                    "option"
+                                                );
+
+                                            /*
+                                             * El valor que se almacena
+                                             * en ConsultaMedica.
+                                             */
+                                            opcion.value =
+                                                cie10.codigo;
+
+                                            /*
+                                             * Texto descriptivo que
+                                             * verá el médico.
+                                             */
+                                            opcion.label =
+                                                cie10.codigo
+                                                + " — "
+                                                + cie10.descripcion;
+
+                                            lista.appendChild(
+                                                opcion
+                                            );
+                                        }
+                                    );
+
+                                } catch (error) {
+
+                                    lista.innerHTML = "";
+
+                                    console.error(
+                                        "Error consultando catálogo CIE-10:",
+                                        error
+                                    );
+                                }
+
+                            },
+                            250
+                        );
+                }
+            );
+
+            /*
+             * Normaliza el código escrito o seleccionado.
+             */
+            campo.addEventListener(
+                "change",
+                function () {
+
+                    campo.value =
+                        campo.value
+                            .trim()
+                            .toUpperCase();
+                }
+            );
+
+        }
+    );
+
+</script>
+
+
+
+</body>
+
+</html>

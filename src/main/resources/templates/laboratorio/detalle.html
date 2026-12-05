@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Detalle de Orden | Sistema Hospitalario Jboror
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        /* =================================================
+           BASE
+           ================================================= */
+
+        body {
+            background: #f5f8fb;
+        }
+
+        .pagina-laboratorio {
+            min-height: calc(100vh - 90px);
+            padding: 38px 20px 60px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+
+        /* =================================================
+           USUARIO
+           ================================================= */
+
+        .acciones-internas {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .usuario-interno {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1.2;
+        }
+
+        .usuario-interno strong {
+            color: #17324d;
+            font-size: 13px;
+        }
+
+        .usuario-interno span {
+            margin-top: 3px;
+            color: #718294;
+            font-size: 11px;
+        }
+
+        .usuario-interno .sede-usuario {
+            margin-top: 4px;
+            color: #1f5f91;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .boton-salir {
+            padding: 10px 15px;
+
+            border: 1px solid #17324d;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .boton-salir:hover {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+
+        /* =================================================
+           REGRESAR
+           ================================================= */
+
+        .barra-regreso {
+            margin-bottom: 20px;
+        }
+
+        .boton-regresar {
+            display: inline-flex;
+            align-items: center;
+
+            padding: 9px 13px;
+
+            border: 1px solid #cfdae3;
+            border-radius: 9px;
+
+            color: #36566f;
+            background: #ffffff;
+
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .boton-regresar:hover {
+            background: #eef4f8;
+        }
+
+
+        /* =================================================
+           CABECERA
+           ================================================= */
+
+        .cabecera-modulo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+        }
+
+        .cabecera-texto h1 {
+            margin: 0 0 7px;
+
+            color: #17324d;
+            font-size: 31px;
+        }
+
+        .cabecera-texto p {
+            margin: 0;
+
+            color: #687b8d;
+            font-size: 14px;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+
+            margin-bottom: 9px;
+            padding: 7px 13px;
+
+            border-radius: 999px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .icono-cabecera {
+            width: 70px;
+            height: 70px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 20px;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 29px;
+        }
+
+
+        /* =================================================
+           MENSAJES
+           ================================================= */
+
+        .mensaje {
+            margin-bottom: 20px;
+            padding: 14px 17px;
+
+            border-radius: 11px;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .mensaje-error {
+            border: 1px solid #efb9b9;
+
+            color: #8a2828;
+            background: #fff0f0;
+        }
+
+        .mensaje-exito {
+            border: 1px solid #b7dfc8;
+
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        .mensaje-advertencia {
+            border: 1px solid #eed48e;
+
+            color: #765b14;
+            background: #fff8df;
+        }
+
+        .mensaje-info {
+            border: 1px solid #bcd7e9;
+
+            color: #245b7c;
+            background: #edf7fd;
+        }
+
+        .mensaje-externa {
+            border: 1px solid #d8c9e8;
+
+            color: #67448c;
+            background: #f6f0fc;
+        }
+
+
+        /* =================================================
+           TARJETAS
+           ================================================= */
+
+        .tarjeta {
+            margin-bottom: 22px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 17px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+
+            box-shadow:
+                    0 8px 24px
+                    rgba(24, 50, 75, 0.06);
+        }
+
+        .tarjeta-encabezado {
+            padding: 19px 22px;
+
+            border-bottom: 1px solid #e6edf2;
+        }
+
+        .tarjeta-encabezado h2 {
+            margin: 0 0 4px;
+
+            color: #17324d;
+            font-size: 18px;
+        }
+
+        .tarjeta-encabezado p {
+            margin: 0;
+
+            color: #718294;
+            font-size: 12px;
+        }
+
+        .tarjeta-contenido {
+            padding: 22px;
+        }
+
+
+        /* =================================================
+           DATOS ORDEN
+           ================================================= */
+
+        .grid-datos {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(4, minmax(0, 1fr));
+
+            gap: 15px;
+        }
+
+        .dato {
+            padding: 14px;
+
+            border: 1px solid #e2e9ef;
+            border-radius: 11px;
+
+            background: #f9fbfc;
+        }
+
+        .dato strong {
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #6b7e8f;
+
+            font-size: 10px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+        }
+
+        .dato span {
+            color: #263e52;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+        .dato-total span {
+            color: #21613d;
+            font-size: 18px;
+        }
+
+
+        /* =================================================
+           BADGES
+           ================================================= */
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+
+            padding: 6px 10px;
+
+            border-radius: 999px;
+
+            font-size: 10px;
+            font-weight: 800;
+
+            white-space: nowrap;
+        }
+
+        .badge-pendiente {
+            color: #765b14;
+            background: #fff1c7;
+        }
+
+        .badge-proceso {
+            color: #1f5f91;
+            background: #e7f2fb;
+        }
+
+        .badge-completada {
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        .badge-cancelada {
+            color: #8a2828;
+            background: #fff0f0;
+        }
+
+        .badge-externa {
+            color: #67448c;
+            background: #f1eafa;
+        }
+
+        .badge-publicado {
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        .badge-validado {
+            color: #1f5f91;
+            background: #e7f2fb;
+        }
+
+        .badge-pendiente-validacion {
+            color: #765b14;
+            background: #fff1c7;
+        }
+
+        .badge-fuera-rango {
+            color: #8a2828;
+            background: #ffe2e2;
+        }
+
+
+        /* =================================================
+           OBSERVACIONES ORDEN
+           ================================================= */
+
+        .observaciones-orden {
+            margin-top: 17px;
+            padding: 15px;
+
+            border-left: 4px solid #4d86ae;
+            border-radius: 8px;
+
+            color: #425d72;
+            background: #f3f8fb;
+
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .observaciones-orden strong {
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #17324d;
+        }
+
+
+        /* =================================================
+           EXAMEN
+           ================================================= */
+
+        .examen {
+            margin-bottom: 20px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 15px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+        }
+
+        .examen:last-child {
+            margin-bottom: 0;
+        }
+
+        .examen-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 15px;
+
+            padding: 16px 18px;
+
+            border-bottom: 1px solid #e6edf2;
+
+            background: #f7fafc;
+        }
+
+        .examen-titulo h3 {
+            margin: 0 0 4px;
+
+            color: #17324d;
+            font-size: 15px;
+        }
+
+        .examen-titulo span {
+            color: #718294;
+            font-size: 11px;
+        }
+
+        .examen-precio {
+            color: #21613d;
+
+            font-size: 14px;
+            font-weight: 900;
+
+            white-space: nowrap;
+        }
+
+        .examen-contenido {
+            padding: 18px;
+        }
+
+        .info-examen {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 10px;
+
+            margin-bottom: 17px;
+        }
+
+        .info-item {
+            padding: 11px 13px;
+
+            border-radius: 9px;
+
+            color: #50697d;
+            background: #f4f8fa;
+
+            font-size: 11px;
+        }
+
+        .info-item strong {
+            color: #28435b;
+        }
+
+
+        /* =================================================
+           FORMULARIO RESULTADO
+           ================================================= */
+
+        .grid-formulario {
+            display: grid;
+
+            grid-template-columns:
+                    2fr 1fr 1fr;
+
+            gap: 13px;
+
+            margin-bottom: 13px;
+        }
+
+        .campo {
+            min-width: 0;
+        }
+
+        .campo label {
+            display: block;
+
+            margin-bottom: 6px;
+
+            color: #28435b;
+
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .campo input,
+        .campo textarea {
+            width: 100%;
+
+            box-sizing: border-box;
+
+            padding: 10px 12px;
+
+            border: 1px solid #cfdbe5;
+            border-radius: 9px;
+
+            color: #263e52;
+            background: #ffffff;
+
+            font-family: inherit;
+            font-size: 12px;
+
+            outline: none;
+        }
+
+        .campo input {
+            height: 42px;
+        }
+
+        .campo textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .campo input:focus,
+        .campo textarea:focus {
+            border-color: #4d86ae;
+
+            box-shadow:
+                    0 0 0 3px
+                    rgba(77, 134, 174, 0.12);
+        }
+
+        .campo-completo {
+            margin-top: 13px;
+        }
+
+
+        /* =================================================
+           CHECKBOX
+           ================================================= */
+
+        .fila-check {
+            display: flex;
+            align-items: center;
+
+            gap: 9px;
+
+            margin: 14px 0;
+            padding: 12px 13px;
+
+            border: 1px solid #ecd0d0;
+            border-radius: 9px;
+
+            color: #7c3333;
+            background: #fff8f8;
+
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .fila-check input {
+            width: 17px;
+            height: 17px;
+
+            cursor: pointer;
+        }
+
+
+        /* =================================================
+           ACCIONES
+           ================================================= */
+
+        .acciones-resultado {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+
+            gap: 9px;
+
+            margin-top: 15px;
+        }
+
+        .boton {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            min-height: 40px;
+
+            padding: 0 15px;
+
+            border: none;
+            border-radius: 9px;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .boton-guardar {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+        .boton-guardar:hover {
+            background: #244c6d;
+        }
+
+        .boton-publicar {
+            color: #ffffff;
+            background: #33865a;
+        }
+
+        .boton-publicar:hover {
+            background: #286e49;
+        }
+
+
+        /* =================================================
+           RESULTADO PUBLICADO
+           ================================================= */
+
+        .resultado-publicado {
+            padding: 15px;
+
+            border: 1px solid #b7dfc8;
+            border-radius: 11px;
+
+            background: #f4fbf6;
+        }
+
+        .resultado-publicado-grid {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+
+            gap: 12px;
+        }
+
+        .resultado-publicado-item strong {
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #668074;
+
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .resultado-publicado-item span {
+            color: #284b39;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .resultado-notas {
+            margin-top: 13px;
+            padding-top: 13px;
+
+            border-top: 1px solid #d4e8db;
+
+            color: #466152;
+            font-size: 12px;
+        }
+
+
+        /* =================================================
+           VALIDACIÓN
+           ================================================= */
+
+        .estado-validacion {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+
+            gap: 8px;
+
+            margin-top: 15px;
+            padding-top: 15px;
+
+            border-top: 1px solid #e5ebef;
+        }
+
+        .estado-validacion-texto {
+            color: #718294;
+
+            font-size: 11px;
+        }
+
+
+        /* =================================================
+           RESPONSIVE
+           ================================================= */
+
+        @media (max-width: 900px) {
+
+            .grid-datos {
+                grid-template-columns:
+                        repeat(2, minmax(0, 1fr));
+            }
+
+            .grid-formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .resultado-publicado-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .pagina-laboratorio {
+                padding: 25px 14px 45px;
+            }
+
+            .cabecera-modulo {
+                align-items: flex-start;
+            }
+
+            .cabecera-texto h1 {
+                font-size: 25px;
+            }
+
+            .icono-cabecera {
+                width: 56px;
+                height: 56px;
+            }
+
+            .usuario-interno {
+                display: none;
+            }
+
+            .grid-datos {
+                grid-template-columns: 1fr;
+            }
+
+            .examen-encabezado {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+
+        <nav class="menu-principal">
+
+            <a th:href="@{/laboratorio}">
+                Laboratorio
+            </a>
+
+        </nav>
+
+
+        <div class="acciones-internas">
+
+            <div class="usuario-interno">
+
+                <strong th:text="${nombreLaboratorista}">
+                    Laboratorista
+                </strong>
+
+                <span th:if="${usuarioLaboratorista != null
+                              and !usuarioLaboratorista.isBlank()}"
+                      th:text="'@' + ${usuarioLaboratorista}">
+                    @usuario
+                </span>
+
+                <span class="sede-usuario"
+                      th:if="${nombreSucursal != null
+                              and !nombreSucursal.isBlank()}"
+                      th:text="'Sede: ' + ${nombreSucursal}">
+                    Sede
+                </span>
+
+            </div>
+
+            <a th:href="@{/logout}"
+               class="boton-salir">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO
+     ===================================================== -->
+
+<main class="pagina-laboratorio">
+
+    <div class="contenedor">
+
+
+        <!-- =================================================
+             VOLVER
+             ================================================= -->
+
+        <div class="barra-regreso">
+
+            <a th:href="@{/laboratorio}"
+               class="boton-regresar">
+
+                ← Volver a Órdenes
+
+            </a>
+
+        </div>
+
+
+        <!-- =================================================
+             CABECERA
+             ================================================= -->
+
+        <section class="cabecera-modulo">
+
+            <div class="cabecera-texto">
+
+                <span class="etiqueta-modulo">
+                    CU-09
+                </span>
+
+                <h1>
+                    Detalle de Orden
+                </h1>
+
+                <p>
+                    Consulte los exámenes y gestione sus resultados.
+                </p>
+
+            </div>
+
+            <div class="icono-cabecera">
+                ⚗
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             MENSAJES
+             ================================================= -->
+
+        <div th:if="${mensajeError}"
+             class="mensaje mensaje-error">
+
+            <span th:text="${mensajeError}">
+                Error
+            </span>
+
+        </div>
+
+
+        <div th:if="${mensajeExito}"
+             class="mensaje mensaje-exito">
+
+            <span th:text="${mensajeExito}">
+                Operación realizada.
+            </span>
+
+        </div>
+
+
+        <div th:if="${mensajeAdvertencia}"
+             class="mensaje mensaje-advertencia">
+
+            <span th:text="${mensajeAdvertencia}">
+                Advertencia
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             PAGO PENDIENTE
+             RN-CU09-01
+             ================================================= -->
+
+        <div th:if="${pagoPendiente}"
+             class="mensaje mensaje-advertencia">
+
+            ⚠ El pago debe estar completado antes de proceder
+            con la toma de muestras.
+
+        </div>
+
+
+        <!-- =================================================
+             EN PROCESO
+             ================================================= -->
+
+        <div th:if="${orden.estaEnProceso()
+                     and !orden.ordenExterna}"
+             class="mensaje mensaje-info">
+
+            ✓ La orden se encuentra en proceso.
+            Puede continuar con la toma de muestras y
+            el registro de resultados.
+
+        </div>
+
+
+        <!-- =================================================
+             ORDEN EXTERNA
+             ================================================= -->
+
+        <div th:if="${orden.ordenExterna}"
+             class="mensaje mensaje-externa">
+
+            <strong>
+                Orden Externa
+            </strong>
+
+            <br>
+
+            Esta orden fue marcada para realizarse fuera del
+            hospital. No corresponde realizar toma de muestras
+            ni registrar resultados en el laboratorio interno.
+
+        </div>
+
+
+        <!-- =================================================
+             COMPLETADA
+             ================================================= -->
+
+        <div th:if="${orden.estaCompletada()}"
+             class="mensaje mensaje-exito">
+
+            ✓ Todos los resultados fueron publicados.
+            La orden de laboratorio está completada.
+
+        </div>
+
+
+        <!-- =================================================
+             CANCELADA
+             ================================================= -->
+
+        <div th:if="${orden.estaCancelada()}"
+             class="mensaje mensaje-error">
+
+            Esta orden de laboratorio se encuentra cancelada.
+
+        </div>
+
+
+        <!-- =================================================
+             RESUMEN
+             ================================================= -->
+
+        <section class="tarjeta">
+
+            <div class="tarjeta-encabezado">
+
+                <h2>
+                    Resumen de la Orden
+                </h2>
+
+                <p>
+                    Información general de la solicitud médica.
+                </p>
+
+            </div>
+
+
+            <div class="tarjeta-contenido">
+
+                <div class="grid-datos">
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Número de Orden
+                        </strong>
+
+                        <span th:text="${orden.numeroOrden}">
+                            LAB-000
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Paciente
+                        </strong>
+
+                        <span th:text="${orden.cita.paciente.nombreCompleto}">
+                            Paciente
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Médico
+                        </strong>
+
+                        <span th:text="${orden.medico.nombreCompleto}">
+                            Médico
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Estado
+                        </strong>
+
+                        <span th:if="${orden.estaPendiente()}"
+                              class="badge badge-pendiente">
+                            Pendiente
+                        </span>
+
+                        <span th:if="${orden.estaEnProceso()}"
+                              class="badge badge-proceso">
+                            En proceso
+                        </span>
+
+                        <span th:if="${orden.estaCompletada()}"
+                              class="badge badge-completada">
+                            Completada
+                        </span>
+
+                        <span th:if="${orden.estaCancelada()}"
+                              class="badge badge-cancelada">
+                            Cancelada
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Tipo
+                        </strong>
+
+                        <span th:if="${orden.ordenExterna}"
+                              class="badge badge-externa">
+                            Externa
+                        </span>
+
+                        <span th:unless="${orden.ordenExterna}"
+                              class="badge badge-proceso">
+                            Interna
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Sucursal
+                        </strong>
+
+                        <span th:text="${orden.cita.sucursal.nombreSucursal}">
+                            Sucursal
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato">
+
+                        <strong>
+                            Fecha de creación
+                        </strong>
+
+                        <span th:if="${orden.fechaHoraCreacion != null}"
+                              th:text="${#temporals.format(
+                                  orden.fechaHoraCreacion,
+                                  'dd/MM/yyyy HH:mm'
+                              )}">
+                            Fecha
+                        </span>
+
+                    </div>
+
+
+                    <div class="dato dato-total">
+
+                        <strong>
+                            Monto Total
+                        </strong>
+
+                        <span th:text="${'Q ' + #numbers.formatDecimal(
+                            montoTotal,
+                            1,
+                            2
+                        )}">
+                            Q 0.00
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="observaciones-orden"
+                     th:if="${orden.observaciones != null
+                             and !orden.observaciones.isBlank()}">
+
+                    <strong>
+                        Notas de la orden
+                    </strong>
+
+                    <span th:text="${orden.observaciones}">
+                        Observaciones
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             EXÁMENES
+             ================================================= -->
+
+        <section class="tarjeta">
+
+            <div class="tarjeta-encabezado">
+
+                <h2>
+                    Exámenes Solicitados
+                </h2>
+
+                <p>
+                    Cada resultado se registra y publica
+                    de forma individual.
+                </p>
+
+            </div>
+
+
+            <div class="tarjeta-contenido">
+
+
+                <!-- =================================================
+                     EXAMEN
+                     ================================================= -->
+
+                <article th:each="detalle : ${detalles}"
+                         th:with="resultado=${resultadosPorDetalle[
+                             detalle.idDetalleOrdenLaboratorio
+                         ]}"
+                         class="examen">
+
+
+                    <!-- =============================================
+                         ENCABEZADO EXAMEN
+                         ============================================= -->
+
+                    <div class="examen-encabezado">
+
+                        <div class="examen-titulo">
+
+                            <h3 th:text="${detalle.nombreExamen}">
+                                Nombre del examen
+                            </h3>
+
+                            <span th:text="${detalle.codigoExamen}">
+                                Código
+                            </span>
+
+                            <!-- FUERA DE RANGO -->
+
+                            <div style="margin-top: 8px;"
+                                 th:if="${resultado != null
+                                         and resultado.estaFueraRango()}">
+
+                                <span class="badge badge-fuera-rango"
+                                      th:text="${detalle.rangoReferencia != null
+                                          and !detalle.rangoReferencia.isBlank()
+                                          ? 'Fuera de rango (' +
+                                            detalle.rangoReferencia + ')'
+                                          : 'Fuera de rango'}">
+
+                                    Fuera de rango
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- PUBLICADO -->
+
+                            <div style="margin-top: 8px;"
+                                 th:if="${resultado != null
+                                         and resultado.estaPublicado()}">
+
+                                <span class="badge badge-publicado">
+                                    ✓ Publicado
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="examen-precio"
+                             th:text="${'Q ' + #numbers.formatDecimal(
+                                 detalle.precioExamen,
+                                 1,
+                                 2
+                             )}">
+
+                            Q 0.00
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="examen-contenido">
+
+
+                        <!-- =========================================
+                             DATOS DE REFERENCIA
+                             ========================================= -->
+
+                        <div class="info-examen">
+
+                            <div class="info-item">
+
+                                <strong>
+                                    Unidad:
+                                </strong>
+
+                                <span th:text="${detalle.unidadMedida != null
+                                    ? detalle.unidadMedida
+                                    : 'No configurada'}">
+                                    Unidad
+                                </span>
+
+                            </div>
+
+
+                            <div class="info-item">
+
+                                <strong>
+                                    Rango de referencia:
+                                </strong>
+
+                                <span th:text="${detalle.rangoReferencia != null
+                                    ? detalle.rangoReferencia
+                                    : 'No configurado'}">
+                                    Rango
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =========================================
+                             RESULTADO PUBLICADO
+                             ========================================= -->
+
+                        <div th:if="${resultado != null
+                                     and resultado.estaPublicado()}"
+                             class="resultado-publicado">
+
+                            <div class="resultado-publicado-grid">
+
+
+                                <div class="resultado-publicado-item">
+
+                                    <strong>
+                                        Valor
+                                    </strong>
+
+                                    <span th:text="${resultado.valorResultado}">
+                                        Resultado
+                                    </span>
+
+                                </div>
+
+
+                                <div class="resultado-publicado-item">
+
+                                    <strong>
+                                        Unidad
+                                    </strong>
+
+                                    <span th:text="${resultado.unidadResultado != null
+                                        ? resultado.unidadResultado
+                                        : '-'}">
+                                        Unidad
+                                    </span>
+
+                                </div>
+
+
+                                <div class="resultado-publicado-item">
+
+                                    <strong>
+                                        Fecha
+                                    </strong>
+
+                                    <span th:if="${resultado.fechaResultado != null}"
+                                          th:text="${#temporals.format(
+                                              resultado.fechaResultado,
+                                              'dd/MM/yyyy'
+                                          )}">
+                                        Fecha
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="resultado-notas"
+                                 th:if="${resultado.observacionesResultado != null
+                                         and !resultado.observacionesResultado.isBlank()}">
+
+                                <strong>
+                                    Notas:
+                                </strong>
+
+                                <span th:text="${resultado.observacionesResultado}">
+                                    Notas
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =========================================
+                             FORMULARIO
+                             SOLO EN PROCESO
+                             ========================================= -->
+
+                        <form th:if="${puedeProcesar
+                                     and (resultado == null
+                                          or !resultado.estaPublicado())}"
+                              th:action="@{/laboratorio/ordenes/{idOrden}/examenes/{idDetalle}/resultado(
+                                  idOrden=${orden.idOrdenLaboratorio},
+                                  idDetalle=${detalle.idDetalleOrdenLaboratorio}
+                              )}"
+                              method="post">
+
+
+                            <div class="grid-formulario">
+
+
+                                <!-- VALOR -->
+
+                                <div class="campo">
+
+                                    <label>
+                                        Valor del Resultado *
+                                    </label>
+
+                                    <input type="text"
+                                           name="valorResultado"
+                                           maxlength="500"
+                                           required
+                                           th:value="${resultado != null
+                                               ? resultado.valorResultado
+                                               : ''}"
+                                           placeholder="Ingrese el resultado">
+
+                                </div>
+
+
+                                <!-- UNIDAD -->
+
+                                <div class="campo">
+
+                                    <label>
+                                        Unidad
+                                    </label>
+
+                                    <input type="text"
+                                           name="unidadResultado"
+                                           maxlength="50"
+                                           th:value="${resultado != null
+                                               and resultado.unidadResultado != null
+                                               ? resultado.unidadResultado
+                                               : detalle.unidadMedida}"
+                                           placeholder="Ej. mg/dL">
+
+                                </div>
+
+
+                                <!-- FECHA -->
+
+                                <div class="campo">
+
+                                    <label>
+                                        Fecha del Resultado *
+                                    </label>
+
+                                    <input type="date"
+                                           name="fechaResultado"
+                                           required
+                                           th:value="${resultado != null
+                                               and resultado.fechaResultado != null
+                                               ? #temporals.format(
+                                                   resultado.fechaResultado,
+                                                   'yyyy-MM-dd'
+                                               )
+                                               : #temporals.format(
+                                                   fechaActual,
+                                                   'yyyy-MM-dd'
+                                               )}">
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- FUERA RANGO -->
+
+                            <label class="fila-check">
+
+                                <input type="checkbox"
+                                       name="fueraRango"
+                                       value="true"
+                                       th:checked="${resultado != null
+                                           and resultado.estaFueraRango()}">
+
+                                <span>
+                                    Fuera de Rango
+                                </span>
+
+                            </label>
+
+
+                            <!-- NOTAS -->
+
+                            <div class="campo campo-completo">
+
+                                <label>
+                                    Notas del Resultado
+                                </label>
+
+                                <textarea name="observacionesResultado"
+                                          maxlength="5000"
+                                          placeholder="Observaciones del resultado..."
+                                          th:text="${resultado != null
+                                              ? resultado.observacionesResultado
+                                              : ''}">
+                                </textarea>
+
+                            </div>
+
+
+                            <!-- GUARDAR -->
+
+                            <div class="acciones-resultado">
+
+                                <button type="submit"
+                                        class="boton boton-guardar">
+
+                                    Guardar Resultado
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+
+                        <!-- =========================================
+                             VALIDACIÓN / PUBLICACIÓN
+                             ========================================= -->
+
+                        <div th:if="${resultado != null
+                                     and !resultado.estaPublicado()
+                                     and puedeProcesar}"
+                             class="estado-validacion">
+
+
+                            <!-- SIN VALIDAR -->
+
+                            <span th:if="${!resultado.estaValidado()}"
+                                  class="badge badge-pendiente-validacion">
+
+                                Pendiente de validación
+
+                            </span>
+
+                            <span th:if="${!resultado.estaValidado()}"
+                                  class="estado-validacion-texto">
+
+                                Debe ser validado por el supervisor
+                                antes de su publicación.
+
+                            </span>
+
+
+                            <!-- VALIDADO -->
+
+                            <span th:if="${resultado.estaValidado()}"
+                                  class="badge badge-validado">
+
+                                ✓ Validado
+
+                            </span>
+
+
+                            <span th:if="${resultado.estaValidado()
+                                         and resultado.usuarioValidador != null}"
+                                  class="estado-validacion-texto"
+                                  th:text="'Validado por: '
+                                      + ${resultado.usuarioValidador.nombreCompleto}">
+
+                                Validado por supervisor
+
+                            </span>
+
+
+                            <!-- PUBLICAR -->
+
+                            <form th:if="${resultado.estaValidado()}"
+                                  th:action="@{/laboratorio/resultados/{idResultado}/publicar(
+                                      idResultado=${resultado.idResultadoLaboratorio}
+                                  )}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="idOrden"
+                                       th:value="${orden.idOrdenLaboratorio}">
+
+                                <button type="submit"
+                                        class="boton boton-publicar">
+
+                                    Publicar resultado
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     PIE
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="informacion-pie">
+
+            <p>
+                Módulo de Laboratorio
+            </p>
+
+            <p>
+                CU-09 · Gestión de Laboratorio
+            </p>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

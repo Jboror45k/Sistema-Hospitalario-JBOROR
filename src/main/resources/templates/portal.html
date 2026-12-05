@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema Hospitalario Jboror</title>
+
+    <!-- Archivo de estilos del portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <!-- Estilos temporales para las opciones de sesión -->
+    <style>
+        .acciones-paciente {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .saludo-paciente {
+            color: #17324d;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .saludo-paciente strong {
+            display: block;
+            max-width: 170px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .boton-cerrar-sesion {
+            padding: 11px 17px;
+            border: 1px solid #17324d;
+            border-radius: 9px;
+            color: #17324d;
+            background: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition:
+                    background 0.2s ease,
+                    color 0.2s ease;
+        }
+
+        .boton-cerrar-sesion:hover {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+        .mensaje-portal {
+            width: calc(100% - 40px);
+            max-width: 896px;
+            margin: 22px auto 0;
+            padding: 14px 18px;
+            border: 1px solid #b7dfc8;
+            border-radius: 12px;
+            color: #21613d;
+            background: #eaf8ef;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 1050px) {
+            .saludo-paciente {
+                display: none;
+            }
+        }
+
+        @media (max-width: 750px) {
+            .acciones-paciente {
+                gap: 7px;
+            }
+
+            .acciones-paciente .boton-cita,
+            .boton-cerrar-sesion {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO PRINCIPAL
+     ===================================================== -->
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <!-- Identidad visual del hospital -->
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <!-- Navegación principal -->
+        <nav class="menu-principal"
+             aria-label="Navegación principal">
+
+            <a href="#inicio">
+                Inicio
+            </a>
+
+            <a href="#servicios">
+                Servicios
+            </a>
+
+            <a href="#especialidades">
+                Especialidades
+            </a>
+
+            <a href="#ubicaciones">
+                Ubicaciones
+            </a>
+
+            <a href="#horarios">
+                Horarios
+            </a>
+
+        </nav>
+
+        <!-- =================================================
+             VISITANTE SIN SESIÓN
+             Puede iniciar sesión o verificar DPI para agendar.
+             ================================================= -->
+        <div th:if="${!sesionPacienteActiva}"
+             class="acciones-paciente">
+
+            <a th:href="@{/login}"
+               class="boton-cerrar-sesion">
+
+                Iniciar sesión
+
+            </a>
+
+            <button type="button"
+                    class="boton-cita"
+                    id="abrirModalDpi">
+
+                Agendar Cita
+
+            </button>
+
+        </div>
+
+        <!-- =================================================
+             PACIENTE CON SESIÓN
+             Puede consultar sus citas, agendar una nueva
+             o cerrar la sesión.
+             ================================================= -->
+        <div th:if="${sesionPacienteActiva}"
+             class="acciones-paciente">
+
+            <span class="saludo-paciente">
+
+                Hola,
+
+                <strong th:text="${nombrePaciente}">
+                    Paciente
+                </strong>
+
+            </span>
+
+            <a th:href="@{/citas/mis-citas}"
+               class="boton-cerrar-sesion">
+
+                Mis Citas
+
+            </a>
+
+            <a th:href="@{/citas/agendar}"
+               class="boton-cita">
+
+                Agendar Cita
+
+            </a>
+
+            <a th:href="@{/logout}"
+               class="boton-cerrar-sesion">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+     ===================================================== -->
+<main>
+
+    <!-- Mensaje después de cerrar sesión -->
+    <div th:if="${mensaje}"
+         class="mensaje-portal"
+         role="alert">
+
+        <span th:text="${mensaje}">
+            Operación realizada correctamente.
+        </span>
+
+    </div>
+
+    <!-- =================================================
+         INICIO
+         ================================================= -->
+    <section id="inicio"
+             class="seccion-inicio">
+
+        <div class="contenido-inicio">
+
+            <span class="etiqueta-inicio">
+                Atención médica integral
+            </span>
+
+            <h1>
+                Bienvenido al Sistema Hospitalario Jboror
+            </h1>
+
+            <p>
+                Cuidado médico y tecnología al servicio
+                de tu salud y bienestar.
+            </p>
+
+            <!-- Sin sesión: abre el modal para verificar DPI -->
+            <button th:if="${!sesionPacienteActiva}"
+                    type="button"
+                    class="boton-cita-principal"
+                    id="abrirModalDpiInicio">
+
+                Agendar una cita
+
+            </button>
+
+            <!-- Con sesión: entra directamente al CU-03 -->
+            <a th:if="${sesionPacienteActiva}"
+               th:href="@{/citas/agendar}"
+               class="boton-cita-principal">
+
+                Agendar una cita
+
+            </a>
+
+        </div>
+
+        <div class="decoracion-inicio"
+             aria-hidden="true">
+
+            <div class="simbolo-medico">
+                ✚
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         SERVICIOS
+         ================================================= -->
+    <section id="servicios"
+             class="seccion-servicios">
+
+        <div class="encabezado-seccion">
+
+            <span>Nuestros servicios</span>
+
+            <h2>
+                Atención médica para cada necesidad
+            </h2>
+
+            <p>
+                Conoce los principales servicios disponibles
+                dentro del Sistema Hospitalario Jboror.
+            </p>
+
+        </div>
+
+        <div class="contenedor-servicios">
+
+            <article class="tarjeta-servicio">
+
+                <div class="icono-servicio">
+                    ✚
+                </div>
+
+                <h3>
+                    Consulta General
+                </h3>
+
+                <p>
+                    Atención médica inicial para evaluación,
+                    diagnóstico y seguimiento del paciente.
+                </p>
+
+            </article>
+
+            <article class="tarjeta-servicio">
+
+                <div class="icono-servicio">
+                    ☏
+                </div>
+
+                <h3>
+                    Emergencias
+                </h3>
+
+                <p>
+                    Atención inmediata para pacientes que
+                    requieren asistencia médica urgente.
+                </p>
+
+            </article>
+
+            <article class="tarjeta-servicio">
+
+                <div class="icono-servicio">
+                    ▣
+                </div>
+
+                <h3>
+                    Laboratorio Clínico
+                </h3>
+
+                <p>
+                    Exámenes de laboratorio para apoyar el
+                    diagnóstico y control de tratamientos.
+                </p>
+
+            </article>
+
+            <article class="tarjeta-servicio">
+
+                <div class="icono-servicio">
+                    ⌁
+                </div>
+
+                <h3>
+                    Farmacia Hospitalaria
+                </h3>
+
+                <p>
+                    Dispensación segura de medicamentos
+                    recetados por el personal médico.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         ESPECIALIDADES
+         ================================================= -->
+    <section id="especialidades"
+             class="seccion-especialidades">
+
+        <div class="encabezado-seccion">
+
+            <span>
+                Especialidades
+            </span>
+
+            <h2>
+                Atención médica especializada
+            </h2>
+
+            <p>
+                Consulta algunas de las especialidades disponibles
+                en el Sistema Hospitalario Jboror.
+            </p>
+
+        </div>
+
+        <div class="contenedor-especialidades">
+
+            <article class="tarjeta-especialidad">
+
+                <div class="icono-especialidad">
+                    ♥
+                </div>
+
+                <h3>
+                    Cardiología
+                </h3>
+
+                <p>
+                    Evaluación y atención de enfermedades
+                    relacionadas con el corazón.
+                </p>
+
+            </article>
+
+            <article class="tarjeta-especialidad">
+
+                <div class="icono-especialidad">
+                    ✚
+                </div>
+
+                <h3>
+                    Medicina General
+                </h3>
+
+                <p>
+                    Diagnóstico inicial, prevención y seguimiento
+                    general de la salud.
+                </p>
+
+            </article>
+
+            <article class="tarjeta-especialidad">
+
+                <div class="icono-especialidad">
+                    ⚕
+                </div>
+
+                <h3>
+                    Pediatría
+                </h3>
+
+                <p>
+                    Atención médica especializada para niños
+                    y adolescentes.
+                </p>
+
+            </article>
+
+            <article class="tarjeta-especialidad">
+
+                <div class="icono-especialidad">
+                    ✦
+                </div>
+
+                <h3>
+                    Traumatología
+                </h3>
+
+                <p>
+                    Tratamiento de lesiones de huesos,
+                    articulaciones y músculos.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         UBICACIONES
+         ================================================= -->
+    <section id="ubicaciones"
+             class="seccion-ubicaciones">
+
+        <div class="encabezado-seccion">
+
+            <span>
+                Ubicaciones
+            </span>
+
+            <h2>
+                Encuentra nuestras instalaciones
+            </h2>
+
+            <p>
+                Consulta las sedes disponibles del
+                Sistema Hospitalario Jboror.
+            </p>
+
+        </div>
+
+        <div class="contenedor-ubicaciones">
+
+            <article class="tarjeta-ubicacion">
+
+                <div class="icono-ubicacion">
+                    📍
+                </div>
+
+                <h3>
+                    Hospital Central
+                </h3>
+
+                <p class="direccion-ubicacion">
+                    Zona 1, Ciudad de Guatemala.
+                </p>
+
+                <p>
+                    Atención general, emergencias,
+                    farmacia y laboratorio clínico.
+                </p>
+
+            </article>
+
+            <article class="tarjeta-ubicacion">
+
+                <div class="icono-ubicacion">
+                    📍
+                </div>
+
+                <h3>
+                    Clínica Norte
+                </h3>
+
+                <p class="direccion-ubicacion">
+                    Zona 18, Ciudad de Guatemala.
+                </p>
+
+                <p>
+                    Consulta general, pediatría
+                    y farmacia hospitalaria.
+                </p>
+
+            </article>
+
+            <article class="tarjeta-ubicacion">
+
+                <div class="icono-ubicacion">
+                    📍
+                </div>
+
+                <h3>
+                    Clínica Occidente
+                </h3>
+
+                <p class="direccion-ubicacion">
+                    Mixco, Guatemala.
+                </p>
+
+                <p>
+                    Cardiología, traumatología
+                    y consulta externa.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         HORARIOS
+         ================================================= -->
+    <section id="horarios"
+             class="seccion-horarios">
+
+        <div class="encabezado-seccion">
+
+            <span>
+                Horarios
+            </span>
+
+            <h2>
+                Horarios de atención
+            </h2>
+
+            <p>
+                Consulta los horarios disponibles para
+                nuestros principales servicios.
+            </p>
+
+        </div>
+
+        <div class="contenedor-horarios">
+
+            <article class="tarjeta-horario">
+
+                <div class="icono-horario">
+                    ◷
+                </div>
+
+                <h3>
+                    Consulta Externa
+                </h3>
+
+                <p>
+                    Lunes a viernes
+                </p>
+
+                <strong>
+                    7:00 a. m. - 5:00 p. m.
+                </strong>
+
+            </article>
+
+            <article class="tarjeta-horario">
+
+                <div class="icono-horario">
+                    ◷
+                </div>
+
+                <h3>
+                    Atención los sábados
+                </h3>
+
+                <p>
+                    Servicios disponibles con horario limitado
+                </p>
+
+                <strong>
+                    8:00 a. m. - 1:00 p. m.
+                </strong>
+
+            </article>
+
+            <article class="tarjeta-horario">
+
+                <div class="icono-horario">
+                    ✚
+                </div>
+
+                <h3>
+                    Emergencias
+                </h3>
+
+                <p>
+                    Todos los días del año
+                </p>
+
+                <strong>
+                    Atención las 24 horas
+                </strong>
+
+            </article>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="informacion-pie">
+
+            <p>
+                Teléfono: 2222-2222
+            </p>
+
+            <p>
+                Correo: informacion@jboror.com
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="derechos-reservados">
+
+        <p>
+            © 2026 Sistema Hospitalario Jboror.
+            Todos los derechos reservados.
+        </p>
+
+    </div>
+
+</footer>
+
+<!-- =====================================================
+     MODAL VERIFICAR REGISTRO
+     Solo se utiliza cuando no hay una sesión iniciada.
+     ===================================================== -->
+<div th:if="${!sesionPacienteActiva}"
+     class="fondo-modal"
+     id="modalVerificarDpi"
+     aria-hidden="true">
+
+    <div class="modal-verificacion"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="tituloModalDpi">
+
+        <div class="encabezado-modal">
+
+            <div>
+
+                <span class="etiqueta-modal">
+                    Agendamiento de citas
+                </span>
+
+                <h2 id="tituloModalDpi">
+                    Verificar Registro
+                </h2>
+
+            </div>
+
+            <button type="button"
+                    class="boton-cerrar-modal"
+                    id="cerrarModalDpi"
+                    aria-label="Cerrar modal">
+
+                ×
+
+            </button>
+
+        </div>
+
+        <div class="contenido-modal">
+
+            <p class="descripcion-modal">
+                Ingrese su número de DPI para verificar
+                si está registrado en el sistema.
+            </p>
+
+            <form id="formularioVerificacionDpi"
+                  novalidate>
+
+                <div class="grupo-campo">
+
+                    <label for="dpi">
+                        Número de DPI
+                    </label>
+
+                    <input type="text"
+                           id="dpi"
+                           name="dpi"
+                           maxlength="13"
+                           minlength="13"
+                           inputmode="numeric"
+                           autocomplete="off"
+                           placeholder="Ingrese los 13 dígitos"
+                           aria-describedby="contadorDpi mensajeErrorDpi">
+
+                    <div class="informacion-campo">
+
+                        <span class="mensaje-error"
+                              id="mensajeErrorDpi"
+                              aria-live="polite">
+                        </span>
+
+                        <span class="contador-dpi"
+                              id="contadorDpi">
+
+                            0/13 dígitos
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="indicador-carga"
+                     id="indicadorVerificando"
+                     hidden>
+
+                    <span class="circulo-carga">
+                    </span>
+
+                    <span>
+                        Verificando...
+                    </span>
+
+                </div>
+
+                <div class="mensaje-resultado"
+                     id="mensajeResultadoDpi"
+                     aria-live="polite"
+                     hidden>
+                </div>
+
+                <div class="acciones-modal">
+
+                    <button type="button"
+                            class="boton-cancelar"
+                            id="cancelarVerificacionDpi">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            class="boton-verificar"
+                            id="botonVerificarDpi">
+
+                        Verificar DPI
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JavaScript del portal -->
+<script th:src="@{/js/portal.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Agendar cita - Especialidad</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f4f8fa;
+            color: #17324d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .contenedor-agendamiento {
+            width: min(900px, 92%);
+            margin: 0 auto;
+            padding: 55px 0 70px;
+        }
+
+        .encabezado-agendamiento {
+            margin-bottom: 35px;
+            text-align: center;
+        }
+
+        .etiqueta-agendamiento {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 7px 15px;
+            border-radius: 30px;
+            background-color: #e2f2f6;
+            color: #16758c;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .encabezado-agendamiento h1 {
+            margin: 0 0 12px;
+            font-size: clamp(28px, 4vw, 40px);
+        }
+
+        .encabezado-agendamiento p {
+            margin: 0;
+            color: #607487;
+            font-size: 17px;
+        }
+
+        .contenedor-progreso {
+            margin-bottom: 28px;
+            padding: 22px 25px;
+            border: 1px solid #d9e5eb;
+            border-radius: 16px;
+            background-color: white;
+            box-shadow: 0 8px 25px rgba(23, 50, 77, 0.08);
+        }
+
+        .informacion-progreso {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .paso-actual {
+            color: #16758c;
+            font-weight: 700;
+        }
+
+        .nombre-paso {
+            color: #607487;
+        }
+
+        .barra-progreso {
+            width: 100%;
+            height: 12px;
+            overflow: hidden;
+            border-radius: 30px;
+            background-color: #e6eef2;
+        }
+
+        .avance-progreso {
+            width: 40%;
+            height: 100%;
+            border-radius: 30px;
+            background: linear-gradient(
+                    90deg,
+                    #16758c,
+                    #2fa7ba
+            );
+        }
+
+        .resumen-seleccion {
+            margin-bottom: 22px;
+            padding: 15px 18px;
+            border-left: 4px solid #16758c;
+            border-radius: 8px;
+            background-color: #eaf5f7;
+        }
+
+        .resumen-seleccion strong {
+            color: #17324d;
+        }
+
+        .tarjeta-formulario {
+            overflow: hidden;
+            border: 1px solid #d9e5eb;
+            border-radius: 20px;
+            background-color: white;
+            box-shadow: 0 12px 35px rgba(23, 50, 77, 0.11);
+        }
+
+        .encabezado-formulario {
+            padding: 26px 32px;
+            background: linear-gradient(
+                    135deg,
+                    #17324d,
+                    #245879
+            );
+            color: white;
+        }
+
+        .encabezado-formulario h2 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .encabezado-formulario p {
+            margin: 0;
+            color: #dceaf1;
+            line-height: 1.6;
+        }
+
+        .contenido-formulario {
+            padding: 35px 32px;
+        }
+
+        .grupo-campo {
+            margin-bottom: 30px;
+        }
+
+        .grupo-campo label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .campo-obligatorio {
+            color: #c0392b;
+        }
+
+        .grupo-campo select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #b9cbd5;
+            border-radius: 10px;
+            background-color: white;
+            color: #17324d;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .grupo-campo select:focus {
+            border-color: #16758c;
+            box-shadow: 0 0 0 4px rgba(22, 117, 140, 0.13);
+        }
+
+        .ayuda-campo {
+            display: block;
+            margin-top: 9px;
+            color: #718493;
+            font-size: 14px;
+        }
+
+        .mensaje-advertencia,
+        .mensaje-error {
+            margin-bottom: 25px;
+            padding: 15px 17px;
+            border-radius: 10px;
+            line-height: 1.5;
+        }
+
+        .mensaje-advertencia {
+            border: 1px solid #f0d58a;
+            background-color: #fff8df;
+            color: #765b12;
+        }
+
+        .mensaje-error {
+            border: 1px solid #e5a29b;
+            background-color: #fff0ee;
+            color: #9b2f25;
+        }
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 10px;
+        }
+
+        .boton-anterior,
+        .boton-siguiente {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 140px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .boton-anterior {
+            border: 1px solid #9db0bc;
+            background-color: white;
+            color: #425d70;
+        }
+
+        .boton-anterior:hover {
+            background-color: #edf3f6;
+        }
+
+        .boton-siguiente {
+            border: none;
+            background-color: #16758c;
+            color: white;
+        }
+
+        .boton-siguiente:hover {
+            background-color: #105f72;
+        }
+
+        .boton-siguiente:disabled {
+            background-color: #9eafb8;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 700px) {
+            .menu-principal {
+                display: none;
+            }
+
+            .informacion-progreso {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .encabezado-formulario,
+            .contenido-formulario {
+                padding: 25px 20px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column-reverse;
+            }
+
+            .boton-anterior,
+            .boton-siguiente {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <nav class="menu-principal">
+            <a th:href="@{/}">Inicio</a>
+            <a th:href="@{/citas/agendar}">Agendar cita</a>
+        </nav>
+
+        <a class="boton-cita"
+           th:href="@{/}">
+            Volver al portal
+        </a>
+
+    </div>
+
+</header>
+
+<main class="contenedor-agendamiento">
+
+    <section class="encabezado-agendamiento">
+
+        <span class="etiqueta-agendamiento">
+            Agendamiento de citas
+        </span>
+
+        <h1>
+            Agendar una cita médica
+        </h1>
+
+        <p>
+            Seleccione la especialidad médica que necesita.
+        </p>
+
+    </section>
+
+    <section class="contenedor-progreso">
+
+        <div class="informacion-progreso">
+
+            <span class="paso-actual">
+                Paso 2 de 5
+            </span>
+
+            <span class="nombre-paso">
+                Selección de especialidad
+            </span>
+
+        </div>
+
+        <div class="barra-progreso"
+             role="progressbar"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="40">
+
+            <div class="avance-progreso"></div>
+
+        </div>
+
+    </section>
+
+    <div class="resumen-seleccion">
+
+        <strong>Sucursal seleccionada:</strong>
+
+        <span th:text="${sucursalSeleccionada.nombreSucursal}">
+            Nombre de sucursal
+        </span>
+
+    </div>
+
+    <section class="tarjeta-formulario">
+
+        <div class="encabezado-formulario">
+
+            <h2>
+                Seleccione una especialidad
+            </h2>
+
+            <p>
+                Se muestran las especialidades que poseen
+                médicos disponibles en la sucursal seleccionada.
+            </p>
+
+        </div>
+
+        <div class="contenido-formulario">
+
+            <div class="mensaje-error"
+                 th:if="${error != null}"
+                 th:text="${error}">
+                Mensaje de error
+            </div>
+
+            <div class="mensaje-advertencia"
+                 th:if="${#lists.isEmpty(especialidades)}">
+
+                No existen especialidades disponibles para
+                esta sucursal en este momento.
+
+            </div>
+
+            <form th:action="@{/citas/paso2}"
+                  th:object="${agendarCitaDTO}"
+                  method="post">
+
+                <div class="grupo-campo">
+
+                    <label for="idEspecialidad">
+
+                        Especialidad médica
+
+                        <span class="campo-obligatorio">
+                            *
+                        </span>
+
+                    </label>
+
+                    <select id="idEspecialidad"
+                            th:field="*{idEspecialidad}"
+                            required>
+
+                        <option value="">
+                            Seleccione una especialidad
+                        </option>
+
+                        <option th:each="especialidad : ${especialidades}"
+                                th:value="${especialidad.idEspecialidad}"
+                                th:text="${especialidad.nombreEspecialidad}">
+
+                            Nombre de especialidad
+
+                        </option>
+
+                    </select>
+
+                    <span class="ayuda-campo">
+                        Solo aparecen especialidades con médicos
+                        activos en esta sucursal.
+                    </span>
+
+                </div>
+
+                <div class="acciones-formulario">
+
+                    <a class="boton-anterior"
+                       th:href="@{/citas/agendar}">
+
+                        ← Anterior
+
+                    </a>
+
+                    <button type="submit"
+                            class="boton-siguiente"
+                            th:disabled="${#lists.isEmpty(especialidades)}">
+
+                        Siguiente →
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

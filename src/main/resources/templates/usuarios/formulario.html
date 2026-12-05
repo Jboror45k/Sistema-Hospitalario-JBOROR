@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${modoEdicion}
+            ? 'Editar usuario'
+            : 'Registrar usuario'">
+        Usuario
+    </title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f3f7f9;
+            color: #16324f;
+        }
+
+        .contenedor {
+            max-width: 900px;
+            margin: auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #0b8f99;
+        }
+
+        .descripcion {
+            margin-top: 8px;
+            margin-bottom: 0;
+            color: #61758a;
+        }
+
+        .administrador {
+            padding: 10px 14px;
+            background-color: #edf8f9;
+            border: 1px solid #bee3e6;
+            border-radius: 8px;
+            color: #166c73;
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .alerta-error {
+            margin-bottom: 22px;
+            padding: 13px 15px;
+            background-color: #fdecec;
+            border: 1px solid #e7a6a6;
+            border-radius: 8px;
+            color: #9c2222;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .alerta-error p {
+            margin: 4px 0;
+        }
+
+        .formulario-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo-deshabilitado {
+            opacity: 0.65;
+        }
+
+        label {
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd8df;
+            border-radius: 7px;
+            background-color: white;
+            font-size: 15px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #119ca5;
+            box-shadow: 0 0 0 3px rgba(17, 156, 165, 0.12);
+        }
+
+        input:disabled,
+        select:disabled {
+            cursor: not-allowed;
+            background-color: #edf1f3;
+        }
+
+        .campo-con-error input,
+        .campo-con-error select {
+            border-color: #c62828;
+        }
+
+        .ayuda {
+            margin-top: 5px;
+            color: #61758a;
+            font-size: 12px;
+        }
+
+        .mensaje-error {
+            margin-top: 5px;
+            color: #c62828;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .obligatorio {
+            color: #c62828;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .boton {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .boton-guardar {
+            background-color: #119ca5;
+            color: white;
+        }
+
+        .boton-guardar:hover {
+            background-color: #0b8189;
+        }
+
+        .boton-guardar:disabled {
+            background-color: #87bec2;
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        .boton-cancelar {
+            background-color: #e5eaed;
+            color: #16324f;
+        }
+
+        .boton-cancelar:hover {
+            background-color: #d5dde1;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 18px;
+            }
+
+            .formulario-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .encabezado {
+                flex-direction: column;
+            }
+
+            .administrador {
+                width: 100%;
+                text-align: left;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="encabezado">
+
+        <div>
+            <h1 th:text="${modoEdicion}
+                    ? 'Editar usuario'
+                    : 'Registrar nuevo usuario'">
+                Usuario
+            </h1>
+
+            <p
+                    class="descripcion"
+                    th:text="${modoEdicion}
+                    ? 'Modifique la información del usuario seleccionado.'
+                    : 'Complete la información del usuario interno del Sistema Hospitalario Jboror.'">
+            </p>
+        </div>
+
+        <div
+                class="administrador"
+                th:if="${nombreAdministrador != null}">
+
+            Sesión administrativa:<br>
+
+            <strong th:text="${nombreAdministrador}">
+                Administrador
+            </strong>
+        </div>
+
+    </div>
+
+    <form
+            id="formularioUsuario"
+            th:action="@{/usuarios/guardar}"
+            th:object="${usuario}"
+            method="post"
+            autocomplete="off">
+
+        <!-- Identificador utilizado durante la edición -->
+        <input
+                type="hidden"
+                th:field="*{idUsuario}">
+
+        <!--
+        El selector de estado queda deshabilitado durante
+        la edición. Este campo oculto permite que el estado
+        actual siga siendo enviado y validado.
+        -->
+        <input
+                th:if="${modoEdicion}"
+                type="hidden"
+                name="estado"
+                th:value="${usuario.estado}">
+
+        <!-- Error general producido por el servicio -->
+        <div
+                class="alerta-error"
+                th:if="${mensajeErrorFormulario != null}"
+                th:text="${mensajeErrorFormulario}">
+        </div>
+
+        <!-- Errores generales de validación -->
+        <div
+                class="alerta-error"
+                th:if="${#fields.hasGlobalErrors()}">
+
+            <p
+                    th:each="error : ${#fields.globalErrors()}"
+                    th:text="${error}">
+            </p>
+        </div>
+
+        <div class="formulario-grid">
+
+            <!-- Nombre completo -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('nombreCompleto')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="nombreCompleto">
+                    Nombre completo
+                    <span class="obligatorio">*</span>
+                </label>
+
+                <input
+                        type="text"
+                        id="nombreCompleto"
+                        th:field="*{nombreCompleto}"
+                        placeholder="Ingrese el nombre completo"
+                        minlength="10"
+                        maxlength="100"
+                        autocomplete="name"
+                        required>
+
+                <span class="ayuda">
+                    Solo se permiten letras, espacios, tildes y ñ.
+                </span>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('nombreCompleto')}"
+                        th:errors="*{nombreCompleto}">
+                </span>
+            </div>
+
+            <!-- Correo electrónico -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('correoElectronico')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="correoElectronico">
+                    Correo electrónico
+                    <span class="obligatorio">*</span>
+                </label>
+
+                <input
+                        type="email"
+                        id="correoElectronico"
+                        th:field="*{correoElectronico}"
+                        placeholder="ejemplo@correo.com"
+                        maxlength="150"
+                        autocomplete="email"
+                        required>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('correoElectronico')}"
+                        th:errors="*{correoElectronico}">
+                </span>
+            </div>
+
+            <!-- Nombre de usuario -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('nombreUsuario')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="nombreUsuario">
+                    Nombre de usuario
+                    <span class="obligatorio">*</span>
+                </label>
+
+                <input
+                        type="text"
+                        id="nombreUsuario"
+                        th:field="*{nombreUsuario}"
+                        placeholder="Ingrese el usuario"
+                        minlength="8"
+                        maxlength="9"
+                        autocomplete="username"
+                        required>
+
+                <span class="ayuda">
+                    Debe contener entre 8 y 9 letras o números.
+                </span>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('nombreUsuario')}"
+                        th:errors="*{nombreUsuario}">
+                </span>
+            </div>
+
+            <!-- Contraseña -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('contrasena')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="contrasena">
+                    Contraseña
+
+                    <span
+                            class="obligatorio"
+                            th:if="${!modoEdicion}">
+                        *
+                    </span>
+                </label>
+
+                <input
+                        type="password"
+                        id="contrasena"
+                        th:field="*{contrasena}"
+                        th:placeholder="${modoEdicion}
+                        ? 'Déjela vacía para conservar la contraseña actual'
+                        : 'Ingrese la contraseña'"
+                        minlength="12"
+                        maxlength="100"
+                        autocomplete="new-password"
+                        th:required="${!modoEdicion}">
+
+                <span
+                        class="ayuda"
+                        th:if="${!modoEdicion}">
+                    Debe contener como mínimo 12 caracteres.
+                </span>
+
+                <span
+                        class="ayuda"
+                        th:if="${modoEdicion}">
+                    Déjela vacía para conservar la contraseña actual.
+                    Escriba una nueva únicamente cuando desee cambiarla.
+                </span>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('contrasena')}"
+                        th:errors="*{contrasena}">
+                </span>
+            </div>
+
+            <!-- DPI -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('dpi')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="dpi">DPI</label>
+
+                <input
+                        type="text"
+                        id="dpi"
+                        th:field="*{dpi}"
+                        placeholder="13 dígitos"
+                        inputmode="numeric"
+                        maxlength="13"
+                        pattern="[0-9]{13}">
+
+                <span class="ayuda">
+                    Campo opcional. Si se ingresa, debe contener 13 números.
+                </span>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('dpi')}"
+                        th:errors="*{dpi}">
+                </span>
+            </div>
+
+            <!-- Teléfono -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('telefono')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="telefono">Teléfono</label>
+
+                <input
+                        type="text"
+                        id="telefono"
+                        th:field="*{telefono}"
+                        placeholder="8 dígitos"
+                        inputmode="numeric"
+                        maxlength="8"
+                        pattern="[0-9]{8}"
+                        autocomplete="tel">
+
+                <span class="ayuda">
+                    Campo opcional. Si se ingresa, debe contener 8 números.
+                </span>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('telefono')}"
+                        th:errors="*{telefono}">
+                </span>
+            </div>
+
+            <!-- NIT -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('nit')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="nit">NIT</label>
+
+                <input
+                        type="text"
+                        id="nit"
+                        th:field="*{nit}"
+                        placeholder="Ingrese el NIT"
+                        minlength="8"
+                        maxlength="9"
+                        pattern="[a-zA-Z0-9]{8,9}">
+
+                <span class="ayuda">
+                    Campo opcional. Solo se permiten letras y números.
+                </span>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('nit')}"
+                        th:errors="*{nit}">
+                </span>
+            </div>
+
+            <!-- Número de seguro -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('numeroSeguro')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="numeroSeguro">
+                    Número de seguro
+                </label>
+
+                <input
+                        type="text"
+                        id="numeroSeguro"
+                        th:field="*{numeroSeguro}"
+                        placeholder="Ingrese el número de seguro"
+                        inputmode="numeric"
+                        minlength="5"
+                        maxlength="50"
+                        pattern="[0-9]{5,50}">
+
+                <span class="ayuda">
+                    Campo opcional. Solo se permiten números.
+                </span>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('numeroSeguro')}"
+                        th:errors="*{numeroSeguro}">
+                </span>
+            </div>
+
+            <!-- Rol -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('rol')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="rol">
+                    Rol
+                    <span class="obligatorio">*</span>
+                </label>
+
+                <select
+                        id="rol"
+                        th:field="*{rol.idRol}"
+                        required>
+
+                    <option value="">
+                        Seleccione un rol
+                    </option>
+
+                    <option
+                            th:each="rolItem : ${roles}"
+                            th:value="${rolItem.idRol}"
+                            th:text="${rolItem.nombreRol}">
+                    </option>
+                </select>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('rol')}"
+                        th:errors="*{rol}">
+                </span>
+            </div>
+
+            <!-- Sucursal -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('sucursal')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="sucursal">
+                    Sucursal
+                    <span class="obligatorio">*</span>
+                </label>
+
+                <select
+                        id="sucursal"
+                        th:field="*{sucursal.idSucursal}"
+                        required>
+
+                    <option value="">
+                        Seleccione una sucursal
+                    </option>
+
+                    <option
+                            th:each="sucursalItem : ${sucursales}"
+                            th:value="${sucursalItem.idSucursal}"
+                            th:text="${sucursalItem.nombreSucursal}">
+                    </option>
+                </select>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('sucursal')}"
+                        th:errors="*{sucursal}">
+                </span>
+            </div>
+
+            <!-- Especialidad -->
+            <div
+                    id="contenedorEspecialidad"
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('especialidad')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="especialidad">
+                    Especialidad
+
+                    <span
+                            id="marcaEspecialidadObligatoria"
+                            class="obligatorio"
+                            hidden>
+                        *
+                    </span>
+                </label>
+
+                <select
+                        id="especialidad"
+                        th:field="*{especialidad.idEspecialidad}">
+
+                    <option value="">
+                        Sin especialidad
+                    </option>
+
+                    <option
+                            th:each="especialidadItem : ${especialidades}"
+                            th:value="${especialidadItem.idEspecialidad}"
+                            th:text="${especialidadItem.nombreEspecialidad}">
+                    </option>
+                </select>
+
+                <span
+                        id="ayudaEspecialidad"
+                        class="ayuda">
+                    La especialidad será obligatoria cuando seleccione el rol Médico.
+                </span>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('especialidad')}"
+                        th:errors="*{especialidad}">
+                </span>
+            </div>
+
+            <!-- Estado -->
+            <div
+                    class="campo"
+                    th:classappend="${#fields.hasErrors('estado')}
+                    ? ' campo-con-error' : ''">
+
+                <label for="estado">
+                    Estado
+                    <span class="obligatorio">*</span>
+                </label>
+
+                <select
+                        id="estado"
+                        th:field="*{estado}"
+                        th:required="${!modoEdicion}"
+                        th:disabled="${modoEdicion}">
+
+                    <option value="">
+                        Seleccione un estado
+                    </option>
+
+                    <option th:value="true">
+                        Activo
+                    </option>
+
+                    <option th:value="false">
+                        Inactivo
+                    </option>
+                </select>
+
+                <span
+                        class="ayuda"
+                        th:if="${modoEdicion}">
+                    El estado solamente se modifica desde el listado de usuarios.
+                </span>
+
+                <span
+                        class="mensaje-error"
+                        th:if="${#fields.hasErrors('estado')}"
+                        th:errors="*{estado}">
+                </span>
+            </div>
+
+        </div>
+
+        <div class="acciones">
+
+            <button
+                    type="submit"
+                    id="botonGuardar"
+                    class="boton boton-guardar">
+
+                <span th:text="${modoEdicion}
+                        ? 'Actualizar usuario'
+                        : 'Guardar usuario'">
+                    Guardar
+                </span>
+            </button>
+
+            <a
+                    th:href="@{/usuarios}"
+                    class="boton boton-cancelar">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const formulario =
+            document.getElementById("formularioUsuario");
+
+        const botonGuardar =
+            document.getElementById("botonGuardar");
+
+        const nombreCompleto =
+            document.getElementById("nombreCompleto");
+
+        const correoElectronico =
+            document.getElementById("correoElectronico");
+
+        const nombreUsuario =
+            document.getElementById("nombreUsuario");
+
+        const dpi =
+            document.getElementById("dpi");
+
+        const telefono =
+            document.getElementById("telefono");
+
+        const nit =
+            document.getElementById("nit");
+
+        const numeroSeguro =
+            document.getElementById("numeroSeguro");
+
+        const rol =
+            document.getElementById("rol");
+
+        const especialidad =
+            document.getElementById("especialidad");
+
+        const contenedorEspecialidad =
+            document.getElementById("contenedorEspecialidad");
+
+        const marcaEspecialidadObligatoria =
+            document.getElementById(
+                "marcaEspecialidadObligatoria"
+            );
+
+        const ayudaEspecialidad =
+            document.getElementById(
+                "ayudaEspecialidad"
+            );
+
+        /**
+         * Elimina tildes y convierte un texto a minúsculas.
+         *
+         * Esto permite reconocer tanto:
+         * Médico
+         * Medico
+         */
+        function normalizarTexto(texto) {
+
+            return (texto || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+                .toLowerCase();
+        }
+
+        /**
+         * Comprueba si el rol seleccionado es Médico.
+         */
+        function rolSeleccionadoEsMedico() {
+
+            if (!rol || rol.selectedIndex < 0) {
+                return false;
+            }
+
+            const opcionSeleccionada =
+                rol.options[rol.selectedIndex];
+
+            const nombreRol =
+                normalizarTexto(
+                    opcionSeleccionada
+                        ? opcionSeleccionada.text
+                        : ""
+                );
+
+            return nombreRol === "medico";
+        }
+
+        /**
+         * Activa la especialidad únicamente para médicos.
+         */
+        function actualizarCampoEspecialidad() {
+
+            const esMedico =
+                rolSeleccionadoEsMedico();
+
+            especialidad.disabled =
+                !esMedico;
+
+            especialidad.required =
+                esMedico;
+
+            marcaEspecialidadObligatoria.hidden =
+                !esMedico;
+
+            contenedorEspecialidad.classList.toggle(
+                "campo-deshabilitado",
+                !esMedico
+            );
+
+            if (esMedico) {
+
+                ayudaEspecialidad.textContent =
+                    "Debe seleccionar la especialidad del médico.";
+
+            } else {
+
+                especialidad.value = "";
+
+                ayudaEspecialidad.textContent =
+                    "Este campo solamente se utiliza para usuarios con rol Médico.";
+            }
+        }
+
+        /**
+         * Nombre completo:
+         * permite letras, espacios, tildes, ñ,
+         * apóstrofes y guiones.
+         */
+        nombreCompleto.addEventListener(
+            "input",
+            function () {
+
+                this.value = this.value
+                    .replace(/[^\p{L}\s'-]/gu, "")
+                    .replace(/\s{2,}/g, " ")
+                    .replace(/^[\s'-]+/g, "");
+            }
+        );
+
+        /**
+         * Nombre de usuario:
+         * únicamente permite letras y números.
+         */
+        nombreUsuario.addEventListener(
+            "input",
+            function () {
+
+                this.value = this.value
+                    .replace(/[^a-zA-Z0-9]/g, "")
+                    .slice(0, 9);
+            }
+        );
+
+        /**
+         * DPI:
+         * únicamente permite números.
+         */
+        dpi.addEventListener(
+            "input",
+            function () {
+
+                this.value = this.value
+                    .replace(/\D/g, "")
+                    .slice(0, 13);
+            }
+        );
+
+        /**
+         * Teléfono:
+         * únicamente permite números.
+         */
+        telefono.addEventListener(
+            "input",
+            function () {
+
+                this.value = this.value
+                    .replace(/\D/g, "")
+                    .slice(0, 8);
+            }
+        );
+
+        /**
+         * NIT:
+         * únicamente permite letras y números.
+         */
+        nit.addEventListener(
+            "input",
+            function () {
+
+                this.value = this.value
+                    .replace(/[^a-zA-Z0-9]/g, "")
+                    .slice(0, 9)
+                    .toUpperCase();
+            }
+        );
+
+        /**
+         * Número de seguro:
+         * únicamente permite números.
+         */
+        numeroSeguro.addEventListener(
+            "input",
+            function () {
+
+                this.value = this.value
+                    .replace(/\D/g, "")
+                    .slice(0, 50);
+            }
+        );
+
+        /**
+         * Convierte el correo electrónico a minúsculas.
+         */
+        correoElectronico.addEventListener(
+            "blur",
+            function () {
+
+                this.value =
+                    this.value
+                        .trim()
+                        .toLowerCase();
+            }
+        );
+
+        /**
+         * Elimina espacios innecesarios del nombre.
+         */
+        nombreCompleto.addEventListener(
+            "blur",
+            function () {
+
+                this.value =
+                    this.value
+                        .trim()
+                        .replace(/\s{2,}/g, " ");
+            }
+        );
+
+        /**
+         * Cambia la configuración de especialidad
+         * cuando se selecciona otro rol.
+         */
+        rol.addEventListener(
+            "change",
+            actualizarCampoEspecialidad
+        );
+
+        /**
+         * Evita el doble envío del formulario.
+         */
+        formulario.addEventListener(
+            "submit",
+            function () {
+
+                actualizarCampoEspecialidad();
+
+                if (!formulario.checkValidity()) {
+
+                    formulario.reportValidity();
+                    return;
+                }
+
+                botonGuardar.disabled = true;
+                botonGuardar.textContent =
+                    "Procesando...";
+            }
+        );
+
+        /**
+         * Configura la especialidad al abrir la pantalla.
+         */
+        actualizarCampoEspecialidad();
+    });
+</script>
+
+</body>
+</html>

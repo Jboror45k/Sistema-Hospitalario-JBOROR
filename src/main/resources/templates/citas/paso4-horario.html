@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Agendar cita - Fecha y horario</title>
+
+    <!-- Estilos principales del portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f4f8fa;
+            color: #17324d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .contenedor-agendamiento {
+            width: min(1000px, 92%);
+            margin: 0 auto;
+            padding: 55px 0 70px;
+        }
+
+        .encabezado-agendamiento {
+            margin-bottom: 35px;
+            text-align: center;
+        }
+
+        .etiqueta-agendamiento {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 7px 15px;
+            border-radius: 30px;
+            background-color: #e2f2f6;
+            color: #16758c;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .encabezado-agendamiento h1 {
+            margin: 0 0 12px;
+            color: #17324d;
+            font-size: clamp(28px, 4vw, 40px);
+        }
+
+        .encabezado-agendamiento p {
+            margin: 0;
+            color: #607487;
+            font-size: 17px;
+        }
+
+        .contenedor-progreso {
+            margin-bottom: 28px;
+            padding: 22px 25px;
+            border: 1px solid #d9e5eb;
+            border-radius: 16px;
+            background-color: white;
+            box-shadow: 0 8px 25px rgba(23, 50, 77, 0.08);
+        }
+
+        .informacion-progreso {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .paso-actual {
+            color: #16758c;
+            font-weight: 700;
+        }
+
+        .nombre-paso {
+            color: #607487;
+        }
+
+        .barra-progreso {
+            width: 100%;
+            height: 12px;
+            overflow: hidden;
+            border-radius: 30px;
+            background-color: #e6eef2;
+        }
+
+        .avance-progreso {
+            width: 80%;
+            height: 100%;
+            border-radius: 30px;
+            background: linear-gradient(
+                    90deg,
+                    #16758c,
+                    #2fa7ba
+            );
+        }
+
+        .resumen-seleccion {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .dato-seleccion {
+            padding: 16px 18px;
+            border-left: 4px solid #16758c;
+            border-radius: 9px;
+            background-color: #eaf5f7;
+        }
+
+        .dato-seleccion span {
+            display: block;
+            margin-bottom: 5px;
+            color: #607487;
+            font-size: 13px;
+        }
+
+        .dato-seleccion strong {
+            color: #17324d;
+        }
+
+        .tarjeta-formulario {
+            overflow: hidden;
+            border: 1px solid #d9e5eb;
+            border-radius: 20px;
+            background-color: white;
+            box-shadow: 0 12px 35px rgba(23, 50, 77, 0.11);
+        }
+
+        .encabezado-formulario {
+            padding: 26px 32px;
+            background: linear-gradient(
+                    135deg,
+                    #17324d,
+                    #245879
+            );
+            color: white;
+        }
+
+        .encabezado-formulario h2 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .encabezado-formulario p {
+            margin: 0;
+            color: #dceaf1;
+            line-height: 1.6;
+        }
+
+        .contenido-formulario {
+            padding: 35px 32px;
+        }
+
+        .mensaje-advertencia,
+        .mensaje-error,
+        .mensaje-informacion {
+            margin-bottom: 25px;
+            padding: 15px 17px;
+            border-radius: 10px;
+            line-height: 1.5;
+        }
+
+        .mensaje-advertencia {
+            border: 1px solid #f0d58a;
+            background-color: #fff8df;
+            color: #765b12;
+        }
+
+        .mensaje-error {
+            border: 1px solid #e5a29b;
+            background-color: #fff0ee;
+            color: #9b2f25;
+        }
+
+        .mensaje-informacion {
+            border: 1px solid #b9dfe7;
+            background-color: #edf9fb;
+            color: #17697c;
+        }
+
+
+        /* =====================================================
+           CALENDARIO
+           ===================================================== */
+
+        .seccion-calendario {
+            margin-bottom: 32px;
+        }
+
+        .titulo-calendario {
+            margin: 0 0 8px;
+            color: #17324d;
+            font-size: 20px;
+        }
+
+        .descripcion-calendario {
+            margin: 0 0 20px;
+            color: #607487;
+            line-height: 1.5;
+        }
+
+        .calendario {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 22px;
+            border: 1px solid #d9e5eb;
+            border-radius: 18px;
+            background-color: #ffffff;
+            box-shadow: 0 8px 25px rgba(23, 50, 77, 0.08);
+        }
+
+        .calendario-encabezado {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .calendario-mes {
+            margin: 0;
+            color: #17324d;
+            font-size: 20px;
+            text-transform: capitalize;
+        }
+
+        .boton-mes {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border: 1px solid #cbd9df;
+            border-radius: 10px;
+            background-color: white;
+            color: #17324d;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition:
+                    background-color 0.2s,
+                    border-color 0.2s;
+        }
+
+        .boton-mes:hover:not(:disabled) {
+            border-color: #16758c;
+            background-color: #eaf7f9;
+        }
+
+        .boton-mes:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .dias-semana {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 7px;
+            margin-bottom: 8px;
+        }
+
+        .dia-semana {
+            padding: 8px 4px;
+            color: #607487;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .dia-semana.domingo {
+            color: #b45b54;
+        }
+
+        .dias-calendario {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 7px;
+        }
+
+        .espacio-vacio {
+            min-height: 52px;
+        }
+
+        .dia-calendario {
+            min-height: 52px;
+            border: 1px solid #d9e5eb;
+            border-radius: 11px;
+            background-color: white;
+            color: #17324d;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition:
+                    transform 0.15s,
+                    border-color 0.15s,
+                    background-color 0.15s,
+                    box-shadow 0.15s;
+        }
+
+        .dia-calendario:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #2fa7ba;
+            background-color: #eef9fb;
+            box-shadow: 0 5px 12px rgba(23, 50, 77, 0.10);
+        }
+
+        .dia-calendario.hoy {
+            border-color: #2fa7ba;
+        }
+
+        .dia-calendario.seleccionado {
+            border-color: #16758c;
+            background-color: #16758c;
+            color: white;
+            box-shadow: 0 0 0 3px rgba(22, 117, 140, 0.14);
+        }
+
+        .dia-calendario:disabled {
+            border-color: #edf1f3;
+            background-color: #f2f4f5;
+            color: #a8b4ba;
+            cursor: not-allowed;
+        }
+
+        .dia-calendario.domingo {
+            background-color: #faf1f0;
+            color: #b78883;
+        }
+
+        .dia-calendario.domingo:disabled {
+            background-color: #faf1f0;
+        }
+
+        .leyenda-calendario {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e9ed;
+            color: #607487;
+            font-size: 13px;
+        }
+
+        .elemento-leyenda {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .indicador-leyenda {
+            width: 13px;
+            height: 13px;
+            border-radius: 4px;
+        }
+
+        .indicador-disponible {
+            border: 1px solid #2fa7ba;
+            background-color: white;
+        }
+
+        .indicador-seleccionado {
+            background-color: #16758c;
+        }
+
+        .indicador-bloqueado {
+            background-color: #e5eaed;
+        }
+
+        .indicador-domingo {
+            background-color: #f3d9d6;
+        }
+
+        .fecha-seleccionada {
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-left: 4px solid #16758c;
+            border-radius: 9px;
+            background-color: #eaf5f7;
+            color: #17324d;
+        }
+
+        .fecha-seleccionada span {
+            display: block;
+            margin-bottom: 4px;
+            color: #607487;
+            font-size: 13px;
+        }
+
+        .fecha-seleccionada strong {
+            font-size: 17px;
+        }
+
+
+        /* =====================================================
+           HORARIOS
+           ===================================================== */
+
+        .titulo-horarios {
+            margin: 0 0 8px;
+            font-size: 20px;
+        }
+
+        .descripcion-horarios {
+            margin: 0 0 24px;
+            color: #607487;
+            line-height: 1.5;
+        }
+
+        .lista-horarios {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .tarjeta-horario {
+            position: relative;
+            display: block;
+            padding: 20px;
+            border: 2px solid #d5e1e7;
+            border-radius: 14px;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition:
+                    border-color 0.2s,
+                    transform 0.2s,
+                    box-shadow 0.2s,
+                    background-color 0.2s;
+        }
+
+        .tarjeta-horario:hover {
+            transform: translateY(-2px);
+            border-color: #2fa7ba;
+            box-shadow: 0 9px 22px rgba(23, 50, 77, 0.10);
+        }
+
+        .tarjeta-horario:has(input:checked) {
+            border-color: #16758c;
+            background-color: #eaf7f9;
+            box-shadow: 0 0 0 4px rgba(22, 117, 140, 0.12);
+        }
+
+        .tarjeta-horario input {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 19px;
+            height: 19px;
+            accent-color: #16758c;
+        }
+
+        .fecha-horario {
+            display: block;
+            margin-bottom: 8px;
+            color: #17324d;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .hora-horario {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background-color: #dff2f5;
+            color: #12677b;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .medico-horario {
+            display: block;
+            color: #607487;
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           ACCIONES
+           ===================================================== */
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 10px;
+        }
+
+        .boton-anterior,
+        .boton-siguiente {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 145px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .boton-anterior {
+            border: 1px solid #9db0bc;
+            background-color: white;
+            color: #425d70;
+        }
+
+        .boton-anterior:hover {
+            background-color: #edf3f6;
+        }
+
+        .boton-siguiente {
+            border: none;
+            background-color: #16758c;
+            color: white;
+        }
+
+        .boton-siguiente:hover:not(:disabled) {
+            background-color: #105f72;
+        }
+
+        .boton-siguiente:disabled {
+            background-color: #9eafb8;
+            cursor: not-allowed;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (max-width: 800px) {
+
+            .resumen-seleccion {
+                grid-template-columns: 1fr;
+            }
+
+            .lista-horarios {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+
+            .menu-principal {
+                display: none;
+            }
+
+            .informacion-progreso {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .encabezado-formulario,
+            .contenido-formulario {
+                padding: 25px 20px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column-reverse;
+            }
+
+            .boton-anterior,
+            .boton-siguiente {
+                width: 100%;
+            }
+
+            .calendario {
+                padding: 15px;
+            }
+
+            .dias-calendario,
+            .dias-semana {
+                gap: 4px;
+            }
+
+            .dia-calendario,
+            .espacio-vacio {
+                min-height: 45px;
+            }
+
+            .dia-calendario {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 450px) {
+
+            .dia-semana {
+                font-size: 11px;
+            }
+
+            .dia-calendario,
+            .espacio-vacio {
+                min-height: 40px;
+            }
+
+            .calendario-mes {
+                font-size: 17px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <nav class="menu-principal"
+             aria-label="Navegación del agendamiento">
+
+            <a th:href="@{/}">
+                Inicio
+            </a>
+
+            <a th:href="@{/citas/agendar}">
+                Agendar cita
+            </a>
+
+        </nav>
+
+        <a class="boton-cita"
+           th:href="@{/}">
+            Volver al portal
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+     ===================================================== -->
+
+<main class="contenedor-agendamiento">
+
+    <section class="encabezado-agendamiento">
+
+        <span class="etiqueta-agendamiento">
+            Agendamiento de citas
+        </span>
+
+        <h1>
+            Agendar una cita médica
+        </h1>
+
+        <p>
+            Seleccione la fecha y el horario disponibles.
+        </p>
+
+    </section>
+
+
+    <!-- =================================================
+         PROGRESO
+         ================================================= -->
+
+    <section class="contenedor-progreso">
+
+        <div class="informacion-progreso">
+
+            <span class="paso-actual">
+                Paso 4 de 5
+            </span>
+
+            <span class="nombre-paso">
+                Selección de fecha y horario
+            </span>
+
+        </div>
+
+        <div class="barra-progreso"
+             role="progressbar"
+             aria-label="Progreso del agendamiento"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="80">
+
+            <div class="avance-progreso"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         SELECCIONES ANTERIORES
+         ================================================= -->
+
+    <section class="resumen-seleccion">
+
+        <div class="dato-seleccion">
+
+            <span>
+                Sucursal
+            </span>
+
+            <strong th:text="${sucursalSeleccionada.nombreSucursal}">
+                Nombre de sucursal
+            </strong>
+
+        </div>
+
+        <div class="dato-seleccion">
+
+            <span>
+                Especialidad
+            </span>
+
+            <strong th:text="${especialidadSeleccionada.nombreEspecialidad}">
+                Nombre de especialidad
+            </strong>
+
+        </div>
+
+        <div class="dato-seleccion">
+
+            <span>
+                Médico
+            </span>
+
+            <strong th:text="${medicoSeleccionado.nombreCompleto}">
+                Nombre del médico
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         FORMULARIO
+         ================================================= -->
+
+    <section class="tarjeta-formulario">
+
+        <div class="encabezado-formulario">
+
+            <h2>
+                Fecha y horario disponibles
+            </h2>
+
+            <p>
+                Seleccione primero una fecha en el calendario.
+                Después podrá elegir uno de los horarios disponibles.
+            </p>
+
+        </div>
+
+
+        <div class="contenido-formulario">
+
+
+            <!-- =================================================
+                 MENSAJES
+                 ================================================= -->
+
+            <div class="mensaje-error"
+                 th:if="${error != null}"
+                 th:text="${error}">
+
+                Mensaje de error
+
+            </div>
+
+
+            <!-- =================================================
+                 CALENDARIO
+                 ================================================= -->
+
+            <section class="seccion-calendario">
+
+                <h3 class="titulo-calendario">
+                    Seleccione una fecha
+                </h3>
+
+                <p class="descripcion-calendario">
+                    Los domingos no hay atención.
+                    Las fechas anteriores al día actual no pueden seleccionarse.
+                </p>
+
+
+                <!--
+                    Los atributos data se utilizan desde JavaScript.
+
+                    fechaMinima:
+                    Fecha mínima permitida por CU-03.
+
+                    fechaSeleccionada:
+                    Fecha escogida actualmente por el paciente.
+                -->
+
+                <div id="calendario"
+                     class="calendario"
+                     th:attr="
+                        data-fecha-minima=${fechaMinima},
+                        data-fecha-seleccionada=${fechaSeleccionada}
+                     ">
+
+                    <div class="calendario-encabezado">
+
+                        <button type="button"
+                                id="mesAnterior"
+                                class="boton-mes"
+                                aria-label="Mes anterior">
+
+                            ‹
+
+                        </button>
+
+
+                        <h4 id="tituloMes"
+                            class="calendario-mes">
+
+                            Mes
+
+                        </h4>
+
+
+                        <button type="button"
+                                id="mesSiguiente"
+                                class="boton-mes"
+                                aria-label="Mes siguiente">
+
+                            ›
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="dias-semana">
+
+                        <div class="dia-semana">
+                            Lun
+                        </div>
+
+                        <div class="dia-semana">
+                            Mar
+                        </div>
+
+                        <div class="dia-semana">
+                            Mié
+                        </div>
+
+                        <div class="dia-semana">
+                            Jue
+                        </div>
+
+                        <div class="dia-semana">
+                            Vie
+                        </div>
+
+                        <div class="dia-semana">
+                            Sáb
+                        </div>
+
+                        <div class="dia-semana domingo">
+                            Dom
+                        </div>
+
+                    </div>
+
+
+                    <div id="diasCalendario"
+                         class="dias-calendario">
+
+                    </div>
+
+
+                    <div class="leyenda-calendario">
+
+                        <span class="elemento-leyenda">
+
+                            <span class="
+                                indicador-leyenda
+                                indicador-disponible">
+                            </span>
+
+                            Disponible
+
+                        </span>
+
+
+                        <span class="elemento-leyenda">
+
+                            <span class="
+                                indicador-leyenda
+                                indicador-seleccionado">
+                            </span>
+
+                            Seleccionado
+
+                        </span>
+
+
+                        <span class="elemento-leyenda">
+
+                            <span class="
+                                indicador-leyenda
+                                indicador-bloqueado">
+                            </span>
+
+                            Fecha pasada
+
+                        </span>
+
+
+                        <span class="elemento-leyenda">
+
+                            <span class="
+                                indicador-leyenda
+                                indicador-domingo">
+                            </span>
+
+                            Domingo
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     FECHA ACTUALMENTE SELECCIONADA
+                     ================================================= -->
+
+                <div class="fecha-seleccionada"
+                     th:if="${fechaSeleccionada != null}">
+
+                    <span>
+                        Fecha seleccionada
+                    </span>
+
+                    <strong th:text="${fechaSeleccionada}">
+                        2026-10-06
+                    </strong>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 SIN FECHA SELECCIONADA
+                 ================================================= -->
+
+            <div class="mensaje-informacion"
+                 th:if="${fechaSeleccionada == null}">
+
+                Seleccione un día en el calendario para consultar
+                los horarios disponibles del médico.
+
+            </div>
+
+
+            <!-- =================================================
+                 FECHA SELECCIONADA PERO SIN HORARIOS
+                 ================================================= -->
+
+            <div class="mensaje-advertencia"
+                 th:if="${fechaSeleccionada != null
+                         and #lists.isEmpty(disponibilidades)}">
+
+                El médico no posee horarios disponibles
+                para la fecha seleccionada.
+
+            </div>
+
+
+            <!-- =================================================
+                 FORMULARIO DE HORARIOS
+                 ================================================= -->
+
+            <form th:action="@{/citas/paso4}"
+                  th:object="${agendarCitaDTO}"
+                  method="post">
+
+
+                <h3 class="titulo-horarios"
+                    th:if="${fechaSeleccionada != null
+                           and !#lists.isEmpty(disponibilidades)}">
+
+                    Seleccione un horario
+
+                </h3>
+
+
+                <p class="descripcion-horarios"
+                   th:if="${fechaSeleccionada != null
+                          and !#lists.isEmpty(disponibilidades)}">
+
+                    Solo se muestran horarios que continúan
+                    disponibles para el médico seleccionado.
+
+                </p>
+
+
+                <!-- =================================================
+                     LISTA DE HORARIOS
+                     ================================================= -->
+
+                <div class="lista-horarios"
+                     th:if="${fechaSeleccionada != null
+                            and !#lists.isEmpty(disponibilidades)}">
+
+
+                    <label class="tarjeta-horario"
+                           th:each="disponibilidad : ${disponibilidades}">
+
+
+                        <input type="radio"
+                               name="idDisponibilidad"
+                               th:value="${disponibilidad.idDisponibilidad}"
+                               th:checked="${
+                                    agendarCitaDTO.idDisponibilidad
+                                    == disponibilidad.idDisponibilidad
+                               }"
+                               required>
+
+
+                        <span class="fecha-horario"
+                              th:text="${disponibilidad.fecha}">
+
+                            2026-10-06
+
+                        </span>
+
+
+                        <span class="hora-horario">
+
+                            <span th:text="${disponibilidad.horaInicio}">
+                                08:00
+                            </span>
+
+                            -
+
+                            <span th:text="${disponibilidad.horaFin}">
+                                09:00
+                            </span>
+
+                        </span>
+
+
+                        <span class="medico-horario"
+                              th:text="${medicoSeleccionado.nombreCompleto}">
+
+                            Nombre del médico
+
+                        </span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- =================================================
+                     BOTONES
+                     ================================================= -->
+
+                <div class="acciones-formulario">
+
+                    <a class="boton-anterior"
+                       th:href="@{/citas/paso3}">
+
+                        ← Anterior
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="boton-siguiente"
+                            th:disabled="${
+                                fechaSeleccionada == null
+                                or #lists.isEmpty(disponibilidades)
+                            }">
+
+                        Siguiente →
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- =====================================================
+     JAVASCRIPT DEL CALENDARIO
+     ===================================================== -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            // =================================================
+            // ELEMENTOS
+            // =================================================
+
+            const calendario =
+                document.getElementById("calendario");
+
+            const contenedorDias =
+                document.getElementById("diasCalendario");
+
+            const tituloMes =
+                document.getElementById("tituloMes");
+
+            const botonAnterior =
+                document.getElementById("mesAnterior");
+
+            const botonSiguiente =
+                document.getElementById("mesSiguiente");
+
+
+            if (!calendario
+                || !contenedorDias
+                || !tituloMes
+                || !botonAnterior
+                || !botonSiguiente) {
+
+                return;
+            }
+
+
+            // =================================================
+            // FECHA MÍNIMA ENVIADA POR SPRING
+            // =================================================
+
+            const fechaMinimaTexto =
+                calendario.dataset.fechaMinima;
+
+
+            /*
+             * Si por alguna razón no llegara la fecha mínima,
+             * se utiliza la fecha actual del navegador.
+             */
+
+            const hoy =
+                fechaMinimaTexto
+                    ? convertirTextoAFecha(
+                        fechaMinimaTexto
+                    )
+                    : obtenerFechaActualSinHora();
+
+
+            // =================================================
+            // FECHA SELECCIONADA
+            // =================================================
+
+            const fechaSeleccionadaTexto =
+                calendario.dataset.fechaSeleccionada;
+
+
+            let fechaSeleccionada =
+                fechaSeleccionadaTexto
+                && fechaSeleccionadaTexto !== "null"
+                    ? convertirTextoAFecha(
+                        fechaSeleccionadaTexto
+                    )
+                    : null;
+
+
+            // =================================================
+            // MES QUE SE MOSTRARÁ
+            // =================================================
+
+            /*
+             * Si el paciente ya eligió una fecha,
+             * mostramos el mes de esa fecha.
+             *
+             * De lo contrario mostramos el mes actual.
+             */
+
+            let fechaVista =
+                fechaSeleccionada
+                    ? new Date(
+                        fechaSeleccionada.getFullYear(),
+                        fechaSeleccionada.getMonth(),
+                        1
+                    )
+                    : new Date(
+                        hoy.getFullYear(),
+                        hoy.getMonth(),
+                        1
+                    );
+
+
+            // =================================================
+            // NOMBRES DE MESES
+            // =================================================
+
+            const nombresMeses = [
+                "enero",
+                "febrero",
+                "marzo",
+                "abril",
+                "mayo",
+                "junio",
+                "julio",
+                "agosto",
+                "septiembre",
+                "octubre",
+                "noviembre",
+                "diciembre"
+            ];
+
+
+            // =================================================
+            // DIBUJAR CALENDARIO
+            // =================================================
+
+            function dibujarCalendario() {
+
+                contenedorDias.innerHTML = "";
+
+
+                const anio =
+                    fechaVista.getFullYear();
+
+                const mes =
+                    fechaVista.getMonth();
+
+
+                tituloMes.textContent =
+                    nombresMeses[mes]
+                    + " "
+                    + anio;
+
+
+                // =============================================
+                // CONTROL DEL BOTÓN MES ANTERIOR
+                // =============================================
+
+                const primerDiaMesActual =
+                    new Date(
+                        hoy.getFullYear(),
+                        hoy.getMonth(),
+                        1
+                    );
+
+
+                botonAnterior.disabled =
+                    fechaVista.getFullYear()
+                    === primerDiaMesActual.getFullYear()
+                    &&
+                    fechaVista.getMonth()
+                    === primerDiaMesActual.getMonth();
+
+
+                // =============================================
+                // PRIMER DÍA DEL MES
+                // =============================================
+
+                const primerDia =
+                    new Date(
+                        anio,
+                        mes,
+                        1
+                    );
+
+
+                /*
+                 * JavaScript:
+                 *
+                 * Domingo = 0
+                 * Lunes = 1
+                 * ...
+                 *
+                 * Nuestro calendario empieza lunes.
+                 */
+
+                let espaciosIniciales =
+                    primerDia.getDay() - 1;
+
+
+                if (espaciosIniciales < 0) {
+
+                    espaciosIniciales = 6;
+                }
+
+
+                for (
+                    let i = 0;
+                    i < espaciosIniciales;
+                    i++
+                ) {
+
+                    const espacio =
+                        document.createElement("div");
+
+                    espacio.className =
+                        "espacio-vacio";
+
+                    contenedorDias.appendChild(
+                        espacio
+                    );
+                }
+
+
+                // =============================================
+                // CANTIDAD DE DÍAS DEL MES
+                // =============================================
+
+                const cantidadDias =
+                    new Date(
+                        anio,
+                        mes + 1,
+                        0
+                    )
+                        .getDate();
+
+
+                // =============================================
+                // CREAR CADA DÍA
+                // =============================================
+
+                for (
+                    let dia = 1;
+                    dia <= cantidadDias;
+                    dia++
+                ) {
+
+                    const fecha =
+                        new Date(
+                            anio,
+                            mes,
+                            dia
+                        );
+
+
+                    const boton =
+                        document.createElement(
+                            "button"
+                        );
+
+
+                    boton.type =
+                        "button";
+
+                    boton.className =
+                        "dia-calendario";
+
+                    boton.textContent =
+                        dia;
+
+
+                    // =========================================
+                    // FECHA PASADA
+                    // =========================================
+
+                    const fechaPasada =
+                        compararFechas(
+                            fecha,
+                            hoy
+                        ) < 0;
+
+
+                    // =========================================
+                    // DOMINGO
+                    // =========================================
+
+                    const esDomingo =
+                        fecha.getDay() === 0;
+
+
+                    if (esDomingo) {
+
+                        boton.classList.add(
+                            "domingo"
+                        );
+                    }
+
+
+                    // =========================================
+                    // HOY
+                    // =========================================
+
+                    if (
+                        compararFechas(
+                            fecha,
+                            hoy
+                        ) === 0
+                    ) {
+
+                        boton.classList.add(
+                            "hoy"
+                        );
+                    }
+
+
+                    // =========================================
+                    // FECHA SELECCIONADA
+                    // =========================================
+
+                    if (
+                        fechaSeleccionada
+                        &&
+                        compararFechas(
+                            fecha,
+                            fechaSeleccionada
+                        ) === 0
+                    ) {
+
+                        boton.classList.add(
+                            "seleccionado"
+                        );
+                    }
+
+
+                    // =========================================
+                    // BLOQUEAR FECHAS NO PERMITIDAS
+                    // =========================================
+
+                    if (
+                        fechaPasada
+                        || esDomingo
+                    ) {
+
+                        boton.disabled =
+                            true;
+
+                    } else {
+
+                        boton.addEventListener(
+                            "click",
+                            function () {
+
+                                seleccionarFecha(
+                                    fecha
+                                );
+                            }
+                        );
+                    }
+
+
+                    contenedorDias.appendChild(
+                        boton
+                    );
+                }
+            }
+
+
+            // =================================================
+            // SELECCIONAR FECHA
+            // =================================================
+
+            function seleccionarFecha(
+                fecha
+            ) {
+
+                const fechaTexto =
+                    convertirFechaATexto(
+                        fecha
+                    );
+
+
+                /*
+                 * El GET vuelve al mismo paso 4.
+                 *
+                 * CitaController recibe:
+                 *
+                 * @RequestParam("fecha")
+                 *
+                 * y genera automáticamente los horarios
+                 * oficiales para ese día.
+                 */
+
+                window.location.href =
+                    "/citas/paso4?fecha="
+                    + encodeURIComponent(
+                        fechaTexto
+                    );
+            }
+
+
+            // =================================================
+            // MES ANTERIOR
+            // =================================================
+
+            botonAnterior.addEventListener(
+                "click",
+                function () {
+
+                    fechaVista =
+                        new Date(
+                            fechaVista.getFullYear(),
+                            fechaVista.getMonth() - 1,
+                            1
+                        );
+
+                    dibujarCalendario();
+                }
+            );
+
+
+            // =================================================
+            // MES SIGUIENTE
+            // =================================================
+
+            botonSiguiente.addEventListener(
+                "click",
+                function () {
+
+                    fechaVista =
+                        new Date(
+                            fechaVista.getFullYear(),
+                            fechaVista.getMonth() + 1,
+                            1
+                        );
+
+                    dibujarCalendario();
+                }
+            );
+
+
+            // =================================================
+            // CONVERTIR AAAA-MM-DD A DATE
+            // =================================================
+
+            function convertirTextoAFecha(
+                texto
+            ) {
+
+                const partes =
+                    texto.split("-");
+
+
+                return new Date(
+                    Number(partes[0]),
+                    Number(partes[1]) - 1,
+                    Number(partes[2])
+                );
+            }
+
+
+            // =================================================
+            // CONVERTIR DATE A AAAA-MM-DD
+            // =================================================
+
+            function convertirFechaATexto(
+                fecha
+            ) {
+
+                const anio =
+                    fecha.getFullYear();
+
+
+                const mes =
+                    String(
+                        fecha.getMonth() + 1
+                    )
+                        .padStart(
+                            2,
+                            "0"
+                        );
+
+
+                const dia =
+                    String(
+                        fecha.getDate()
+                    )
+                        .padStart(
+                            2,
+                            "0"
+                        );
+
+
+                return anio
+                    + "-"
+                    + mes
+                    + "-"
+                    + dia;
+            }
+
+
+            // =================================================
+            // FECHA ACTUAL SIN HORA
+            // =================================================
+
+            function obtenerFechaActualSinHora() {
+
+                const ahora =
+                    new Date();
+
+
+                return new Date(
+                    ahora.getFullYear(),
+                    ahora.getMonth(),
+                    ahora.getDate()
+                );
+            }
+
+
+            // =================================================
+            // COMPARAR DOS FECHAS
+            // =================================================
+
+            function compararFechas(
+                fechaUno,
+                fechaDos
+            ) {
+
+                const uno =
+                    new Date(
+                        fechaUno.getFullYear(),
+                        fechaUno.getMonth(),
+                        fechaUno.getDate()
+                    )
+                        .getTime();
+
+
+                const dos =
+                    new Date(
+                        fechaDos.getFullYear(),
+                        fechaDos.getMonth(),
+                        fechaDos.getDate()
+                    )
+                        .getTime();
+
+
+                if (uno < dos) {
+                    return -1;
+                }
+
+                if (uno > dos) {
+                    return 1;
+                }
+
+                return 0;
+            }
+
+
+            // =================================================
+            // MOSTRAR CALENDARIO
+            // =================================================
+
+            dibujarCalendario();
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>

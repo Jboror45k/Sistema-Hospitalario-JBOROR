@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Agendar cita - Seleccionar sucursal</title>
+
+    <!-- Mismos estilos utilizados por el portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <!-- Estilos específicos del asistente de citas -->
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f4f8fa;
+            color: #17324d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .contenedor-agendamiento {
+            width: min(900px, 92%);
+            margin: 0 auto;
+            padding: 55px 0 70px;
+        }
+
+        .encabezado-agendamiento {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .etiqueta-agendamiento {
+            display: inline-block;
+            padding: 7px 15px;
+            margin-bottom: 14px;
+            border-radius: 30px;
+            background-color: #e2f2f6;
+            color: #16758c;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .encabezado-agendamiento h1 {
+            margin: 0 0 12px;
+            color: #17324d;
+            font-size: clamp(28px, 4vw, 40px);
+        }
+
+        .encabezado-agendamiento p {
+            margin: 0;
+            color: #607487;
+            font-size: 17px;
+        }
+
+        .contenedor-progreso {
+            margin-bottom: 28px;
+            padding: 22px 25px;
+            border: 1px solid #d9e5eb;
+            border-radius: 16px;
+            background-color: white;
+            box-shadow: 0 8px 25px rgba(23, 50, 77, 0.08);
+        }
+
+        .informacion-progreso {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .paso-actual {
+            color: #16758c;
+            font-weight: 700;
+        }
+
+        .nombre-paso {
+            color: #607487;
+        }
+
+        .barra-progreso {
+            width: 100%;
+            height: 12px;
+            overflow: hidden;
+            border-radius: 30px;
+            background-color: #e6eef2;
+        }
+
+        .avance-progreso {
+            width: 20%;
+            height: 100%;
+            border-radius: 30px;
+            background: linear-gradient(
+                    90deg,
+                    #16758c,
+                    #2fa7ba
+            );
+        }
+
+        .tarjeta-formulario {
+            overflow: hidden;
+            border: 1px solid #d9e5eb;
+            border-radius: 20px;
+            background-color: white;
+            box-shadow: 0 12px 35px rgba(23, 50, 77, 0.11);
+        }
+
+        .encabezado-formulario {
+            padding: 26px 32px;
+            background: linear-gradient(
+                    135deg,
+                    #17324d,
+                    #245879
+            );
+            color: white;
+        }
+
+        .encabezado-formulario h2 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .encabezado-formulario p {
+            margin: 0;
+            color: #dceaf1;
+            line-height: 1.6;
+        }
+
+        .contenido-formulario {
+            padding: 35px 32px;
+        }
+
+        .grupo-campo {
+            margin-bottom: 30px;
+        }
+
+        .grupo-campo label {
+            display: block;
+            margin-bottom: 10px;
+            color: #17324d;
+            font-weight: 700;
+        }
+
+        .campo-obligatorio {
+            color: #c0392b;
+        }
+
+        .grupo-campo select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #b9cbd5;
+            border-radius: 10px;
+            background-color: white;
+            color: #17324d;
+            font-size: 16px;
+            outline: none;
+            transition:
+                    border-color 0.2s,
+                    box-shadow 0.2s;
+        }
+
+        .grupo-campo select:focus {
+            border-color: #16758c;
+            box-shadow: 0 0 0 4px rgba(22, 117, 140, 0.13);
+        }
+
+        .ayuda-campo {
+            display: block;
+            margin-top: 9px;
+            color: #718493;
+            font-size: 14px;
+        }
+
+        .mensaje-advertencia {
+            margin-bottom: 25px;
+            padding: 15px 17px;
+            border: 1px solid #f0d58a;
+            border-radius: 10px;
+            background-color: #fff8df;
+            color: #765b12;
+            line-height: 1.5;
+        }
+
+        .acciones-formulario {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 10px;
+        }
+
+        .boton-cancelar-cita,
+        .boton-siguiente {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 140px;
+            padding: 13px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition:
+                    transform 0.2s,
+                    box-shadow 0.2s,
+                    background-color 0.2s;
+        }
+
+        .boton-cancelar-cita {
+            border: 1px solid #9db0bc;
+            background-color: white;
+            color: #425d70;
+        }
+
+        .boton-cancelar-cita:hover {
+            background-color: #edf3f6;
+        }
+
+        .boton-siguiente {
+            border: none;
+            background-color: #16758c;
+            color: white;
+        }
+
+        .boton-siguiente:hover {
+            transform: translateY(-1px);
+            background-color: #105f72;
+            box-shadow: 0 7px 18px rgba(22, 117, 140, 0.25);
+        }
+
+        .boton-siguiente:disabled {
+            transform: none;
+            background-color: #9eafb8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .nota-agendamiento {
+            margin-top: 24px;
+            color: #718493;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        @media (max-width: 700px) {
+            .barra-navegacion {
+                gap: 15px;
+            }
+
+            .menu-principal {
+                display: none;
+            }
+
+            .contenedor-agendamiento {
+                padding-top: 35px;
+            }
+
+            .informacion-progreso {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .encabezado-formulario,
+            .contenido-formulario {
+                padding: 25px 20px;
+            }
+
+            .acciones-formulario {
+                flex-direction: column-reverse;
+            }
+
+            .boton-cancelar-cita,
+            .boton-siguiente {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+                <span>Sistema Hospitalario</span>
+                <strong>Jboror</strong>
+            </div>
+
+        </a>
+
+        <nav class="menu-principal"
+             aria-label="Navegación del agendamiento">
+
+            <a th:href="@{/}">
+                Inicio
+            </a>
+
+            <a href="#formularioSucursal">
+                Agendar cita
+            </a>
+
+        </nav>
+
+        <a class="boton-cita"
+           th:href="@{/}">
+            Volver al portal
+        </a>
+
+    </div>
+
+</header>
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+     ===================================================== -->
+<main class="contenedor-agendamiento">
+
+    <section class="encabezado-agendamiento">
+
+        <span class="etiqueta-agendamiento">
+            Agendamiento de citas
+        </span>
+
+        <h1>
+            Agendar una cita médica
+        </h1>
+
+        <p>
+            Complete los cinco pasos para reservar su cita.
+        </p>
+
+    </section>
+
+    <!-- Indicador de progreso -->
+    <section class="contenedor-progreso">
+
+        <div class="informacion-progreso">
+
+            <span class="paso-actual">
+                Paso 1 de 5
+            </span>
+
+            <span class="nombre-paso">
+                Selección de sucursal
+            </span>
+
+        </div>
+
+        <div class="barra-progreso"
+             role="progressbar"
+             aria-label="Progreso del agendamiento"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="20">
+
+            <div class="avance-progreso"></div>
+
+        </div>
+
+    </section>
+
+    <!-- Formulario -->
+    <section class="tarjeta-formulario"
+             id="formularioSucursal">
+
+        <div class="encabezado-formulario">
+
+            <h2>
+                Seleccione una sucursal
+            </h2>
+
+            <p>
+                Elija la sede hospitalaria donde desea
+                recibir atención médica.
+            </p>
+
+        </div>
+
+        <div class="contenido-formulario">
+
+            <!-- Se muestra cuando no existen sucursales -->
+            <div class="mensaje-advertencia"
+                 th:if="${#lists.isEmpty(sucursales)}">
+
+                No existen sucursales activas disponibles
+                en este momento.
+
+            </div>
+
+            <form th:action="@{/citas/paso1}"
+                  th:object="${agendarCitaDTO}"
+                  method="post">
+
+                <div class="grupo-campo">
+
+                    <label for="idSucursal">
+
+                        Sucursal
+
+                        <span class="campo-obligatorio">
+                            *
+                        </span>
+
+                    </label>
+
+                    <select id="idSucursal"
+                            th:field="*{idSucursal}"
+                            required>
+
+                        <option value="">
+                            Seleccione una sucursal
+                        </option>
+
+                        <option th:each="sucursal : ${sucursales}"
+                                th:value="${sucursal.idSucursal}"
+                                th:text="${sucursal.nombreSucursal}">
+
+                            Nombre de la sucursal
+
+                        </option>
+
+                    </select>
+
+                    <span class="ayuda-campo">
+                        Solo se muestran las sucursales activas
+                        registradas en el sistema.
+                    </span>
+
+                </div>
+
+                <div class="acciones-formulario">
+
+                    <a class="boton-cancelar-cita"
+                       th:href="@{/}">
+
+                        Cancelar
+
+                    </a>
+
+                    <button type="submit"
+                            class="boton-siguiente"
+                            th:disabled="${#lists.isEmpty(sucursales)}">
+
+                        Siguiente →
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <p class="nota-agendamiento">
+
+        Su selección se conservará mientras completa
+        el proceso de agendamiento.
+
+    </p>
+
+</main>
+
+</body>
+</html>

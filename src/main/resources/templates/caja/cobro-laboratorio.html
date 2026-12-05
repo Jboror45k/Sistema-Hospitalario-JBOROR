@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Cobro de Laboratorio | Sistema Hospitalario Jboror</title>
+
+    <!-- Bootstrap -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Identidad visual del portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+        :root {
+            --caja-azul: #17324d;
+            --caja-turquesa: #1496a8;
+            --caja-turquesa-hover: #0f7f90;
+            --caja-fondo: #f4f8fa;
+            --caja-borde: #dce7ec;
+            --caja-texto-suave: #687d8e;
+            --caja-blanco: #ffffff;
+            --caja-verde: #198754;
+            --caja-rojo: #b02a37;
+        }
+
+        body {
+            background: var(--caja-fondo);
+            color: var(--caja-azul);
+        }
+
+        /* =====================================================
+           ENCABEZADO TIPO PORTAL
+           ===================================================== */
+
+        .encabezado-caja {
+            background: #ffffff;
+            border-bottom: 1px solid #e0e8ec;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .barra-caja {
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+            min-height: 86px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .marca-caja {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .logo-caja {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #ffffff;
+            background: var(--caja-turquesa);
+
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .nombre-sistema-caja span {
+            display: block;
+            color: var(--caja-azul);
+            font-size: 12px;
+            line-height: 1;
+        }
+
+        .nombre-sistema-caja strong {
+            display: block;
+            color: var(--caja-turquesa);
+            font-size: 22px;
+            line-height: 1.1;
+            margin-top: 3px;
+        }
+
+        .menu-caja {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-left: auto;
+        }
+
+        .menu-caja a {
+            color: var(--caja-azul);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .menu-caja a:hover,
+        .menu-caja a.activo {
+            color: var(--caja-turquesa);
+        }
+
+        .acciones-cajero {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .datos-cajero {
+            text-align: right;
+            color: var(--caja-azul);
+            font-size: 12px;
+            line-height: 1.25;
+        }
+
+        .datos-cajero strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .btn-salir-caja {
+            padding: 11px 17px;
+            border: 1px solid var(--caja-azul);
+            border-radius: 9px;
+
+            color: var(--caja-azul);
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-salir-caja:hover {
+            color: #ffffff;
+            background: var(--caja-azul);
+        }
+
+        /* =====================================================
+           CONTENIDO
+           ===================================================== */
+
+        .caja-main {
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 34px 0 55px;
+        }
+
+        /* =====================================================
+           HERO
+           ===================================================== */
+
+        .hero-caja {
+            position: relative;
+            overflow: hidden;
+
+            min-height: 260px;
+            padding: 45px 48px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+
+            background:
+                    linear-gradient(
+                            135deg,
+                            #ffffff 0%,
+                            #f4fbfc 100%
+                    );
+
+            border: 1px solid var(--caja-borde);
+            border-radius: 22px;
+            box-shadow: 0 10px 30px rgba(23, 50, 77, .06);
+        }
+
+        .hero-contenido {
+            max-width: 670px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-etiqueta {
+            display: inline-block;
+            margin-bottom: 12px;
+
+            color: var(--caja-turquesa);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .hero-caja h1 {
+            margin: 0 0 12px;
+
+            color: var(--caja-azul);
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 850;
+            line-height: 1.08;
+        }
+
+        .hero-caja p {
+            margin: 0;
+            max-width: 620px;
+
+            color: var(--caja-texto-suave);
+            font-size: 17px;
+            line-height: 1.65;
+        }
+
+        .hero-acciones {
+            margin-top: 25px;
+
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-portal-principal,
+        .btn-portal-secundario {
+            min-height: 46px;
+            padding: 11px 19px;
+            border-radius: 10px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            font-size: 14px;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .btn-portal-principal {
+            border: 1px solid var(--caja-turquesa);
+            color: #ffffff;
+            background: var(--caja-turquesa);
+        }
+
+        .btn-portal-principal:hover {
+            color: #ffffff;
+            background: var(--caja-turquesa-hover);
+        }
+
+        .btn-portal-secundario {
+            border: 1px solid var(--caja-azul);
+            color: var(--caja-azul);
+            background: #ffffff;
+        }
+
+        .btn-portal-secundario:hover {
+            color: #ffffff;
+            background: var(--caja-azul);
+        }
+
+        .hero-decoracion {
+            width: 220px;
+            height: 220px;
+            flex: 0 0 220px;
+
+            border-radius: 50%;
+            background:
+                    linear-gradient(
+                            135deg,
+                            rgba(20, 150, 168, .14),
+                            rgba(23, 50, 77, .06)
+                    );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            position: relative;
+        }
+
+        .hero-decoracion i {
+            color: var(--caja-turquesa);
+            font-size: 84px;
+        }
+
+        .hero-decoracion::before,
+        .hero-decoracion::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(20, 150, 168, .18);
+        }
+
+        .hero-decoracion::before {
+            inset: -25px;
+        }
+
+        .hero-decoracion::after {
+            inset: -50px;
+        }
+
+        /* =====================================================
+           SECCIONES
+           ===================================================== */
+
+        .seccion-caja {
+            margin-top: 34px;
+        }
+
+        .encabezado-seccion-caja {
+            margin-bottom: 20px;
+        }
+
+        .encabezado-seccion-caja span {
+            color: var(--caja-turquesa);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.15px;
+            text-transform: uppercase;
+        }
+
+        .encabezado-seccion-caja h2 {
+            margin: 5px 0 5px;
+
+            color: var(--caja-azul);
+            font-size: 27px;
+            font-weight: 850;
+        }
+
+        .encabezado-seccion-caja p {
+            margin: 0;
+            color: var(--caja-texto-suave);
+        }
+
+        .tarjeta-caja {
+            background: #ffffff;
+            border: 1px solid var(--caja-borde);
+            border-radius: 18px;
+            box-shadow: 0 7px 22px rgba(23, 50, 77, .045);
+        }
+
+        .contenido-tarjeta {
+            padding: 27px;
+        }
+
+        /* =====================================================
+           ALERTAS
+           ===================================================== */
+
+        .alerta-caja {
+            margin-top: 24px;
+            border: none;
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+
+        /* =====================================================
+           BÚSQUEDA
+           ===================================================== */
+
+        .busqueda-laboratorio {
+            padding: 25px;
+
+            background: #ffffff;
+            border: 1px solid var(--caja-borde);
+            border-radius: 18px;
+            box-shadow: 0 7px 22px rgba(23, 50, 77, .045);
+        }
+
+        .icono-opcion {
+            width: 45px;
+            height: 45px;
+            margin-bottom: 16px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            color: var(--caja-turquesa);
+            background: rgba(20, 150, 168, .10);
+
+            font-size: 21px;
+        }
+
+        .form-label {
+            color: var(--caja-azul);
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 50px;
+            border: 1px solid #cfdde4;
+            border-radius: 10px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--caja-turquesa);
+            box-shadow: 0 0 0 .18rem rgba(20, 150, 168, .13);
+        }
+
+        .input-group-text {
+            color: var(--caja-turquesa);
+            background: #f5fafb;
+            border-color: #cfdde4;
+        }
+
+        .btn-buscar-caja {
+            min-height: 50px;
+            width: 100%;
+
+            border: none;
+            border-radius: 10px;
+
+            color: #ffffff;
+            background: var(--caja-turquesa);
+
+            font-weight: 750;
+        }
+
+        .btn-buscar-caja:hover {
+            color: #ffffff;
+            background: var(--caja-turquesa-hover);
+        }
+
+        .texto-ayuda {
+            margin-top: 8px;
+            color: var(--caja-texto-suave);
+            font-size: 12px;
+        }
+
+        /* =====================================================
+           TABLAS
+           ===================================================== */
+
+        .tabla-caja {
+            overflow: hidden;
+            border: 1px solid var(--caja-borde);
+            border-radius: 14px;
+        }
+
+        .tabla-caja .table {
+            margin-bottom: 0;
+        }
+
+        .tabla-caja thead th {
+            color: var(--caja-azul);
+            background: #f5f9fa;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .tabla-caja tbody td {
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+        .btn-seleccionar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+
+            padding: 9px 14px;
+            border: none;
+            border-radius: 9px;
+
+            color: #ffffff;
+            background: var(--caja-turquesa);
+
+            font-size: 12px;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .btn-seleccionar:hover {
+            color: #ffffff;
+            background: var(--caja-turquesa-hover);
+        }
+
+        /* =====================================================
+           DATOS DE ORDEN
+           ===================================================== */
+
+        .grid-detalle-caja {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .dato-caja {
+            padding: 15px;
+            min-height: 84px;
+
+            background: #fbfdfe;
+            border: 1px solid var(--caja-borde);
+            border-radius: 13px;
+        }
+
+        .dato-caja .label {
+            margin-bottom: 5px;
+            color: var(--caja-texto-suave);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .65px;
+            text-transform: uppercase;
+        }
+
+        .dato-caja .valor {
+            margin: 0;
+            color: var(--caja-azul);
+            font-size: 14px;
+            font-weight: 750;
+            word-break: break-word;
+        }
+
+        .total-caja {
+            margin-top: 18px;
+            padding: 18px;
+
+            background: rgba(20, 150, 168, .08);
+            border: 1px solid rgba(20, 150, 168, .20);
+            border-radius: 14px;
+        }
+
+        .total-caja span {
+            color: var(--caja-texto-suave);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .65px;
+            text-transform: uppercase;
+        }
+
+        .total-caja strong {
+            display: block;
+            margin-top: 3px;
+
+            color: var(--caja-turquesa);
+            font-size: 30px;
+            font-weight: 850;
+        }
+
+        /* =====================================================
+           PAGO
+           ===================================================== */
+
+        .bloque-pago {
+            padding: 20px;
+            margin-bottom: 18px;
+
+            background: #fbfdfe;
+            border: 1px solid var(--caja-borde);
+            border-radius: 14px;
+        }
+
+        .cambio-caja {
+            margin-top: 15px;
+            padding: 15px;
+
+            background: rgba(25, 135, 84, .08);
+            border: 1px solid rgba(25, 135, 84, .20);
+            border-radius: 12px;
+        }
+
+        .cambio-caja .label {
+            color: #55736a;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .65px;
+            text-transform: uppercase;
+        }
+
+        .cambio-caja .valor {
+            margin: 2px 0 0;
+            color: var(--caja-verde);
+            font-size: 24px;
+            font-weight: 850;
+        }
+
+        .mensaje-error-campo {
+            margin-top: 9px;
+            color: var(--caja-rojo);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .acciones-pago {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .btn-no-procesar,
+        .btn-confirmar-pago {
+            min-height: 52px;
+            padding: 0 18px;
+            border-radius: 10px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .btn-no-procesar {
+            border: 1px solid var(--caja-azul);
+            color: var(--caja-azul);
+            background: #ffffff;
+        }
+
+        .btn-no-procesar:hover {
+            color: #ffffff;
+            background: var(--caja-azul);
+        }
+
+        .btn-confirmar-pago {
+            border: none;
+            color: #ffffff;
+            background: var(--caja-turquesa);
+        }
+
+        .btn-confirmar-pago:hover {
+            color: #ffffff;
+            background: var(--caja-turquesa-hover);
+        }
+
+        .btn-confirmar-pago:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (max-width: 1050px) {
+            .menu-caja {
+                display: none;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .hero-decoracion {
+                display: none;
+            }
+
+            .hero-caja {
+                min-height: auto;
+                padding: 36px 30px;
+            }
+
+            .datos-cajero {
+                display: none;
+            }
+
+            .grid-detalle-caja {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 620px) {
+            .barra-caja,
+            .caja-main {
+                width: min(100% - 24px, 1180px);
+            }
+
+            .nombre-sistema-caja strong {
+                font-size: 18px;
+            }
+
+            .hero-caja {
+                padding: 29px 22px;
+            }
+
+            .hero-caja h1 {
+                font-size: 31px;
+            }
+
+            .grid-detalle-caja {
+                grid-template-columns: 1fr;
+            }
+
+            .contenido-tarjeta,
+            .busqueda-laboratorio {
+                padding: 21px;
+            }
+
+            .acciones-pago {
+                flex-direction: column;
+            }
+
+            .btn-no-procesar,
+            .btn-confirmar-pago {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     ENCABEZADO
+     ========================================================= -->
+
+<header class="encabezado-caja">
+
+    <div class="barra-caja">
+
+        <a class="marca-caja"
+           th:href="@{/caja/cobro-consulta}">
+
+            <div class="logo-caja">
+                ✚
+            </div>
+
+            <div class="nombre-sistema-caja">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+        <nav class="menu-caja"
+             aria-label="Navegación de caja">
+
+            <a th:href="@{/caja/cobro-consulta}">
+                Cobro Consulta
+            </a>
+
+            <a class="activo"
+               th:href="@{/caja/cobro-laboratorio}">
+                Cobro Lab
+            </a>
+
+        </nav>
+
+        <div class="acciones-cajero">
+
+            <div class="datos-cajero">
+
+                <strong th:text="${session.nombreCompleto}">
+                    Cajero
+                </strong>
+
+                <span th:text="${session.rolUsuario}">
+                    Cajero
+                </span>
+
+                <span>
+                    ·
+                </span>
+
+                <span th:text="${session.nombreSucursalUsuario}">
+                    Sucursal
+                </span>
+
+            </div>
+
+            <a th:href="@{/logout}"
+               class="btn-salir-caja">
+
+                <i class="bi bi-box-arrow-right me-1"></i>
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- =========================================================
+     CONTENIDO
+     ========================================================= -->
+
+<main class="caja-main">
+
+    <!-- HERO -->
+
+    <section class="hero-caja">
+
+        <div class="hero-contenido">
+
+            <span class="hero-etiqueta">
+                CU-10 · Módulo de Caja
+            </span>
+
+            <h1>
+                Cobro de Laboratorio
+            </h1>
+
+            <p>
+                Localice una orden de laboratorio pendiente,
+                verifique los exámenes solicitados y registre
+                el pago del paciente.
+            </p>
+
+            <div class="hero-acciones">
+
+                <a th:href="@{/caja/cobro-consulta}"
+                   class="btn-portal-secundario">
+
+                    <i class="bi bi-cash-coin"></i>
+                    Cobro Consulta
+
+                </a>
+
+                <a th:href="@{/caja/cobro-laboratorio/nuevo-cobro}"
+                   class="btn-portal-principal">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Nuevo Cobro
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-decoracion"
+             aria-hidden="true">
+
+            <i class="bi bi-flask"></i>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         MENSAJES
+         ===================================================== -->
+
+    <div th:if="${error != null}"
+         class="alert
+                alert-danger
+                alerta-caja">
+
+        <div class="d-flex
+                    align-items-start
+                    gap-3">
+
+            <i class="bi
+                      bi-exclamation-triangle-fill
+                      fs-4">
+            </i>
+
+            <div>
+
+                <strong>
+                    No fue posible completar la operación
+                </strong>
+
+                <div th:text="${error}">
+                    Error
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div th:if="${mensaje != null}"
+         class="alert
+                alert-success
+                alerta-caja">
+
+        <div class="d-flex
+                    align-items-start
+                    gap-3">
+
+            <i class="bi
+                      bi-check-circle-fill
+                      fs-4">
+            </i>
+
+            <div>
+
+                <strong>
+                    Operación realizada correctamente
+                </strong>
+
+                <div th:text="${mensaje}">
+                    Operación realizada.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         BÚSQUEDA
+         ===================================================== -->
+
+    <section class="seccion-caja">
+
+        <div class="encabezado-seccion-caja">
+
+            <span>
+                Buscar orden
+            </span>
+
+            <h2>
+                Localizar orden pendiente
+            </h2>
+
+            <p>
+                Busque por DPI del paciente o por número de orden.
+            </p>
+
+        </div>
+
+        <div class="busqueda-laboratorio">
+
+            <div class="icono-opcion">
+                <i class="bi bi-search"></i>
+            </div>
+
+            <form id="formBusqueda"
+                  method="get"
+                  th:attr="
+                    data-url-dpi=@{/caja/cobro-laboratorio/buscar-dpi},
+                    data-url-orden=@{/caja/cobro-laboratorio/buscar-orden}
+                  ">
+
+                <div class="row g-3">
+
+                    <!-- CRITERIO -->
+
+                    <div class="col-lg-4">
+
+                        <label for="criterioBusqueda"
+                               class="form-label">
+
+                            Criterio de búsqueda
+
+                        </label>
+
+                        <select id="criterioBusqueda"
+                                class="form-select"
+                                required>
+
+                            <option value="DPI">
+                                Por DPI
+                            </option>
+
+                            <option value="ORDEN">
+                                Por No. Orden
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- VALOR -->
+
+                    <div class="col-lg-6">
+
+                        <label for="valorBusqueda"
+                               id="labelBusqueda"
+                               class="form-label">
+
+                            DPI del paciente
+
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+
+                                <i id="iconoCriterio"
+                                   class="bi bi-person-vcard">
+                                </i>
+
+                            </span>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="valorBusqueda"
+                                   name="dpi"
+                                   maxlength="13"
+                                   inputmode="numeric"
+                                   autocomplete="off"
+                                   placeholder="13 dígitos"
+                                   required>
+
+                        </div>
+
+                        <div id="ayudaBusqueda"
+                             class="texto-ayuda">
+
+                            Ingrese exactamente los 13 dígitos
+                            del DPI del paciente.
+
+                        </div>
+
+                    </div>
+
+                    <!-- BOTÓN -->
+
+                    <div class="col-lg-2
+                                d-flex
+                                align-items-end">
+
+                        <button type="submit"
+                                class="btn-buscar-caja">
+
+                            <i class="bi bi-search me-1"></i>
+                            Buscar
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         VARIAS ÓRDENES
+         ===================================================== -->
+
+    <section th:if="${ordenesPendientes != null
+                     and !ordenesPendientes.isEmpty()}"
+             class="seccion-caja">
+
+        <div class="encabezado-seccion-caja">
+
+            <span>
+                Resultados
+            </span>
+
+            <h2>
+                Órdenes pendientes encontradas
+            </h2>
+
+            <p>
+                Seleccione la orden correspondiente al paciente.
+            </p>
+
+        </div>
+
+        <div class="tarjeta-caja">
+
+            <div class="contenido-tarjeta">
+
+                <div class="table-responsive
+                            tabla-caja">
+
+                    <table class="table
+                                  table-hover
+                                  align-middle">
+
+                        <thead>
+
+                        <tr>
+
+                            <th>No. Orden</th>
+                            <th>Paciente</th>
+                            <th>DPI</th>
+                            <th>Exámenes</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th class="text-end">Acción</th>
+
+                        </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="resultado : ${ordenesPendientes}">
+
+                            <td>
+
+                                <strong th:text="${resultado.numeroOrden}">
+                                    LAB-001
+                                </strong>
+
+                            </td>
+
+                            <td th:text="${resultado.nombrePaciente}">
+                                Paciente
+                            </td>
+
+                            <td th:text="${resultado.dpi}">
+                                0000000000000
+                            </td>
+
+                            <td th:text="${resultado.cantidadExamenes}">
+                                0
+                            </td>
+
+                            <td th:text="${#temporals.format(
+                                    resultado.fechaHoraCreacion,
+                                    'dd/MM/yyyy HH:mm'
+                            )}">
+                                16/09/2026 10:00
+                            </td>
+
+                            <td>
+
+                                <strong>
+
+                                    Q<span th:text="${#numbers.formatDecimal(
+                                            resultado.montoTotal,
+                                            1,
+                                            2
+                                    )}">
+                                        0.00
+                                    </span>
+
+                                </strong>
+
+                            </td>
+
+                            <td class="text-end">
+
+                                <a th:href="@{
+                                    /caja/cobro-laboratorio/seleccionar/{id}
+                                    (id=${resultado.idOrdenLaboratorio})
+                                   }"
+                                   class="btn-seleccionar">
+
+                                    <i class="bi bi-check2-circle"></i>
+                                    Seleccionar
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         ORDEN SELECCIONADA
+         ===================================================== -->
+
+    <section th:if="${orden != null}"
+             class="seccion-caja">
+
+        <div class="encabezado-seccion-caja">
+
+            <span>
+                Orden seleccionada
+            </span>
+
+            <h2>
+                Verificar orden y registrar pago
+            </h2>
+
+            <p>
+                Confirme los datos y el detalle de exámenes
+                antes de procesar el cobro.
+            </p>
+
+        </div>
+
+        <!-- RESUMEN -->
+
+        <div class="tarjeta-caja mb-4">
+
+            <div class="contenido-tarjeta">
+
+                <div class="grid-detalle-caja">
+
+                    <div class="dato-caja">
+
+                        <div class="label">
+                            Número de orden
+                        </div>
+
+                        <p class="valor"
+                           th:text="${orden.numeroOrden}">
+                            LAB-001
+                        </p>
+
+                    </div>
+
+                    <div class="dato-caja">
+
+                        <div class="label">
+                            Paciente
+                        </div>
+
+                        <p class="valor"
+                           th:text="${orden.cita.paciente.nombreCompleto}">
+                            Paciente
+                        </p>
+
+                    </div>
+
+                    <div class="dato-caja">
+
+                        <div class="label">
+                            DPI
+                        </div>
+
+                        <p class="valor"
+                           th:text="${orden.cita.paciente.dpi}">
+                            0000000000000
+                        </p>
+
+                    </div>
+
+                    <div class="dato-caja">
+
+                        <div class="label">
+                            Cantidad de exámenes
+                        </div>
+
+                        <p class="valor"
+                           th:text="${cantidadExamenes}">
+                            0
+                        </p>
+
+                    </div>
+
+                    <div class="dato-caja">
+
+                        <div class="label">
+                            Fecha de creación
+                        </div>
+
+                        <p class="valor"
+                           th:text="${#temporals.format(
+                                   orden.fechaHoraCreacion,
+                                   'dd/MM/yyyy HH:mm'
+                           )}">
+                            16/09/2026 10:00
+                        </p>
+
+                    </div>
+
+                    <div class="dato-caja">
+
+                        <div class="label">
+                            Sucursal
+                        </div>
+
+                        <p class="valor"
+                           th:text="${orden.cita.sucursal.nombreSucursal}">
+                            Sucursal
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- DETALLES + PAGO -->
+
+        <div class="row g-4">
+
+            <!-- EXÁMENES -->
+
+            <div class="col-lg-6">
+
+                <div class="tarjeta-caja h-100">
+
+                    <div class="contenido-tarjeta">
+
+                        <h3 class="mb-2"
+                            style="font-size: 19px; font-weight: 850;">
+
+                            Detalle de exámenes
+
+                        </h3>
+
+                        <p class="mb-4"
+                           style="color: var(--caja-texto-suave);">
+
+                            Precios registrados al momento
+                            de crear la orden.
+
+                        </p>
+
+                        <div class="table-responsive
+                                    tabla-caja">
+
+                            <table class="table
+                                          table-hover
+                                          align-middle">
+
+                                <thead>
+
+                                <tr>
+
+                                    <th>#</th>
+                                    <th>Examen</th>
+                                    <th class="text-end">Precio</th>
+
+                                </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                <tr th:each="detalle, estado : ${detalles}">
+
+                                    <td th:text="${estado.count}">
+                                        1
+                                    </td>
+
+                                    <td>
+
+                                        <strong th:text="${detalle.nombreExamen}">
+                                            Examen
+                                        </strong>
+
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        Q<span th:text="${#numbers.formatDecimal(
+                                                detalle.precioExamen,
+                                                1,
+                                                2
+                                        )}">
+                                            0.00
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div id="referenciaTotal"
+                             class="total-caja"
+                             th:attr="data-total=${montoTotal}">
+
+                            <span>
+                                Total a cobrar
+                            </span>
+
+                            <strong>
+
+                                Q<span th:text="${#numbers.formatDecimal(
+                                        montoTotal,
+                                        1,
+                                        2
+                                )}">
+                                    0.00
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- PAGO -->
+
+            <div class="col-lg-6">
+
+                <div class="tarjeta-caja">
+
+                    <div class="contenido-tarjeta">
+
+                        <h3 class="mb-2"
+                            style="font-size: 19px; font-weight: 850;">
+
+                            Registrar pago
+
+                        </h3>
+
+                        <p class="mb-4"
+                           style="color: var(--caja-texto-suave);">
+
+                            Seleccione el método utilizado
+                            por el paciente.
+
+                        </p>
+
+                        <form th:action="@{/caja/cobro-laboratorio/registrar}"
+                              th:object="${cobroLaboratorioDTO}"
+                              method="post"
+                              id="formCobro">
+
+                            <!-- OCULTOS -->
+
+                            <input type="hidden"
+                                   th:field="*{idOrdenLaboratorio}">
+
+                            <input type="hidden"
+                                   th:field="*{uuidIdempotencia}">
+
+                            <!-- MÉTODO -->
+
+                            <div class="bloque-pago">
+
+                                <label for="metodoPago"
+                                       class="form-label">
+
+                                    Método de pago
+
+                                </label>
+
+                                <select class="form-select"
+                                        id="metodoPago"
+                                        th:field="*{metodoPago}"
+                                        required>
+
+                                    <option value="">
+                                        Seleccione una opción
+                                    </option>
+
+                                    <option value="EFECTIVO">
+                                        Efectivo
+                                    </option>
+
+                                    <option value="VISA">
+                                        Visa
+                                    </option>
+
+                                    <option value="MASTERCARD">
+                                        Mastercard
+                                    </option>
+
+                                    <option value="DEBITO">
+                                        Débito
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- EFECTIVO -->
+
+                            <div id="seccionEfectivo"
+                                 class="bloque-pago d-none">
+
+                                <div class="d-flex
+                                            align-items-center
+                                            gap-2
+                                            mb-3">
+
+                                    <i class="bi
+                                              bi-cash-stack
+                                              fs-4"
+                                       style="color: var(--caja-turquesa);">
+                                    </i>
+
+                                    <strong>
+                                        Pago en efectivo
+                                    </strong>
+
+                                </div>
+
+                                <label for="montoRecibido"
+                                       class="form-label">
+
+                                    Monto Recibido (Q)
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        Q
+                                    </span>
+
+                                    <input type="number"
+                                           class="form-control"
+                                           id="montoRecibido"
+                                           th:field="*{montoRecibido}"
+                                           min="0.01"
+                                           step="0.01"
+                                           autocomplete="off"
+                                           placeholder="0.00">
+
+                                </div>
+
+                                <div class="cambio-caja">
+
+                                    <div class="label">
+                                        Cambio a devolver
+                                    </div>
+
+                                    <p class="valor">
+
+                                        Q<span id="cambioDevolver">
+                                            0.00
+                                        </span>
+
+                                    </p>
+
+                                </div>
+
+                                <div id="mensajeMontoInsuficiente"
+                                     class="mensaje-error-campo d-none">
+                                </div>
+
+                            </div>
+
+                            <!-- TARJETA -->
+
+                            <div id="seccionTarjeta"
+                                 class="bloque-pago d-none">
+
+                                <div class="d-flex
+                                            align-items-center
+                                            gap-2
+                                            mb-3">
+
+                                    <i class="bi
+                                              bi-credit-card
+                                              fs-4"
+                                       style="color: var(--caja-turquesa);">
+                                    </i>
+
+                                    <strong>
+                                        Pago con tarjeta
+                                    </strong>
+
+                                </div>
+
+                                <label for="ultimos4Tarjeta"
+                                       class="form-label">
+
+                                    Últimos 4 dígitos
+
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="ultimos4Tarjeta"
+                                       th:field="*{ultimos4Tarjeta}"
+                                       maxlength="4"
+                                       inputmode="numeric"
+                                       autocomplete="off"
+                                       placeholder="1234">
+
+                                <div class="texto-ayuda">
+
+                                    Solo se almacenan los últimos
+                                    cuatro dígitos de la tarjeta.
+
+                                </div>
+
+                                <div id="mensajeTarjeta"
+                                     class="mensaje-error-campo d-none">
+
+                                    Ingrese los últimos 4 dígitos
+                                    de la tarjeta.
+
+                                </div>
+
+                            </div>
+
+                            <!-- ACCIONES -->
+
+                            <div class="acciones-pago">
+
+                                <a th:href="@{/caja/cobro-laboratorio/nuevo-cobro}"
+                                   class="btn-no-procesar">
+
+                                    <i class="bi bi-x-circle"></i>
+                                    No procesar cobro
+
+                                </a>
+
+                                <button type="submit"
+                                        id="btnConfirmarPago"
+                                        class="btn-confirmar-pago">
+
+                                    <i class="bi bi-check-circle"></i>
+
+                                    Confirmar Pago Q<span
+                                        th:text="${#numbers.formatDecimal(
+                                                montoTotal,
+                                                1,
+                                                2
+                                        )}">
+                                        0.00
+                                    </span>
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            // =================================================
+            // BÚSQUEDA
+            // =================================================
+
+            const formBusqueda =
+                document.getElementById(
+                    "formBusqueda"
+                );
+
+            const criterioBusqueda =
+                document.getElementById(
+                    "criterioBusqueda"
+                );
+
+            const valorBusqueda =
+                document.getElementById(
+                    "valorBusqueda"
+                );
+
+            const labelBusqueda =
+                document.getElementById(
+                    "labelBusqueda"
+                );
+
+            const ayudaBusqueda =
+                document.getElementById(
+                    "ayudaBusqueda"
+                );
+
+            const iconoCriterio =
+                document.getElementById(
+                    "iconoCriterio"
+                );
+
+            function actualizarCriterioBusqueda() {
+
+                if (!criterioBusqueda
+                    || !valorBusqueda) {
+
+                    return;
+                }
+
+                if (
+                    criterioBusqueda.value
+                    === "DPI"
+                ) {
+
+                    valorBusqueda.name =
+                        "dpi";
+
+                    valorBusqueda.placeholder =
+                        "13 dígitos";
+
+                    valorBusqueda.maxLength =
+                        13;
+
+                    valorBusqueda.inputMode =
+                        "numeric";
+
+                    labelBusqueda.textContent =
+                        "DPI del paciente";
+
+                    ayudaBusqueda.textContent =
+                        "Ingrese exactamente los 13 dígitos del DPI del paciente.";
+
+                    iconoCriterio.className =
+                        "bi bi-person-vcard";
+
+                    valorBusqueda.value =
+                        valorBusqueda.value
+                            .replace(
+                                /\D/g,
+                                ""
+                            )
+                            .substring(
+                                0,
+                                13
+                            );
+
+                    return;
+                }
+
+                valorBusqueda.name =
+                    "numeroOrden";
+
+                valorBusqueda.placeholder =
+                    "Ejemplo: LAB-2026-001";
+
+                valorBusqueda.removeAttribute(
+                    "maxlength"
+                );
+
+                valorBusqueda.inputMode =
+                    "text";
+
+                labelBusqueda.textContent =
+                    "Número de orden";
+
+                ayudaBusqueda.textContent =
+                    "Ingrese el número asignado a la orden de laboratorio.";
+
+                iconoCriterio.className =
+                    "bi bi-file-earmark-medical";
+            }
+
+            if (criterioBusqueda) {
+
+                criterioBusqueda.addEventListener(
+                    "change",
+                    function () {
+
+                        valorBusqueda.value =
+                            "";
+
+                        actualizarCriterioBusqueda();
+                    }
+                );
+
+                actualizarCriterioBusqueda();
+            }
+
+            if (valorBusqueda) {
+
+                valorBusqueda.addEventListener(
+                    "input",
+                    function () {
+
+                        this.setCustomValidity(
+                            ""
+                        );
+
+                        if (
+                            criterioBusqueda
+                            &&
+                            criterioBusqueda.value
+                            === "DPI"
+                        ) {
+
+                            this.value =
+                                this.value
+                                    .replace(
+                                        /\D/g,
+                                        ""
+                                    )
+                                    .substring(
+                                        0,
+                                        13
+                                    );
+                        }
+                    }
+                );
+            }
+
+            if (formBusqueda) {
+
+                formBusqueda.addEventListener(
+                    "submit",
+                    function (event) {
+
+                        const valor =
+                            valorBusqueda.value.trim();
+
+                        if (
+                            criterioBusqueda.value
+                            === "DPI"
+                        ) {
+
+                            if (
+                                !/^\d{13}$/.test(
+                                    valor
+                                )
+                            ) {
+
+                                event.preventDefault();
+
+                                valorBusqueda
+                                    .setCustomValidity(
+                                        "El DPI debe contener exactamente 13 dígitos."
+                                    );
+
+                                valorBusqueda
+                                    .reportValidity();
+
+                                return;
+                            }
+
+                            valorBusqueda
+                                .setCustomValidity(
+                                    ""
+                                );
+
+                            formBusqueda.action =
+                                formBusqueda.dataset.urlDpi;
+
+                            valorBusqueda.name =
+                                "dpi";
+
+                        } else {
+
+                            if (!valor) {
+
+                                event.preventDefault();
+
+                                valorBusqueda
+                                    .setCustomValidity(
+                                        "Debe ingresar el número de la orden de laboratorio."
+                                    );
+
+                                valorBusqueda
+                                    .reportValidity();
+
+                                return;
+                            }
+
+                            valorBusqueda
+                                .setCustomValidity(
+                                    ""
+                                );
+
+                            formBusqueda.action =
+                                formBusqueda.dataset.urlOrden;
+
+                            valorBusqueda.name =
+                                "numeroOrden";
+                        }
+                    }
+                );
+            }
+
+            // =================================================
+            // PAGO
+            // =================================================
+
+            const metodoPago =
+                document.getElementById(
+                    "metodoPago"
+                );
+
+            if (!metodoPago) {
+                return;
+            }
+
+            const seccionEfectivo =
+                document.getElementById(
+                    "seccionEfectivo"
+                );
+
+            const seccionTarjeta =
+                document.getElementById(
+                    "seccionTarjeta"
+                );
+
+            const montoRecibido =
+                document.getElementById(
+                    "montoRecibido"
+                );
+
+            const ultimos4Tarjeta =
+                document.getElementById(
+                    "ultimos4Tarjeta"
+                );
+
+            const referenciaTotal =
+                document.getElementById(
+                    "referenciaTotal"
+                );
+
+            const cambioDevolver =
+                document.getElementById(
+                    "cambioDevolver"
+                );
+
+            const mensajeMontoInsuficiente =
+                document.getElementById(
+                    "mensajeMontoInsuficiente"
+                );
+
+            const mensajeTarjeta =
+                document.getElementById(
+                    "mensajeTarjeta"
+                );
+
+            const btnConfirmarPago =
+                document.getElementById(
+                    "btnConfirmarPago"
+                );
+
+            const formCobro =
+                document.getElementById(
+                    "formCobro"
+                );
+
+            const montoTotal =
+                referenciaTotal
+                    ? Number(
+                        referenciaTotal.dataset.total
+                    )
+                    : 0;
+
+            // =================================================
+            // TARJETA SOLO 4 DÍGITOS
+            // =================================================
+
+            if (ultimos4Tarjeta) {
+
+                ultimos4Tarjeta.addEventListener(
+                    "input",
+                    function () {
+
+                        this.value =
+                            this.value
+                                .replace(
+                                    /\D/g,
+                                    ""
+                                )
+                                .substring(
+                                    0,
+                                    4
+                                );
+
+                        mensajeTarjeta
+                            .classList
+                            .add(
+                                "d-none"
+                            );
+                    }
+                );
+            }
+
+            // =================================================
+            // CAMBIO EN TIEMPO REAL
+            // =================================================
+
+            function calcularCambio() {
+
+                if (
+                    metodoPago.value
+                    !== "EFECTIVO"
+                ) {
+
+                    mensajeMontoInsuficiente
+                        .classList
+                        .add(
+                            "d-none"
+                        );
+
+                    btnConfirmarPago.disabled =
+                        false;
+
+                    return;
+                }
+
+                const recibido =
+                    Number(
+                        montoRecibido.value
+                    );
+
+                if (
+                    !montoRecibido.value
+                    ||
+                    Number.isNaN(
+                        recibido
+                    )
+                ) {
+
+                    cambioDevolver.textContent =
+                        "0.00";
+
+                    mensajeMontoInsuficiente
+                        .classList
+                        .add(
+                            "d-none"
+                        );
+
+                    btnConfirmarPago.disabled =
+                        false;
+
+                    return;
+                }
+
+                if (
+                    recibido
+                    < montoTotal
+                ) {
+
+                    cambioDevolver.textContent =
+                        "0.00";
+
+                    mensajeMontoInsuficiente.textContent =
+                        "El monto recibido (Q"
+                        + recibido.toFixed(2)
+                        + ") es menor al monto a cobrar (Q"
+                        + montoTotal.toFixed(2)
+                        + ").";
+
+                    mensajeMontoInsuficiente
+                        .classList
+                        .remove(
+                            "d-none"
+                        );
+
+                    btnConfirmarPago.disabled =
+                        true;
+
+                    return;
+                }
+
+                const cambio =
+                    recibido
+                    - montoTotal;
+
+                cambioDevolver.textContent =
+                    cambio.toFixed(
+                        2
+                    );
+
+                mensajeMontoInsuficiente
+                    .classList
+                    .add(
+                        "d-none"
+                    );
+
+                btnConfirmarPago.disabled =
+                    false;
+            }
+
+            if (montoRecibido) {
+
+                montoRecibido.addEventListener(
+                    "input",
+                    calcularCambio
+                );
+            }
+
+            // =================================================
+            // CAMBIAR CAMPOS POR MÉTODO
+            // =================================================
+
+            function actualizarCamposPago() {
+
+                const metodo =
+                    metodoPago.value;
+
+                if (
+                    metodo
+                    === "EFECTIVO"
+                ) {
+
+                    seccionEfectivo
+                        .classList
+                        .remove(
+                            "d-none"
+                        );
+
+                    seccionTarjeta
+                        .classList
+                        .add(
+                            "d-none"
+                        );
+
+                    montoRecibido.required =
+                        true;
+
+                    ultimos4Tarjeta.required =
+                        false;
+
+                    ultimos4Tarjeta.value =
+                        "";
+
+                    mensajeTarjeta
+                        .classList
+                        .add(
+                            "d-none"
+                        );
+
+                    calcularCambio();
+
+                    return;
+                }
+
+                if (
+                    metodo === "VISA"
+                    ||
+                    metodo === "MASTERCARD"
+                    ||
+                    metodo === "DEBITO"
+                ) {
+
+                    seccionTarjeta
+                        .classList
+                        .remove(
+                            "d-none"
+                        );
+
+                    seccionEfectivo
+                        .classList
+                        .add(
+                            "d-none"
+                        );
+
+                    ultimos4Tarjeta.required =
+                        true;
+
+                    montoRecibido.required =
+                        false;
+
+                    montoRecibido.value =
+                        "";
+
+                    cambioDevolver.textContent =
+                        "0.00";
+
+                    mensajeMontoInsuficiente
+                        .classList
+                        .add(
+                            "d-none"
+                        );
+
+                    btnConfirmarPago.disabled =
+                        false;
+
+                    return;
+                }
+
+                seccionEfectivo
+                    .classList
+                    .add(
+                        "d-none"
+                    );
+
+                seccionTarjeta
+                    .classList
+                    .add(
+                        "d-none"
+                    );
+
+                montoRecibido.required =
+                    false;
+
+                ultimos4Tarjeta.required =
+                    false;
+
+                btnConfirmarPago.disabled =
+                    false;
+            }
+
+            metodoPago.addEventListener(
+                "change",
+                actualizarCamposPago
+            );
+
+            actualizarCamposPago();
+
+            // =================================================
+            // VALIDACIÓN FINAL
+            // =================================================
+
+            formCobro.addEventListener(
+                "submit",
+                function (event) {
+
+                    const metodo =
+                        metodoPago.value;
+
+                    if (
+                        metodo
+                        === "EFECTIVO"
+                    ) {
+
+                        const recibido =
+                            Number(
+                                montoRecibido.value
+                            );
+
+                        if (
+                            !montoRecibido.value
+                            ||
+                            Number.isNaN(
+                                recibido
+                            )
+                            ||
+                            recibido < montoTotal
+                        ) {
+
+                            event.preventDefault();
+
+                            calcularCambio();
+
+                            montoRecibido.focus();
+
+                            return;
+                        }
+                    }
+
+                    if (
+                        metodo === "VISA"
+                        ||
+                        metodo === "MASTERCARD"
+                        ||
+                        metodo === "DEBITO"
+                    ) {
+
+                        if (
+                            !/^\d{4}$/.test(
+                                ultimos4Tarjeta.value
+                            )
+                        ) {
+
+                            event.preventDefault();
+
+                            mensajeTarjeta
+                                .classList
+                                .remove(
+                                    "d-none"
+                                );
+
+                            ultimos4Tarjeta.focus();
+
+                            return;
+                        }
+                    }
+
+                    btnConfirmarPago.disabled =
+                        true;
+                }
+            );
+        }
+    );
+</script>
+
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

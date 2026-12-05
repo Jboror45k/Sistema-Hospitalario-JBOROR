@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Comprobante de Laboratorio | Sistema Hospitalario Jboror
+    </title>
+
+    <!-- Bootstrap -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+
+        :root {
+            --color-principal: #1196a7;
+            --color-principal-hover: #0c7f8e;
+            --color-oscuro: #173653;
+            --color-fondo: #eef5f7;
+            --color-borde: #dce8ec;
+            --color-texto-suave: #61798c;
+            --color-exito: #198754;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+
+            background-color:
+                    var(--color-fondo);
+
+            color:
+                    var(--color-oscuro);
+
+            font-family:
+                    "Segoe UI",
+                    Tahoma,
+                    Geneva,
+                    Verdana,
+                    sans-serif;
+        }
+
+        .contenedor-principal {
+            max-width: 1000px;
+        }
+
+        /* =====================================================
+           NAVBAR
+           ===================================================== */
+
+        .barra-interna {
+            background-color: #ffffff;
+
+            border-bottom:
+                    1px solid var(--color-borde);
+
+            box-shadow:
+                    0 2px 12px
+                    rgba(23, 54, 83, 0.05);
+
+            min-height: 78px;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            text-decoration: none;
+        }
+
+        .marca-icono {
+            width: 46px;
+            height: 46px;
+
+            border-radius: 11px;
+
+            background-color:
+                    var(--color-principal);
+
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 1.8rem;
+        }
+
+        .marca-texto-small {
+            color:
+                    var(--color-oscuro);
+
+            font-size: 0.69rem;
+
+            line-height: 1;
+
+            margin: 0;
+        }
+
+        .marca-texto {
+            color:
+                    var(--color-principal);
+
+            font-size: 1.35rem;
+
+            font-weight: 800;
+
+            line-height: 1;
+
+            margin: 3px 0 0 0;
+        }
+
+        .datos-usuario {
+            text-align: right;
+            line-height: 1.25;
+        }
+
+        .datos-usuario-nombre {
+            color:
+                    var(--color-oscuro);
+
+            font-weight: 750;
+
+            font-size: 0.9rem;
+        }
+
+        .datos-usuario-detalle {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.76rem;
+        }
+
+        .btn-salir {
+            border:
+                    1px solid #ced9df;
+
+            color:
+                    var(--color-oscuro);
+
+            background-color: white;
+
+            border-radius: 10px;
+
+            padding: 9px 15px;
+
+            font-weight: 650;
+
+            text-decoration: none;
+        }
+
+        /* =====================================================
+           COMPROBANTE
+           ===================================================== */
+
+        .comprobante {
+            background-color: white;
+
+            margin-top: 30px;
+            margin-bottom: 35px;
+
+            border:
+                    1px solid var(--color-borde);
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            box-shadow:
+                    0 7px 24px
+                    rgba(23, 54, 83, 0.06);
+        }
+
+        .comprobante-cabecera {
+            padding: 28px 30px;
+
+            background-color:
+                    #f7fbfc;
+
+            border-bottom:
+                    1px solid var(--color-borde);
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+        }
+
+        .icono-aprobado {
+            width: 58px;
+            height: 58px;
+
+            min-width: 58px;
+
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background-color:
+                    rgba(25, 135, 84, 0.12);
+
+            color:
+                    var(--color-exito);
+
+            font-size: 1.8rem;
+        }
+
+        .etiqueta {
+            color:
+                    var(--color-principal);
+
+            font-size: 0.72rem;
+
+            font-weight: 800;
+
+            text-transform: uppercase;
+
+            letter-spacing: 1.3px;
+
+            margin-bottom: 3px;
+        }
+
+        .titulo {
+            color:
+                    var(--color-oscuro);
+
+            margin: 0;
+
+            font-size: 1.65rem;
+
+            font-weight: 850;
+        }
+
+        .descripcion {
+            color:
+                    var(--color-texto-suave);
+
+            margin:
+                    4px 0 0 0;
+        }
+
+        .numero-transaccion {
+            background-color: white;
+
+            border:
+                    1px solid var(--color-borde);
+
+            border-radius: 13px;
+
+            padding: 12px 16px;
+
+            text-align: right;
+        }
+
+        .numero-label {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.67rem;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.7px;
+
+            font-weight: 700;
+        }
+
+        .numero-valor {
+            color:
+                    var(--color-oscuro);
+
+            font-weight: 800;
+
+            font-size: 0.9rem;
+
+            word-break: break-all;
+        }
+
+        .contenido {
+            padding: 30px;
+        }
+
+        /* =====================================================
+           MENSAJE
+           ===================================================== */
+
+        .mensaje-exito {
+            background-color:
+                    rgba(25, 135, 84, 0.08);
+
+            border:
+                    1px solid
+                    rgba(25, 135, 84, 0.20);
+
+            color: #146c43;
+
+            border-radius: 14px;
+
+            padding: 16px 18px;
+
+            margin-bottom: 25px;
+        }
+
+        /* =====================================================
+           DATOS
+           ===================================================== */
+
+        .titulo-seccion {
+            color:
+                    var(--color-oscuro);
+
+            font-size: 1.15rem;
+
+            font-weight: 800;
+
+            margin-bottom: 16px;
+        }
+
+        .dato {
+            background-color:
+                    #f8fbfc;
+
+            border:
+                    1px solid #e1ecef;
+
+            border-radius: 13px;
+
+            padding: 14px 15px;
+
+            min-height: 82px;
+        }
+
+        .dato-label {
+            color:
+                    var(--color-texto-suave);
+
+            font-size: 0.66rem;
+
+            font-weight: 700;
+
+            letter-spacing: 0.65px;
+
+            text-transform: uppercase;
+
+            margin-bottom: 4px;
+        }
+
+        .dato-valor {
+            color:
+                    var(--color-oscuro);
+
+            margin: 0;
+
+            font-size: 0.92rem;
+
+            font-weight: 700;
+
+            word-break: break-word;
+        }
+
+        /* =====================================================
+           TABLA
+           ===================================================== */
+
+        .contenedor-tabla {
+            border:
+                    1px solid var(--color-borde);
+
+            border-radius: 13px;
+
+            overflow: hidden;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background-color:
+                    #f4f9fa;
+
+            color:
+                    var(--color-oscuro);
+
+            border-bottom:
+                    1px solid var(--color-borde);
+
+            font-size: 0.82rem;
+        }
+
+        .table tbody td {
+            font-size: 0.88rem;
+
+            vertical-align: middle;
+        }
+
+        /* =====================================================
+           TOTAL
+           ===================================================== */
+
+        .total {
+            background-color:
+                    rgba(17, 150, 167, 0.08);
+
+            border:
+                    1px solid
+                    rgba(17, 150, 167, 0.20);
+
+            border-radius: 14px;
+
+            padding: 18px 20px;
+
+            margin-top: 24px;
+        }
+
+        .total-label {
+            color:
+                    var(--color-texto-suave);
+
+            text-transform: uppercase;
+
+            font-size: 0.73rem;
+
+            font-weight: 750;
+
+            letter-spacing: 0.7px;
+        }
+
+        .total-valor {
+            color:
+                    var(--color-principal);
+
+            font-size: 2rem;
+
+            font-weight: 850;
+
+            margin: 0;
+        }
+
+        /* =====================================================
+           ACCIONES
+           ===================================================== */
+
+        .acciones {
+            border-top:
+                    1px solid var(--color-borde);
+
+            padding: 22px 30px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            gap: 15px;
+
+            background-color:
+                    #fbfdfd;
+        }
+
+        .btn-principal {
+            display: inline-block;
+
+            background-color:
+                    var(--color-principal);
+
+            color: white;
+
+            border: none;
+
+            border-radius: 10px;
+
+            padding: 11px 20px;
+
+            font-weight: 700;
+
+            text-decoration: none;
+        }
+
+        .btn-principal:hover {
+            background-color:
+                    var(--color-principal-hover);
+
+            color: white;
+        }
+
+        .btn-secundario {
+            border:
+                    1px solid #ced9df;
+
+            color:
+                    var(--color-oscuro);
+
+            background-color: white;
+
+            border-radius: 10px;
+
+            padding: 11px 20px;
+
+            font-weight: 700;
+        }
+
+        /* =====================================================
+           PRINT
+           ===================================================== */
+
+        @media print {
+
+            body {
+                background-color: white;
+            }
+
+            .barra-interna,
+            .acciones {
+                display: none !important;
+            }
+
+            .comprobante {
+                margin: 0;
+
+                border: none;
+
+                box-shadow: none;
+            }
+
+            .contenedor-principal {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 767px) {
+
+            .comprobante-cabecera {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .numero-transaccion {
+                width: 100%;
+                text-align: left;
+            }
+
+            .contenido {
+                padding: 22px;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .acciones button,
+            .acciones a {
+                width: 100%;
+                text-align: center;
+            }
+
+            .datos-usuario {
+                text-align: left;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =========================================================
+     NAVBAR
+     ========================================================= -->
+
+<nav class="barra-interna">
+
+    <div class="container
+                contenedor-principal
+                py-3">
+
+        <div class="d-flex
+                    flex-column
+                    flex-md-row
+                    justify-content-between
+                    align-items-md-center
+                    gap-3">
+
+            <a th:href="@{/caja/cobro-laboratorio}"
+               class="marca">
+
+                <div class="marca-icono">
+
+                    <i class="bi bi-plus-lg"></i>
+
+                </div>
+
+                <div>
+
+                    <p class="marca-texto-small">
+                        Sistema Hospitalario
+                    </p>
+
+                    <p class="marca-texto">
+                        Jboror
+                    </p>
+
+                </div>
+
+            </a>
+
+            <div class="d-flex
+                        flex-column
+                        flex-sm-row
+                        align-items-sm-center
+                        gap-3">
+
+                <div class="datos-usuario">
+
+                    <div class="datos-usuario-nombre"
+                         th:text="${session.nombreCompleto}">
+
+                        Cajero
+
+                    </div>
+
+                    <div class="datos-usuario-detalle">
+
+                        <span th:text="${session.rolUsuario}">
+                            Cajero
+                        </span>
+
+                        <span>
+                            ·
+                        </span>
+
+                        <span th:text="${session.nombreSucursalUsuario}">
+                            Sucursal
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <a th:href="@{/logout}"
+                   class="btn-salir">
+
+                    <i class="bi
+                              bi-box-arrow-right
+                              me-1">
+                    </i>
+
+                    Cerrar sesión
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- =========================================================
+     COMPROBANTE
+     ========================================================= -->
+
+<main class="container
+             contenedor-principal
+             pb-5">
+
+    <section class="comprobante">
+
+        <!-- =================================================
+             CABECERA
+             ================================================= -->
+
+        <div class="comprobante-cabecera">
+
+            <div class="d-flex
+                        align-items-center
+                        gap-3">
+
+                <div class="icono-aprobado">
+
+                    <i class="bi bi-check-lg"></i>
+
+                </div>
+
+                <div>
+
+                    <div class="etiqueta">
+                        CU-10 · Pago registrado
+                    </div>
+
+                    <h1 class="titulo">
+                        Comprobante de Laboratorio
+                    </h1>
+
+                    <p class="descripcion">
+                        El pago fue procesado correctamente.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="numero-transaccion">
+
+                <div class="numero-label">
+                    Número de transacción
+                </div>
+
+                <div class="numero-valor"
+                     th:text="${pago.numeroTransaccion}">
+
+                    CAJA-LAB-000000
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             CONTENIDO
+             ================================================= -->
+
+        <div class="contenido">
+
+            <!-- =============================================
+                 MENSAJE DE ÉXITO
+                 ============================================= -->
+
+            <div th:if="${mensaje != null}"
+                 class="mensaje-exito">
+
+                <div class="d-flex
+                            align-items-start
+                            gap-2">
+
+                    <i class="bi
+                              bi-check-circle-fill">
+                    </i>
+
+                    <div th:text="${mensaje}">
+
+                        Pago registrado correctamente.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =============================================
+                 INFORMACIÓN DEL PAGO
+                 ============================================= -->
+
+            <h2 class="titulo-seccion">
+                Información del pago
+            </h2>
+
+            <div class="row g-3">
+
+                <!-- PACIENTE -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Paciente
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.cita.paciente.nombreCompleto}">
+
+                            Paciente
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- DPI -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            DPI
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.cita.paciente.dpi}">
+
+                            0000000000000
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- MÉTODO -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Método de pago
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.metodoPago}">
+
+                            EFECTIVO
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- FECHA -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Fecha y hora del pago
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${#temporals.format(
+                                   pago.fechaProcesamiento,
+                                   'dd/MM/yyyy HH:mm:ss'
+                           )}">
+
+                            16/09/2026 12:00:00
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- SUCURSAL -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Sucursal
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.cita.sucursal.nombreSucursal}">
+
+                            Sucursal
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- SERVICIO -->
+
+                <div class="col-md-6">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Servicio
+                        </div>
+
+                        <p class="dato-valor">
+                            Laboratorio
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- EFECTIVO: RECIBIDO -->
+
+                <div class="col-md-6"
+                     th:if="${pago.metodoPago.name() == 'EFECTIVO'}">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Monto recibido
+                        </div>
+
+                        <p class="dato-valor">
+
+                            Q<span th:text="${#numbers.formatDecimal(
+                                    pago.montoRecibido,
+                                    1,
+                                    2
+                            )}">
+                                0.00
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- EFECTIVO: CAMBIO -->
+
+                <div class="col-md-6"
+                     th:if="${pago.metodoPago.name() == 'EFECTIVO'}">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Cambio
+                        </div>
+
+                        <p class="dato-valor">
+
+                            Q<span th:text="${#numbers.formatDecimal(
+                                    pago.cambio,
+                                    1,
+                                    2
+                            )}">
+                                0.00
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- TARJETA -->
+
+                <div class="col-md-6"
+                     th:if="${pago.metodoPago.name() != 'EFECTIVO'}">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Tarjeta
+                        </div>
+
+                        <p class="dato-valor">
+
+                            **** **** ****
+
+                            <span th:text="${pago.ultimos4Tarjeta}">
+                                1234
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <!-- =============================================
+                 INFORMACIÓN DE LA ORDEN
+                 ============================================= -->
+
+            <h2 class="titulo-seccion">
+                Detalle de la orden de laboratorio
+            </h2>
+
+            <div class="row g-3 mb-4">
+
+                <!-- ORDEN -->
+
+                <div class="col-md-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Número de orden
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.ordenLaboratorio.numeroOrden}">
+
+                            LAB-001
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- EXÁMENES -->
+
+                <div class="col-md-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Cantidad de exámenes
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${cantidadExamenes}">
+
+                            0
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- ESTADO -->
+
+                <div class="col-md-4">
+
+                    <div class="dato">
+
+                        <div class="dato-label">
+                            Estado de la orden
+                        </div>
+
+                        <p class="dato-valor"
+                           th:text="${pago.ordenLaboratorio.estado}">
+
+                            EN_PROCESO
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =============================================
+                 EXÁMENES
+                 ============================================= -->
+
+            <div class="table-responsive
+                        contenedor-tabla">
+
+                <table class="table
+                              align-middle">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>
+                            #
+                        </th>
+
+                        <th>
+                            Examen
+                        </th>
+
+                        <th class="text-end">
+                            Precio
+                        </th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="detalle, estado : ${detalles}">
+
+                        <td th:text="${estado.count}">
+                            1
+                        </td>
+
+                        <td>
+
+                            <strong th:text="${detalle.nombreExamen}">
+                                Examen
+                            </strong>
+
+                        </td>
+
+                        <td class="text-end">
+
+                            Q<span th:text="${#numbers.formatDecimal(
+                                    detalle.precioExamen,
+                                    1,
+                                    2
+                            )}">
+                                0.00
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- =============================================
+                 TOTAL
+                 ============================================= -->
+
+            <div class="total">
+
+                <div class="total-label">
+                    Total pagado
+                </div>
+
+                <p class="total-valor">
+
+                    Q<span th:text="${#numbers.formatDecimal(
+                            pago.monto,
+                            1,
+                            2
+                    )}">
+                        0.00
+                    </span>
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- =================================================
+             ACCIONES
+             ================================================= -->
+
+        <div class="acciones">
+
+            <div class="d-flex
+                flex-column
+                flex-sm-row
+                gap-2">
+
+                <!-- VOLVER A COBRO LAB -->
+
+                <a th:href="@{/caja/cobro-laboratorio}"
+                   class="btn-secundario
+                  text-decoration-none">
+
+                    <i class="bi
+                      bi-arrow-left
+                      me-2">
+                    </i>
+
+                    Volver a Cobro Lab
+
+                </a>
+
+                <!-- IMPRIMIR -->
+
+                <button type="button"
+                        class="btn-secundario"
+                        onclick="window.print();">
+
+                    <i class="bi
+                      bi-printer
+                      me-2">
+                    </i>
+
+                    Imprimir comprobante
+
+                </button>
+
+            </div>
+
+            <!-- NUEVO COBRO -->
+
+            <a th:href="@{/caja/cobro-laboratorio/nuevo-cobro}"
+               class="btn-principal">
+
+                <i class="bi
+                  bi-arrow-repeat
+                  me-2">
+                </i>
+
+                Nuevo Cobro
+
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Bootstrap JS -->
+
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

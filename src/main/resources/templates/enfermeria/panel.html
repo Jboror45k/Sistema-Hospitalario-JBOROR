@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Enfermería | Sistema Hospitalario Jboror
+    </title>
+
+    <!-- =====================================================
+         ESTILOS GENERALES DEL PORTAL
+         ===================================================== -->
+
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <!-- =====================================================
+         ESTILOS ESPECÍFICOS CU-07
+         ===================================================== -->
+
+    <style>
+
+        /* =================================================
+           BASE DE LA VISTA
+           ================================================= */
+
+        body {
+            background: #f5f8fb;
+        }
+
+        .pagina-enfermeria {
+            min-height: calc(100vh - 90px);
+            padding: 42px 20px 60px;
+        }
+
+        .contenedor-enfermeria {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* =================================================
+           ENCABEZADO INTERNO
+           ================================================= */
+
+        .cabecera-enfermeria {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .cabecera-enfermeria-texto {
+            max-width: 720px;
+        }
+
+        .etiqueta-modulo {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 7px 13px;
+
+            border-radius: 999px;
+
+            color: #1f5f91;
+            background: #e7f2fb;
+
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .cabecera-enfermeria h1 {
+            margin: 0 0 8px;
+
+            color: #17324d;
+
+            font-size: 34px;
+            line-height: 1.2;
+        }
+
+        .cabecera-enfermeria p {
+            margin: 0;
+
+            color: #66788a;
+
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .icono-cabecera {
+            width: 78px;
+            height: 78px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 20px;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 34px;
+
+            box-shadow: 0 12px 26px rgba(23, 50, 77, 0.18);
+        }
+
+        /* =================================================
+           MENSAJES
+           ================================================= */
+
+        .mensaje {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            margin-bottom: 22px;
+            padding: 15px 18px;
+
+            border-radius: 12px;
+
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .mensaje-exito {
+            border: 1px solid #b7dfc8;
+
+            color: #21613d;
+            background: #eaf8ef;
+        }
+
+        .mensaje-error {
+            border: 1px solid #efb9b9;
+
+            color: #8a2828;
+            background: #fff0f0;
+        }
+
+        .mensaje-icono {
+            font-size: 20px;
+        }
+
+        /* =================================================
+           RESUMEN SUPERIOR
+           ================================================= */
+
+        .resumen-colas {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            gap: 18px;
+
+            margin-bottom: 28px;
+        }
+
+        .resumen-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 22px 24px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 16px;
+
+            background: #ffffff;
+
+            box-shadow: 0 8px 24px rgba(24, 50, 75, 0.06);
+        }
+
+        .resumen-item h2 {
+            margin: 0 0 5px;
+
+            color: #17324d;
+
+            font-size: 16px;
+        }
+
+        .resumen-item p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 13px;
+        }
+
+        .resumen-numero {
+            min-width: 52px;
+            height: 52px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            color: #17324d;
+            background: #eaf2f8;
+
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .resumen-numero.proceso {
+            color: #8a2828;
+            background: #fdecec;
+        }
+
+        /* =================================================
+           SECCIONES
+           ================================================= */
+
+        .seccion-cola {
+            margin-bottom: 30px;
+
+            border: 1px solid #dce5ed;
+            border-radius: 18px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+
+            box-shadow: 0 10px 30px rgba(24, 50, 75, 0.07);
+        }
+
+        .encabezado-cola {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 20px;
+
+            padding: 22px 25px;
+
+            border-bottom: 1px solid #e5ebf0;
+
+            background: #ffffff;
+        }
+
+        .encabezado-cola h2 {
+            margin: 0 0 5px;
+
+            color: #17324d;
+
+            font-size: 20px;
+        }
+
+        .encabezado-cola p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 13px;
+        }
+
+        .contador-cola {
+            min-width: 38px;
+            height: 38px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .contador-cola.signos {
+            background: #b33b3b;
+        }
+
+        .contenido-cola {
+            padding: 24px;
+        }
+
+        /* =================================================
+           ESTADO VACÍO
+           ================================================= */
+
+        .estado-vacio {
+            padding: 45px 20px;
+
+            text-align: center;
+        }
+
+        .estado-vacio-icono {
+            width: 65px;
+            height: 65px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            margin: 0 auto 15px;
+
+            border-radius: 18px;
+
+            color: #40627e;
+            background: #eef4f8;
+
+            font-size: 28px;
+        }
+
+        .estado-vacio h3 {
+            margin: 0 0 6px;
+
+            color: #17324d;
+
+            font-size: 17px;
+        }
+
+        .estado-vacio p {
+            margin: 0;
+
+            color: #718294;
+
+            font-size: 14px;
+        }
+
+        /* =================================================
+           TARJETAS DE PACIENTES
+           ================================================= */
+
+        .lista-pacientes {
+            display: grid;
+
+            grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            gap: 18px;
+        }
+
+        .tarjeta-paciente {
+            padding: 22px;
+
+            border: 1px solid #dfe7ee;
+            border-radius: 15px;
+
+            background: #ffffff;
+
+            transition:
+                    transform 0.18s ease,
+                    box-shadow 0.18s ease,
+                    border-color 0.18s ease;
+        }
+
+        .tarjeta-paciente:hover {
+            transform: translateY(-2px);
+
+            border-color: #b9cad8;
+
+            box-shadow: 0 10px 24px rgba(23, 50, 77, 0.08);
+        }
+
+        .tarjeta-paciente.en-signos {
+            border-left: 4px solid #b33b3b;
+        }
+
+        .cabecera-paciente {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+
+            gap: 18px;
+
+            margin-bottom: 18px;
+        }
+
+        .estado-paciente {
+            display: inline-block;
+
+            margin-bottom: 9px;
+            padding: 6px 10px;
+
+            border-radius: 999px;
+
+            color: #21613d;
+            background: #eaf8ef;
+
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .estado-paciente.signos {
+            color: #8a2828;
+            background: #fdecec;
+        }
+
+        .cabecera-paciente h3 {
+            margin: 0 0 5px;
+
+            color: #17324d;
+
+            font-size: 18px;
+        }
+
+        .numero-cita {
+            color: #718294;
+
+            font-size: 13px;
+        }
+
+        .icono-paciente {
+            width: 48px;
+            height: 48px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border-radius: 14px;
+
+            color: #17324d;
+            background: #eef4f8;
+
+            font-size: 22px;
+        }
+
+        .icono-paciente.signos {
+            color: #8a2828;
+            background: #fdecec;
+        }
+
+        /* =================================================
+           DATOS DEL PACIENTE
+           ================================================= */
+
+        .datos-paciente {
+            padding: 15px 0;
+
+            border-top: 1px solid #edf1f4;
+            border-bottom: 1px solid #edf1f4;
+
+            margin-bottom: 17px;
+        }
+
+        .dato-paciente {
+            display: grid;
+
+            grid-template-columns: 110px 1fr;
+
+            gap: 10px;
+
+            margin-bottom: 9px;
+
+            font-size: 13px;
+        }
+
+        .dato-paciente:last-child {
+            margin-bottom: 0;
+        }
+
+        .dato-etiqueta {
+            color: #53697c;
+            font-weight: 700;
+        }
+
+        .dato-valor {
+            color: #283d50;
+        }
+
+        /* =================================================
+           BOTONES
+           ================================================= */
+
+        .boton-accion {
+            width: 100%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 8px;
+
+            padding: 12px 16px;
+
+            border: none;
+            border-radius: 10px;
+
+            color: #ffffff;
+            background: #17324d;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            cursor: pointer;
+
+            text-decoration: none;
+
+            transition:
+                    background 0.2s ease,
+                    transform 0.2s ease;
+        }
+
+        .boton-accion:hover {
+            color: #ffffff;
+            background: #234b6d;
+
+            transform: translateY(-1px);
+        }
+
+        .boton-accion.signos {
+            background: #a93636;
+        }
+
+        .boton-accion.signos:hover {
+            background: #8d2e2e;
+        }
+
+        /* =================================================
+           NAVEGACIÓN SUPERIOR
+           ================================================= */
+
+        .acciones-internas {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .usuario-interno {
+            color: #17324d;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .boton-salir {
+            padding: 10px 16px;
+
+            border: 1px solid #17324d;
+            border-radius: 9px;
+
+            color: #17324d;
+            background: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-decoration: none;
+
+            transition:
+                    color 0.2s ease,
+                    background 0.2s ease;
+        }
+
+        .boton-salir:hover {
+            color: #ffffff;
+            background: #17324d;
+        }
+
+        /* =================================================
+           RESPONSIVE
+           ================================================= */
+
+        @media (max-width: 850px) {
+
+            .lista-pacientes,
+            .resumen-colas {
+                grid-template-columns: 1fr;
+            }
+
+            .cabecera-enfermeria {
+                align-items: flex-start;
+            }
+
+        }
+
+        @media (max-width: 650px) {
+
+            .pagina-enfermeria {
+                padding: 25px 14px 45px;
+            }
+
+            .cabecera-enfermeria h1 {
+                font-size: 27px;
+            }
+
+            .icono-cabecera {
+                width: 58px;
+                height: 58px;
+
+                font-size: 25px;
+            }
+
+            .encabezado-cola {
+                padding: 18px;
+            }
+
+            .contenido-cola {
+                padding: 16px;
+            }
+
+            .tarjeta-paciente {
+                padding: 18px;
+            }
+
+            .dato-paciente {
+                grid-template-columns: 1fr;
+
+                gap: 2px;
+            }
+
+            .usuario-interno {
+                display: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     ENCABEZADO PRINCIPAL
+     MISMO ESTILO DEL PORTAL
+     ===================================================== -->
+
+<header class="encabezado">
+
+    <div class="barra-navegacion">
+
+        <!-- =================================================
+             MARCA
+             ================================================= -->
+
+        <a class="marca"
+           th:href="@{/}">
+
+            <div class="logo">
+                ✚
+            </div>
+
+            <div class="nombre-sistema">
+
+                <span>
+                    Sistema Hospitalario
+                </span>
+
+                <strong>
+                    Jboror
+                </strong>
+
+            </div>
+
+        </a>
+
+        <!-- =================================================
+             MENÚ DEL MÓDULO
+             ================================================= -->
+
+        <nav class="menu-principal"
+             aria-label="Navegación de enfermería">
+
+            <a th:href="@{/enfermeria}">
+                Inicio
+            </a>
+
+            <a href="#pacientes-presentes">
+                Pacientes
+            </a>
+
+            <a href="#signos-vitales">
+                Signos Vitales
+            </a>
+
+        </nav>
+
+        <!-- =================================================
+             SESIÓN
+             ================================================= -->
+
+        <div class="acciones-internas">
+
+            <span class="usuario-interno">
+                Enfermería
+            </span>
+
+            <a th:href="@{/logout}"
+               class="boton-salir">
+
+                Cerrar sesión
+
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+     ===================================================== -->
+
+<main class="pagina-enfermeria">
+
+    <div class="contenedor-enfermeria">
+
+        <!-- =================================================
+             CABECERA
+             ================================================= -->
+
+        <section class="cabecera-enfermeria">
+
+            <div class="cabecera-enfermeria-texto">
+
+                <span class="etiqueta-modulo">
+                    CU-07 · Enfermería
+                </span>
+
+                <h1>
+                    Toma de Signos Vitales
+                </h1>
+
+                <p>
+                    Visualice los pacientes presentes,
+                    realice el llamado y continúe con
+                    el registro de sus signos vitales.
+                </p>
+
+            </div>
+
+            <div class="icono-cabecera"
+                 aria-hidden="true">
+
+                ♥
+            </div>
+
+        </section>
+
+        <!-- =================================================
+             MENSAJE DE ÉXITO
+             ================================================= -->
+
+        <div th:if="${mensajeExito}"
+             class="mensaje mensaje-exito"
+             role="alert">
+
+            <span class="mensaje-icono">
+                ✓
+            </span>
+
+            <span th:text="${mensajeExito}">
+                Operación realizada correctamente.
+            </span>
+
+        </div>
+
+        <!-- =================================================
+             MENSAJE DE ERROR
+             ================================================= -->
+
+        <div th:if="${mensajeError}"
+             class="mensaje mensaje-error"
+             role="alert">
+
+            <span class="mensaje-icono">
+                !
+            </span>
+
+            <span th:text="${mensajeError}">
+                Ocurrió un error.
+            </span>
+
+        </div>
+
+        <!-- =================================================
+             RESUMEN
+             ================================================= -->
+
+        <section class="resumen-colas">
+
+            <article class="resumen-item">
+
+                <div>
+
+                    <h2>
+                        Pacientes en espera
+                    </h2>
+
+                    <p>
+                        Pendientes de ser llamados.
+                    </p>
+
+                </div>
+
+                <div class="resumen-numero"
+                     th:text="${#lists.size(pacientesPresentes)}">
+
+                    0
+
+                </div>
+
+            </article>
+
+            <article class="resumen-item">
+
+                <div>
+
+                    <h2>
+                        En toma de signos
+                    </h2>
+
+                    <p>
+                        Pacientes actualmente en proceso.
+                    </p>
+
+                </div>
+
+                <div class="resumen-numero proceso"
+                     th:text="${#lists.size(pacientesEnSignos)}">
+
+                    0
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- =================================================
+             PACIENTES PRESENTES
+             ================================================= -->
+
+        <section id="pacientes-presentes"
+                 class="seccion-cola">
+
+            <div class="encabezado-cola">
+
+                <div>
+
+                    <h2>
+                        Pacientes Presentes
+                    </h2>
+
+                    <p>
+                        Pacientes registrados por recepción
+                        y pendientes de toma de signos.
+                    </p>
+
+                </div>
+
+                <div class="contador-cola"
+                     th:text="${#lists.size(pacientesPresentes)}">
+
+                    0
+
+                </div>
+
+            </div>
+
+            <div class="contenido-cola">
+
+                <!-- =================================================
+                     SIN PACIENTES
+                     ================================================= -->
+
+                <div th:if="${#lists.isEmpty(pacientesPresentes)}"
+                     class="estado-vacio">
+
+                    <div class="estado-vacio-icono">
+                        ✓
+                    </div>
+
+                    <h3>
+                        No hay pacientes en espera
+                    </h3>
+
+                    <p>
+                        Los pacientes aparecerán aquí cuando
+                        recepción registre su llegada.
+                    </p>
+
+                </div>
+
+                <!-- =================================================
+                     LISTA DE PACIENTES
+                     ================================================= -->
+
+                <div th:unless="${#lists.isEmpty(pacientesPresentes)}"
+                     class="lista-pacientes">
+
+                    <article th:each="cita : ${pacientesPresentes}"
+                             class="tarjeta-paciente">
+
+                        <div class="cabecera-paciente">
+
+                            <div>
+
+                                <span class="estado-paciente">
+                                    Paciente Presente
+                                </span>
+
+                                <h3 th:text="${cita.paciente.nombreCompleto}">
+                                    Nombre del paciente
+                                </h3>
+
+                                <div class="numero-cita">
+
+                                    Cita #
+
+                                    <strong th:text="${cita.idCita}">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <div class="icono-paciente"
+                                 aria-hidden="true">
+
+                                ♡
+
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             INFORMACIÓN
+                             ================================================= -->
+
+                        <div class="datos-paciente">
+
+                            <div class="dato-paciente">
+
+                                <span class="dato-etiqueta">
+                                    Médico
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.medico.nombreCompleto}">
+
+                                    Nombre del médico
+
+                                </span>
+
+                            </div>
+
+                            <div class="dato-paciente">
+
+                                <span class="dato-etiqueta">
+                                    Especialidad
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.especialidad.nombreEspecialidad}">
+
+                                    Especialidad
+
+                                </span>
+
+                            </div>
+
+                            <div class="dato-paciente">
+
+                                <span class="dato-etiqueta">
+                                    Sucursal
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.sucursal.nombreSucursal}">
+
+                                    Sucursal
+
+                                </span>
+
+                            </div>
+
+                            <div class="dato-paciente"
+                                 th:if="${cita.fechaHoraLlegada != null}">
+
+                                <span class="dato-etiqueta">
+                                    Llegada
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${#temporals.format(
+                                              cita.fechaHoraLlegada,
+                                              'dd/MM/yyyy HH:mm'
+                                      )}">
+
+                                    Fecha de llegada
+
+                                </span>
+
+                            </div>
+
+                            <div class="dato-paciente"
+                                 th:if="${cita.prioridad != null}">
+
+                                <span class="dato-etiqueta">
+                                    Prioridad
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.prioridad}">
+
+                                    NORMAL
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             LLAMAR PACIENTE
+                             ================================================= -->
+
+                        <form th:action="@{/enfermeria/citas/{idCita}/llamar(
+                                        idCita=${cita.idCita}
+                                )}"
+                              method="post"
+                              class="form-llamar-paciente"
+                              th:attr="data-turno=${cita.idCita},
+                                       data-paciente=${cita.paciente.nombreCompleto}">
+
+                            <button type="submit"
+                                    class="boton-accion">
+
+                                <span>
+                                    ☏
+                                </span>
+
+                                Llamar y Tomar Signos
+
+                            </button>
+
+                        </form>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =================================================
+             EN TOMA DE SIGNOS VITALES
+             ================================================= -->
+
+        <section id="signos-vitales"
+                 class="seccion-cola">
+
+            <div class="encabezado-cola">
+
+                <div>
+
+                    <h2>
+                        En Toma de Signos Vitales
+                    </h2>
+
+                    <p>
+                        Pacientes que ya fueron llamados
+                        por el personal de enfermería.
+                    </p>
+
+                </div>
+
+                <div class="contador-cola signos"
+                     th:text="${#lists.size(pacientesEnSignos)}">
+
+                    0
+
+                </div>
+
+            </div>
+
+            <div class="contenido-cola">
+
+                <!-- =================================================
+                     SIN PACIENTES
+                     ================================================= -->
+
+                <div th:if="${#lists.isEmpty(pacientesEnSignos)}"
+                     class="estado-vacio">
+
+                    <div class="estado-vacio-icono">
+                        ♥
+                    </div>
+
+                    <h3>
+                        No hay pacientes en proceso
+                    </h3>
+
+                    <p>
+                        Cuando se llame a un paciente,
+                        aparecerá en esta sección.
+                    </p>
+
+                </div>
+
+                <!-- =================================================
+                     PACIENTES EN SIGNOS
+                     ================================================= -->
+
+                <div th:unless="${#lists.isEmpty(pacientesEnSignos)}"
+                     class="lista-pacientes">
+
+                    <article th:each="cita : ${pacientesEnSignos}"
+                             class="tarjeta-paciente en-signos">
+
+                        <div class="cabecera-paciente">
+
+                            <div>
+
+                                <span class="estado-paciente signos">
+                                    Signos Vitales
+                                </span>
+
+                                <h3 th:text="${cita.paciente.nombreCompleto}">
+                                    Nombre del paciente
+                                </h3>
+
+                                <div class="numero-cita">
+
+                                    Cita #
+
+                                    <strong th:text="${cita.idCita}">
+                                        0
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <div class="icono-paciente signos"
+                                 aria-hidden="true">
+
+                                ♥
+
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             INFORMACIÓN
+                             ================================================= -->
+
+                        <div class="datos-paciente">
+
+                            <div class="dato-paciente">
+
+                                <span class="dato-etiqueta">
+                                    Médico
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.medico.nombreCompleto}">
+
+                                    Nombre del médico
+
+                                </span>
+
+                            </div>
+
+                            <div class="dato-paciente">
+
+                                <span class="dato-etiqueta">
+                                    Especialidad
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.especialidad.nombreEspecialidad}">
+
+                                    Especialidad
+
+                                </span>
+
+                            </div>
+
+                            <div class="dato-paciente">
+
+                                <span class="dato-etiqueta">
+                                    Sucursal
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.sucursal.nombreSucursal}">
+
+                                    Sucursal
+
+                                </span>
+
+                            </div>
+
+                            <div class="dato-paciente"
+                                 th:if="${cita.prioridad != null}">
+
+                                <span class="dato-etiqueta">
+                                    Prioridad
+                                </span>
+
+                                <span class="dato-valor"
+                                      th:text="${cita.prioridad}">
+
+                                    NORMAL
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- =================================================
+                             REGISTRAR SIGNOS
+                             ================================================= -->
+
+                        <a th:href="@{/enfermeria/citas/{idCita}/signos(
+                                   idCita=${cita.idCita}
+                           )}"
+                           class="boton-accion signos">
+
+                            <span>
+                                ✚
+                            </span>
+
+                            Registrar Signos Vitales
+
+                        </a>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+
+<footer class="pie-pagina">
+
+    <div class="contenido-pie">
+
+        <div class="marca-pie">
+
+            <div class="logo-pie">
+                ✚
+            </div>
+
+            <div>
+
+                <strong>
+                    Sistema Hospitalario Jboror
+                </strong>
+
+                <p>
+                    Tecnología y atención médica al servicio
+                    de nuestros pacientes.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="informacion-pie">
+
+            <p>
+                Módulo de Enfermería
+            </p>
+
+            <p>
+                CU-07 · Toma de Signos Vitales
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="derechos-reservados">
+
+        <p>
+            © 2026 Sistema Hospitalario Jboror.
+            Todos los derechos reservados.
+        </p>
+
+    </div>
+
+</footer>
+
+
+<!-- =====================================================
+     CU-07 - LLAMADO POR ALTAVOZ / TTS
+     ===================================================== -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const formularios =
+            document.querySelectorAll(
+                ".form-llamar-paciente"
+            );
+
+        formularios.forEach(function (formulario) {
+
+            formulario.addEventListener(
+                "submit",
+                function (event) {
+
+                    // Evita enviar inmediatamente el formulario.
+                    event.preventDefault();
+
+                    const turno =
+                        formulario.dataset.turno;
+
+                    const paciente =
+                        formulario.dataset.paciente;
+
+                    const mensaje =
+                        "Turno número "
+                        + turno
+                        + ". Paciente "
+                        + paciente
+                        + ", favor pasar a toma de signos vitales.";
+
+                    // Evita doble envío si onend/onerror y el
+                    // temporizador de respaldo coinciden.
+                    let enviado = false;
+
+                    const enviarFormulario = function () {
+
+                        if (enviado) {
+                            return;
+                        }
+
+                        enviado = true;
+
+                        formulario.submit();
+                    };
+
+                    // Si el navegador no soporta TTS,
+                    // el flujo del CU-07 continúa normalmente.
+                    if (!("speechSynthesis" in window)
+                        || !("SpeechSynthesisUtterance" in window)) {
+
+                        enviarFormulario();
+                        return;
+                    }
+
+                    // Cancela un anuncio anterior que todavía
+                    // pudiera estar reproduciéndose.
+                    window.speechSynthesis.cancel();
+
+                    const anuncio =
+                        new SpeechSynthesisUtterance(
+                            mensaje
+                        );
+
+                    anuncio.lang = "es-GT";
+                    anuncio.rate = 0.90;
+                    anuncio.pitch = 1;
+                    anuncio.volume = 1;
+
+                    // Intenta utilizar una voz en español
+                    // si el navegador tiene una disponible.
+                    const voces =
+                        window.speechSynthesis.getVoices();
+
+                    const vozEspanol =
+                        voces.find(function (voz) {
+
+                            return voz.lang
+                                && voz.lang
+                                    .toLowerCase()
+                                    .startsWith("es");
+                        });
+
+                    if (vozEspanol) {
+                        anuncio.voice = vozEspanol;
+                    }
+
+                    // Al terminar el anuncio, se ejecuta el
+                    // mismo POST que ya funcionaba antes.
+                    anuncio.onend = function () {
+
+                        enviarFormulario();
+                    };
+
+                    // Un fallo del audio nunca debe bloquear
+                    // el cambio PACIENTE_PRESENTE -> SIGNOS_VITALES.
+                    anuncio.onerror = function () {
+
+                        enviarFormulario();
+                    };
+
+                    window.speechSynthesis.speak(
+                        anuncio
+                    );
+
+                    // Respaldo: si por alguna razón el navegador
+                    // no dispara onend/onerror, continúa el flujo.
+                    window.setTimeout(
+                        enviarFormulario,
+                        12000
+                    );
+                }
+            );
+        });
+    });
+</script>
+
+</body>
+
+</html>

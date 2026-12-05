@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Pago de Consulta | Sistema Hospitalario Jboror
+    </title>
+
+    <!-- Estilos generales del portal -->
+    <link rel="stylesheet"
+          th:href="@{/css/portal.css}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f8fa;
+            color: #17324d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .pago-header {
+            background: white;
+            border-bottom: 1px solid #e3ebf0;
+            padding: 18px 30px;
+        }
+
+        .pago-header-contenido {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 21px;
+            font-weight: 700;
+            color: #17324d;
+        }
+
+        .marca-icono {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #e7f5f6;
+            color: #119ca5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .enlace-portal {
+            color: #17324d;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .enlace-portal:hover {
+            color: #119ca5;
+        }
+
+        .contenedor-principal {
+            width: min(1180px, calc(100% - 40px));
+            margin: 36px auto 60px;
+        }
+
+        .encabezado-pago {
+            margin-bottom: 24px;
+        }
+
+        .encabezado-pago h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+            color: #17324d;
+        }
+
+        .encabezado-pago p {
+            margin: 0;
+            color: #66798b;
+            line-height: 1.5;
+        }
+
+        .temporizador {
+            margin-top: 20px;
+            padding: 18px 22px;
+            border-radius: 14px;
+            background: #fff8e7;
+            border: 1px solid #f0d98b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .temporizador-texto strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #7b5a00;
+        }
+
+        .temporizador-texto span {
+            color: #856b25;
+            font-size: 14px;
+        }
+
+        .temporizador-numero {
+            min-width: 100px;
+            text-align: center;
+            font-size: 29px;
+            font-weight: 800;
+            color: #b06d00;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .grid-pago {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card-pago {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e1e9ee;
+            box-shadow: 0 7px 25px rgba(27, 57, 84, 0.07);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 21px 24px;
+            border-bottom: 1px solid #e8eef2;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #17324d;
+        }
+
+        .card-header p {
+            margin: 6px 0 0;
+            color: #738495;
+            font-size: 14px;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .detalle-fila {
+            padding: 13px 0;
+            border-bottom: 1px solid #edf2f5;
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .detalle-fila:last-child {
+            border-bottom: none;
+        }
+
+        .detalle-etiqueta {
+            color: #718292;
+            font-size: 14px;
+        }
+
+        .detalle-valor {
+            color: #17324d;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .total-consulta {
+            margin-top: 20px;
+            padding: 18px;
+            background: #edf8f8;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-consulta span {
+            color: #57717e;
+            font-weight: 600;
+        }
+
+        .total-consulta strong {
+            font-size: 25px;
+            color: #087e87;
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 7px;
+            color: #263f55;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .campo input {
+            width: 100%;
+            min-height: 47px;
+            padding: 11px 13px;
+            border: 1px solid #ccd9e1;
+            border-radius: 9px;
+            background: white;
+            font-size: 15px;
+            color: #17324d;
+            outline: none;
+            transition: border-color 0.2s,
+            box-shadow 0.2s;
+        }
+
+        .campo input:focus {
+            border-color: #119ca5;
+            box-shadow: 0 0 0 3px rgba(17, 156, 165, 0.12);
+        }
+
+        .grid-campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .ayuda {
+            display: block;
+            margin-top: 6px;
+            color: #7a8996;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .mensaje-error {
+            display: block;
+            margin-top: 6px;
+            color: #c62828;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .alerta-error {
+            margin-bottom: 20px;
+            padding: 15px 17px;
+            background: #fff0f0;
+            border: 1px solid #efb8b8;
+            border-radius: 10px;
+            color: #a82424;
+            line-height: 1.5;
+        }
+
+        .alerta-expirada {
+            display: none;
+            margin-bottom: 20px;
+            padding: 17px;
+            background: #fff0f0;
+            border: 1px solid #eaa9a9;
+            border-radius: 10px;
+            color: #a82424;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .seguridad {
+            margin: 4px 0 20px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: #f1f7fa;
+            color: #557080;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .seguridad strong {
+            color: #17324d;
+        }
+
+        .boton-pagar {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            min-height: 51px;
+            padding: 12px 20px;
+            cursor: pointer;
+            background: #119ca5;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            transition: background 0.2s,
+            transform 0.1s;
+        }
+
+        .boton-pagar:hover:not(:disabled) {
+            background: #0b838b;
+        }
+
+        .boton-pagar:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .boton-pagar:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .pie-pago {
+            margin-top: 18px;
+            text-align: center;
+            color: #7a8995;
+            font-size: 12px;
+        }
+
+        @media (max-width: 850px) {
+
+            .grid-pago {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 580px) {
+
+            .contenedor-principal {
+                width: min(100% - 24px, 1180px);
+                margin-top: 22px;
+            }
+
+            .pago-header {
+                padding: 14px 16px;
+            }
+
+            .marca {
+                font-size: 16px;
+            }
+
+            .grid-campos {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .temporizador {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .temporizador-numero {
+                text-align: left;
+            }
+
+            .detalle-fila {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .detalle-valor {
+                text-align: left;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header class="pago-header">
+
+    <div class="pago-header-contenido">
+
+        <div class="marca">
+
+            <div class="marca-icono">
+                ✚
+            </div>
+
+            <span>
+                Sistema Hospitalario Jboror
+            </span>
+
+        </div>
+
+        <a th:href="@{/}"
+           class="enlace-portal">
+            Volver al Portal
+        </a>
+
+    </div>
+
+</header>
+
+
+<main class="contenedor-principal"
+      id="pagoApp"
+      th:attr="
+        data-segundos=${segundosRestantes},
+        data-redireccion=@{/citas/agendar}
+      ">
+
+    <section class="encabezado-pago">
+
+        <h1>
+            Pago de Consulta
+        </h1>
+
+        <p>
+            Complete los datos de su tarjeta para confirmar
+            la reserva de su cita médica.
+        </p>
+
+        <!-- TEMPORIZADOR -->
+
+        <div class="temporizador">
+
+            <div class="temporizador-texto">
+
+                <strong>
+                    Tiempo restante para confirmar la cita
+                </strong>
+
+                <span>
+                    Su horario permanecerá reservado mientras
+                    el contador esté activo.
+                </span>
+
+            </div>
+
+            <div class="temporizador-numero"
+                 id="temporizador">
+                05:00
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MENSAJE DE EXPIRACIÓN -->
+
+    <div class="alerta-expirada"
+         id="alertaExpirada">
+
+        El tiempo para confirmar su cita ha expirado.
+        El horario seleccionado ha sido liberado.
+        Por favor, seleccione un nuevo horario.
+        Será redirigido en unos segundos...
+
+    </div>
+
+
+    <div class="grid-pago">
+
+        <!-- ========================================= -->
+        <!-- RESUMEN DE LA CITA                       -->
+        <!-- ========================================= -->
+
+        <section class="card-pago">
+
+            <div class="card-header">
+
+                <h2>
+                    Resumen de la cita
+                </h2>
+
+                <p>
+                    Verifique la información antes de pagar.
+                </p>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="detalle-fila">
+
+                    <span class="detalle-etiqueta">
+                        Número de cita
+                    </span>
+
+                    <span class="detalle-valor"
+                          th:text="${'#' + cita.idCita}">
+                        #1
+                    </span>
+
+                </div>
+
+
+                <div class="detalle-fila">
+
+                    <span class="detalle-etiqueta">
+                        Médico
+                    </span>
+
+                    <span class="detalle-valor"
+                          th:text="${cita.medico.nombreCompleto}">
+                        Médico
+                    </span>
+
+                </div>
+
+
+                <div class="detalle-fila">
+
+                    <span class="detalle-etiqueta">
+                        Especialidad
+                    </span>
+
+                    <span class="detalle-valor"
+                          th:text="${cita.especialidad.nombreEspecialidad}">
+                        Especialidad
+                    </span>
+
+                </div>
+
+
+                <div class="detalle-fila">
+
+                    <span class="detalle-etiqueta">
+                        Sede
+                    </span>
+
+                    <span class="detalle-valor"
+                          th:text="${cita.sucursal.nombreSucursal}">
+                        Sucursal
+                    </span>
+
+                </div>
+
+
+                <div class="detalle-fila">
+
+                    <span class="detalle-etiqueta">
+                        Fecha
+                    </span>
+
+                    <span class="detalle-valor"
+                          th:text="${#temporals.format(
+                              cita.disponibilidad.fecha,
+                              'dd/MM/yyyy'
+                          )}">
+                        09/08/2026
+                    </span>
+
+                </div>
+
+
+                <div class="detalle-fila">
+
+                    <span class="detalle-etiqueta">
+                        Hora
+                    </span>
+
+                    <span class="detalle-valor"
+                          th:text="${#temporals.format(
+                              cita.disponibilidad.horaInicio,
+                              'HH:mm'
+                          )}">
+                        10:00
+                    </span>
+
+                </div>
+
+
+                <div class="total-consulta">
+
+                    <span>
+                        Total a pagar
+                    </span>
+
+                    <strong>
+                        Q<span th:text="${#numbers.formatDecimal(
+                            cita.montoConsulta,
+                            1,
+                            2
+                        )}">
+                            150.00
+                        </span>
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================= -->
+        <!-- FORMULARIO DE PAGO                       -->
+        <!-- ========================================= -->
+
+        <section class="card-pago">
+
+            <div class="card-header">
+
+                <h2>
+                    Datos de pago
+                </h2>
+
+                <p>
+                    Tarjeta de crédito o débito
+                </p>
+
+            </div>
+
+            <div class="card-body">
+
+                <!-- Error de pasarela -->
+
+                <div class="alerta-error"
+                     th:if="${errorPasarela != null}"
+                     th:text="${errorPasarela}">
+                    Error al procesar el pago.
+                </div>
+
+
+                <form
+                        id="formularioPago"
+                        th:action="@{/pagos/cita/{idCita}(
+                            idCita=${cita.idCita}
+                        )}"
+                        th:object="${pagoDTO}"
+                        method="post"
+                        autocomplete="off">
+
+
+                    <!-- UUID DE IDEMPOTENCIA -->
+
+                    <input type="hidden"
+                           th:field="*{uuidIdempotencia}">
+
+
+                    <!--
+                        IMPORTANTE:
+
+                        El campo visible NO tiene atributo name.
+
+                        El número real solamente se copia al campo
+                        oculto justo para ser enviado al servidor.
+
+                        Evitamos utilizar th:field aquí para impedir
+                        que Spring vuelva a pintar el número completo
+                        después de una validación fallida.
+                    -->
+
+                    <input type="hidden"
+                           id="numeroTarjetaReal"
+                           name="numeroTarjeta"
+                           value="">
+
+
+                    <!-- NÚMERO DE TARJETA -->
+
+                    <div class="campo">
+
+                        <label for="numeroTarjetaVisible">
+                            Número de tarjeta
+                        </label>
+
+                        <input
+                                type="text"
+                                id="numeroTarjetaVisible"
+                                inputmode="numeric"
+                                maxlength="23"
+                                placeholder="0000 0000 0000 0000"
+                                autocomplete="off"
+                                required>
+
+                        <span class="ayuda">
+                            Debe contener entre 13 y 19 dígitos.
+                        </span>
+
+                        <span
+                                class="mensaje-error"
+                                th:if="${#fields.hasErrors(
+                                    'numeroTarjeta'
+                                )}"
+                                th:errors="*{numeroTarjeta}">
+                        </span>
+
+                    </div>
+
+
+                    <!-- TITULAR -->
+
+                    <div class="campo">
+
+                        <label for="nombreTitular">
+                            Nombre del titular
+                        </label>
+
+                        <input
+                                type="text"
+                                id="nombreTitular"
+                                th:field="*{nombreTitular}"
+                                minlength="5"
+                                maxlength="100"
+                                placeholder="NOMBRE DEL TITULAR"
+                                autocomplete="off"
+                                required>
+
+                        <span class="ayuda">
+                            Ingrese el nombre como aparece
+                            en la tarjeta.
+                        </span>
+
+                        <span
+                                class="mensaje-error"
+                                th:if="${#fields.hasErrors(
+                                    'nombreTitular'
+                                )}"
+                                th:errors="*{nombreTitular}">
+                        </span>
+
+                    </div>
+
+
+                    <div class="grid-campos">
+
+
+                        <!-- VENCIMIENTO -->
+
+                        <div class="campo">
+
+                            <label for="vencimiento">
+                                Vencimiento
+                            </label>
+
+                            <input
+                                    type="text"
+                                    id="vencimiento"
+                                    th:field="*{vencimiento}"
+                                    inputmode="numeric"
+                                    maxlength="5"
+                                    placeholder="MM/AA"
+                                    autocomplete="off"
+                                    required>
+
+                            <span
+                                    class="mensaje-error"
+                                    th:if="${#fields.hasErrors(
+                                        'vencimiento'
+                                    )}"
+                                    th:errors="*{vencimiento}">
+                            </span>
+
+                        </div>
+
+
+                        <!-- CVV -->
+
+                        <div class="campo">
+
+                            <label for="cvv">
+                                CVV
+                            </label>
+
+                            <!--
+                                No usamos th:field para impedir que
+                                Spring vuelva a renderizar el CVV.
+                            -->
+
+                            <input
+                                    type="password"
+                                    id="cvv"
+                                    name="cvv"
+                                    inputmode="numeric"
+                                    minlength="3"
+                                    maxlength="4"
+                                    placeholder="•••"
+                                    autocomplete="off"
+                                    value=""
+                                    required>
+
+                            <span
+                                    class="mensaje-error"
+                                    th:if="${#fields.hasErrors(
+                                        'cvv'
+                                    )}"
+                                    th:errors="*{cvv}">
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SEGURIDAD -->
+
+                    <div class="seguridad">
+
+                        🔒 <strong>
+                        Información protegida
+                    </strong>
+
+                        <br>
+
+                        El número completo de tarjeta y el CVV
+                        no se almacenan en el sistema.
+
+                    </div>
+
+
+                    <!-- BOTÓN -->
+
+                    <button
+                            type="submit"
+                            class="boton-pagar"
+                            id="botonPagar">
+
+                        Pagar Q<span
+                            th:text="${#numbers.formatDecimal(
+                                cita.montoConsulta,
+                                1,
+                                2
+                            )}">
+                            150.00
+                        </span>
+
+                    </button>
+
+
+                    <div class="pie-pago">
+
+                        Pasarela de pago simulada para fines
+                        académicos.
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            /*
+             * =============================================
+             * ELEMENTOS
+             * =============================================
+             */
+
+            const pagoApp =
+                document.getElementById(
+                    "pagoApp"
+                );
+
+            const temporizador =
+                document.getElementById(
+                    "temporizador"
+                );
+
+            const alertaExpirada =
+                document.getElementById(
+                    "alertaExpirada"
+                );
+
+            const formulario =
+                document.getElementById(
+                    "formularioPago"
+                );
+
+            const botonPagar =
+                document.getElementById(
+                    "botonPagar"
+                );
+
+            const numeroVisible =
+                document.getElementById(
+                    "numeroTarjetaVisible"
+                );
+
+            const numeroReal =
+                document.getElementById(
+                    "numeroTarjetaReal"
+                );
+
+            const nombreTitular =
+                document.getElementById(
+                    "nombreTitular"
+                );
+
+            const vencimiento =
+                document.getElementById(
+                    "vencimiento"
+                );
+
+            const cvv =
+                document.getElementById(
+                    "cvv"
+                );
+
+
+            /*
+             * =============================================
+             * TEMPORIZADOR
+             * =============================================
+             */
+
+            let segundosRestantes =
+                parseInt(
+                    pagoApp.dataset.segundos || "0"
+                );
+
+            const urlRedireccion =
+                pagoApp.dataset.redireccion;
+
+
+            function pintarTemporizador() {
+
+                const minutos =
+                    Math.floor(
+                        segundosRestantes / 60
+                    );
+
+                const segundos =
+                    segundosRestantes % 60;
+
+                temporizador.textContent =
+                    String(minutos)
+                        .padStart(
+                            2,
+                            "0"
+                        )
+                    + ":"
+                    + String(segundos)
+                        .padStart(
+                            2,
+                            "0"
+                        );
+            }
+
+
+            function bloquearFormulario() {
+
+                const controles =
+                    formulario.querySelectorAll(
+                        "input, button"
+                    );
+
+                controles.forEach(
+                    function (control) {
+
+                        control.disabled = true;
+                    }
+                );
+            }
+
+
+            function tiempoExpirado() {
+
+                segundosRestantes = 0;
+
+                pintarTemporizador();
+
+                bloquearFormulario();
+
+                alertaExpirada.style.display =
+                    "block";
+
+                temporizador.style.color =
+                    "#b42323";
+
+                /*
+                 * CU-04 FA02:
+                 *
+                 * Después de cuatro segundos el paciente
+                 * regresa al proceso de agendamiento.
+                 */
+
+                setTimeout(
+                    function () {
+
+                        window.location.href =
+                            urlRedireccion;
+                    },
+                    4000
+                );
+            }
+
+
+            pintarTemporizador();
+
+
+            if (segundosRestantes <= 0) {
+
+                tiempoExpirado();
+
+            } else {
+
+                const intervalo =
+                    setInterval(
+                        function () {
+
+                            segundosRestantes--;
+
+                            pintarTemporizador();
+
+                            if (
+                                segundosRestantes <= 0
+                            ) {
+
+                                clearInterval(
+                                    intervalo
+                                );
+
+                                tiempoExpirado();
+                            }
+                        },
+                        1000
+                    );
+            }
+
+
+            /*
+             * =============================================
+             * NÚMERO DE TARJETA
+             * =============================================
+             */
+
+            function obtenerSoloDigitos(
+                texto
+            ) {
+
+                return texto
+                    .replace(
+                        /\D/g,
+                        ""
+                    )
+                    .substring(
+                        0,
+                        19
+                    );
+            }
+
+
+            function formatearNumero(
+                numero
+            ) {
+
+                return numero
+                    .replace(
+                        /(.{4})/g,
+                        "$1 "
+                    )
+                    .trim();
+            }
+
+
+            numeroVisible.addEventListener(
+                "input",
+                function () {
+
+                    const digitos =
+                        obtenerSoloDigitos(
+                            numeroVisible.value
+                        );
+
+                    numeroReal.value =
+                        digitos;
+
+                    numeroVisible.value =
+                        formatearNumero(
+                            digitos
+                        );
+                }
+            );
+
+
+            /*
+             * Al perder el foco:
+             *
+             * 9999 0000 0000 0012
+             *
+             * se transforma visualmente en:
+             *
+             * •••• •••• •••• 0012
+             */
+
+            numeroVisible.addEventListener(
+                "blur",
+                function () {
+
+                    const digitos =
+                        numeroReal.value;
+
+                    if (digitos.length < 4) {
+                        return;
+                    }
+
+                    const ultimos4 =
+                        digitos.slice(
+                            -4
+                        );
+
+                    const ocultos =
+                        "•"
+                            .repeat(
+                                digitos.length - 4
+                            );
+
+                    numeroVisible.value =
+                        formatearNumero(
+                            ocultos + ultimos4
+                        );
+                }
+            );
+
+
+            /*
+             * Si el usuario vuelve a entrar al campo,
+             * mostramos nuevamente el valor que está
+             * escribiendo para permitir correcciones.
+             */
+
+            numeroVisible.addEventListener(
+                "focus",
+                function () {
+
+                    if (
+                        numeroReal.value
+                    ) {
+
+                        numeroVisible.value =
+                            formatearNumero(
+                                numeroReal.value
+                            );
+                    }
+                }
+            );
+
+
+            /*
+             * =============================================
+             * NOMBRE DEL TITULAR
+             * =============================================
+             *
+             * Se convierte automáticamente a mayúsculas.
+             *
+             * Solo permite:
+             *
+             * - Letras
+             * - Espacios
+             * - Tildes
+             * - Ñ
+             */
+
+            nombreTitular.addEventListener(
+                "input",
+                function () {
+
+                    nombreTitular.value =
+                        nombreTitular.value
+                            .toUpperCase()
+                            .replace(
+                                /[^A-ZÁÉÍÓÚÜÑ ]/g,
+                                ""
+                            )
+                            .replace(
+                                /\s{2,}/g,
+                                " "
+                            );
+                }
+            );
+
+
+            /*
+             * =============================================
+             * VENCIMIENTO MM/AA
+             * =============================================
+             */
+
+            vencimiento.addEventListener(
+                "input",
+                function () {
+
+                    let digitos =
+                        vencimiento.value
+                            .replace(
+                                /\D/g,
+                                ""
+                            )
+                            .substring(
+                                0,
+                                4
+                            );
+
+                    if (digitos.length > 2) {
+
+                        vencimiento.value =
+                            digitos.substring(
+                                0,
+                                2
+                            )
+                            + "/"
+                            + digitos.substring(
+                                2
+                            );
+
+                    } else {
+
+                        vencimiento.value =
+                            digitos;
+                    }
+                }
+            );
+
+
+            /*
+             * =============================================
+             * CVV
+             * =============================================
+             */
+
+            cvv.addEventListener(
+                "input",
+                function () {
+
+                    cvv.value =
+                        cvv.value
+                            .replace(
+                                /\D/g,
+                                ""
+                            )
+                            .substring(
+                                0,
+                                4
+                            );
+                }
+            );
+
+
+            /*
+             * =============================================
+             * ENVÍO DEL FORMULARIO
+             * =============================================
+             */
+
+            formulario.addEventListener(
+                "submit",
+                function (event) {
+
+                    /*
+                     * Sin número real no permitimos envío.
+                     */
+                    if (
+                        numeroReal.value.length < 13
+                        || numeroReal.value.length > 19
+                    ) {
+
+                        event.preventDefault();
+
+                        numeroVisible.setCustomValidity(
+                            "El número de tarjeta debe contener entre 13 y 19 dígitos."
+                        );
+
+                        numeroVisible.reportValidity();
+
+                        numeroVisible.setCustomValidity(
+                            ""
+                        );
+
+                        return;
+                    }
+
+                    /*
+                     * Evita doble clic.
+                     */
+                    botonPagar.disabled =
+                        true;
+
+                    botonPagar.textContent =
+                        "Procesando pago...";
+                }
+            );
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>
